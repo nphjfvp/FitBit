@@ -11,6 +11,7 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
+import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
@@ -65,4 +66,5 @@ internal object ViewModelFactories {
     }
 
     fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { AlarmsViewModel(c.strap) } }
+    fun halo(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { HaloViewModel(c.haloSettings, c.halo, c.gym) } }
 }

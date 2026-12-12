@@ -17,6 +17,7 @@ internal object PageRowKeys {
     const val UPDATES = "Updates"
     const val DIAGNOSTICS = "Diagnostics"
     const val ALARMS = "Alarms"
+    const val HALO = "Halo"
     const val PHONE_ALERTS = "Phone alerts"
     const val HEALTH_ALERTS = "Health alerts"
     const val FIRMWARE = "Firmware"

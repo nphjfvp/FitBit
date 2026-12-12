@@ -56,6 +56,7 @@ enum class Page(
     WeeklyRecap,
     Strap,
     Alarms(PageRowKeys.ALARMS),
+    Halo(PageRowKeys.HALO),
     PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),
     Firmware(PageRowKeys.FIRMWARE),

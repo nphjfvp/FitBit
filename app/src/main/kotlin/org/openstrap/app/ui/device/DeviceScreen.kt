@@ -185,6 +185,8 @@ fun DeviceScreen(
     updates: UpdateState? = null,
     installedVersion: String = "",
     onUpdates: (() -> Unit)? = null,
+    /** Halo's smart alarm, time buzz and training settings; null leaves the row out. */
+    onHalo: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     val paired by vm.paired.collectAsStateWithLifecycle()
@@ -300,6 +302,10 @@ fun DeviceScreen(
                 NavRow(
                     stringResource(R.string.you_strap_row_alarms), alarmsSummary(alarms) ?: waiting, onClick = onAlarms, divider = false,
                     below = true, icon = AppIcons.Alarm, selected = selected == PageRowKeys.ALARMS,
+                )
+                if (onHalo != null) NavRow(
+                    stringResource(R.string.halo_title), stringResource(R.string.halo_row_note), onClick = onHalo,
+                    below = true, icon = AppIcons.Vibrate, selected = selected == PageRowKeys.HALO,
                 )
                 NavRow(
                     stringResource(R.string.you_strap_row_phone_alerts), phoneAlertsSummary(calls, notifications), onClick = onPhoneAlerts,
