@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Halo's own strings, in German only: the user's language, and unstrap has no German to sit beside. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="halo_channel_wake">Smarter Wecker</string>
+    <string name="halo_wake_title">Guten Morgen</string>
+    <string name="halo_wake_text">Du bist gerade im leichten Schlaf. Tippe auf Aus, um das Band zu stoppen.</string>
+    <string name="halo_wake_stop">Aus</string>
+</resources>

@@ -36,8 +36,12 @@
     <!-- Only to see when a call rings, so the strap can buzz. No numbers or call log are read. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <!-- A home screen widget's moment changes on time when "Alarms and reminders" allows it, else up to 5 minutes
-         late (widgets spec 7). Never USE_EXACT_ALARM, which is for clocks and calendars. -->
+         late (widgets spec 7). The widgets never rely on USE_EXACT_ALARM, which is for clocks: only Halo's alarm does. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Halo's smart alarm is an alarm clock: its wake-up must be exact, which USE_EXACT_ALARM grants on install. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- A reboot clears every alarm; starting the process after it re-arms Halo's. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Companion device association with the paired strap (no watch profile): lets unstrap run and reconnect
          in the background and wakes it when the strap comes into range. -->
@@ -205,6 +209,13 @@
         </receiver>
 
         <!-- The widgets' moment and midnight alarms (WidgetUpdater). Not a widget. -->
+        <receiver
+            android:name=".halo.HaloReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".widget.WidgetAlarmReceiver"
             android:exported="false" />

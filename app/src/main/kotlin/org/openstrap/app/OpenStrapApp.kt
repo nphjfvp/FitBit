@@ -120,6 +120,8 @@ class AppContainer(val app: Application) {
     }
 
     /** The home screen widgets' refreshes. Built last: it watches the strap, the workout and settings. */
+    val haloSettings = org.openstrap.app.halo.HaloSettings(app)
+    val halo = org.openstrap.app.halo.HaloScheduler(app, haloSettings, strap, database.healthDao(), workout, appScope)
     val widgets = org.openstrap.app.widget.WidgetUpdater(app, appScope, settings, strap, workout, health.sleepEdits(), widgetSnapshot)
 }
 
@@ -150,6 +152,8 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         container.updater.start()
         // Looks for the first morning of the week, for the weekly recap (workouts spec 3.4).
         org.openstrap.app.device.WeeklyRecap.schedule(this)
+        // Halo's smart alarm and time buzz: their alarms are gone after a reboot or an update, so they're set on each start.
+        container.halo.start()
     }
 }
 

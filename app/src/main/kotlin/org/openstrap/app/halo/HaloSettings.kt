@@ -1,0 +1,128 @@
+package org.openstrap.app.halo
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import org.json.JSONObject
+
+private val Context.haloStore by preferencesDataStore(name = "halo")
+
+/** Where the gym is, for the proximity alert. */
+data class GymPlace(val latitude: Double, val longitude: Double)
+
+/**
+ * Halo's own settings, in their own DataStore beside unstrap's.
+ */
+// shortcut: halo settings are not part of unstrap's settings backup; add their keys to SettingsKeys if backups should carry them.
+class HaloSettings(context: Context) {
+    private val store = context.haloStore
+
+    private fun <T> read(f: (Preferences) -> T): Flow<T> = store.data.map(f).distinctUntilChanged()
+
+    private val smartAlarmKey = stringPreferencesKey("smart_alarm")
+    private val timeBuzzKey = stringPreferencesKey("time_buzz")
+    private val thresholdKey = intPreferencesKey("workout_threshold")
+    private val gymKey = stringPreferencesKey("gym")
+    private val visitsKey = stringPreferencesKey("gym_visits")
+    private val backupIndexKey = intPreferencesKey("backup_alarm_index")
+
+    val smartAlarm: Flow<SmartAlarmConfig> = read { p -> p[smartAlarmKey]?.let(::smartAlarmOf) ?: SmartAlarmConfig() }
+
+    suspend fun setSmartAlarm(c: SmartAlarmConfig) {
+        store.edit { it[smartAlarmKey] = jsonOf(c) }
+    }
+
+    val timeBuzz: Flow<TimeBuzzConfig> = read { p -> p[timeBuzzKey]?.let(::timeBuzzOf) ?: TimeBuzzConfig() }
+
+    suspend fun setTimeBuzz(c: TimeBuzzConfig) {
+        store.edit { it[timeBuzzKey] = jsonOf(c) }
+    }
+
+    /** A manual heart rate (bpm) from which a stretch counts as a workout; null keeps the reserve rule. */
+    val workoutThreshold: Flow<Int?> = read { it[thresholdKey] }
+
+    suspend fun setWorkoutThreshold(bpm: Int?) {
+        store.edit { if (bpm != null) it[thresholdKey] = bpm else it.remove(thresholdKey) }
+    }
+
+    val gym: Flow<GymPlace?> = read { p ->
+        p[gymKey]?.split(',')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 }?.let { GymPlace(it[0], it[1]) }
+    }
+
+    suspend fun setGym(g: GymPlace?) {
+        store.edit { if (g != null) it[gymKey] = "${g.latitude},${g.longitude}" else { it.remove(gymKey); it.remove(visitsKey) } }
+    }
+
+    /** Visits to the gym (epoch seconds), the last [VISIT_DAYS] days; an open visit ends at Long.MAX_VALUE. */
+    val gymVisits: Flow<List<LongRange>> = read { p -> visitsOf(p[visitsKey]) }
+
+    suspend fun gymEntered(at: Long) = editVisits(at) { visits ->
+        if (visits.lastOrNull()?.last == Long.MAX_VALUE) visits else visits + (at..Long.MAX_VALUE)
+    }
+
+    suspend fun gymLeft(at: Long) = editVisits(at) { visits ->
+        val open = visits.lastOrNull()?.takeIf { it.last == Long.MAX_VALUE } ?: return@editVisits visits
+        visits.dropLast(1) + (open.first..at)
+    }
+
+    private suspend fun editVisits(now: Long, change: (List<LongRange>) -> List<LongRange>) {
+        store.edit { p ->
+            val kept = change(visitsOf(p[visitsKey])).filter { it.last >= now - VISIT_DAYS * DAY_S }
+            p[visitsKey] = kept.joinToString(";") { "${it.first}-${if (it.last == Long.MAX_VALUE) "" else it.last}" }
+        }
+    }
+
+    /** The strap alarm slot Halo wrote as the smart alarm's backup, so it can take it away again. */
+    val backupAlarmIndex: Flow<Int?> = read { it[backupIndexKey] }
+
+    suspend fun setBackupAlarmIndex(i: Int?) {
+        store.edit { if (i != null) it[backupIndexKey] = i else it.remove(backupIndexKey) }
+    }
+
+    private companion object {
+        const val VISIT_DAYS = 14
+        const val DAY_S = 86_400L
+
+        fun visitsOf(raw: String?): List<LongRange> = raw.orEmpty().split(';').mapNotNull { v ->
+            val parts = v.split('-')
+            val start = parts.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
+            start..(parts.getOrNull(1)?.toLongOrNull() ?: Long.MAX_VALUE)
+        }
+
+        fun jsonOf(c: SmartAlarmConfig): String = JSONObject()
+            .put("enabled", c.enabled).put("mode", c.mode.name).put("hour", c.hour).put("minute", c.minute)
+            .put("sleepMinutes", c.sleepMinutes).put("windowMinutes", c.windowMinutes).put("days", c.days)
+            .put("latestOn", c.latestOn).put("latestHour", c.latestHour).put("latestMinute", c.latestMinute)
+            .toString()
+
+        fun smartAlarmOf(raw: String): SmartAlarmConfig = SmartAlarmConfig().let { d ->
+            val j = runCatching { JSONObject(raw) }.getOrNull() ?: return@let d
+            SmartAlarmConfig(
+                enabled = j.optBoolean("enabled", d.enabled),
+                mode = runCatching { SmartAlarmConfig.Mode.valueOf(j.optString("mode")) }.getOrDefault(d.mode),
+                hour = j.optInt("hour", d.hour), minute = j.optInt("minute", d.minute),
+                sleepMinutes = j.optInt("sleepMinutes", d.sleepMinutes), windowMinutes = j.optInt("windowMinutes", d.windowMinutes),
+                days = j.optInt("days", d.days), latestOn = j.optBoolean("latestOn", d.latestOn),
+                latestHour = j.optInt("latestHour", d.latestHour), latestMinute = j.optInt("latestMinute", d.latestMinute),
+            )
+        }
+
+        fun jsonOf(c: TimeBuzzConfig): String = JSONObject()
+            .put("enabled", c.enabled).put("fromHour", c.fromHour).put("toHour", c.toHour).put("everyMinutes", c.everyMinutes)
+            .toString()
+
+        fun timeBuzzOf(raw: String): TimeBuzzConfig = TimeBuzzConfig().let { d ->
+            val j = runCatching { JSONObject(raw) }.getOrNull() ?: return@let d
+            TimeBuzzConfig(
+                enabled = j.optBoolean("enabled", d.enabled), fromHour = j.optInt("fromHour", d.fromHour),
+                toHour = j.optInt("toHour", d.toHour), everyMinutes = j.optInt("everyMinutes", d.everyMinutes),
+            )
+        }
+    }
+}

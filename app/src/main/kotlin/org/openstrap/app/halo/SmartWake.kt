@@ -43,6 +43,9 @@ object SmartWake {
     private const val MIN_NIGHTS = 3
     private const val MINUTE = 60L
 
+    /** Whether the strap wrote [m] as a sleeping minute. */
+    fun asleep(m: ActivityMinute): Boolean = m.kind in SLEEP_KINDS
+
     /** The first minute of the first run of [ONSET_MINUTES] back-to-back sleep minutes, epoch seconds. */
     fun sleepOnset(minutes: List<ActivityMinute>): Long? {
         var runStart: Long? = null
