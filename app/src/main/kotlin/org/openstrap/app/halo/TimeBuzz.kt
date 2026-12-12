@@ -39,7 +39,10 @@ object TimeBuzz {
         val longs = List(if (hour == 0) CLOCK_HOURS else hour) { LONG }
         val shorts = List(quarters) { SHORT }
         return buildList {
-            longs.forEachIndexed { i, b -> if (i > 0) add(PAUSE); add(b) }
+            longs.forEachIndexed { i, b ->
+                if (i > 0) add(PAUSE)
+                add(b)
+            }
             shorts.forEachIndexed { i, b -> add(if (i == 0) GAP else PAUSE); add(b) }
         }
     }

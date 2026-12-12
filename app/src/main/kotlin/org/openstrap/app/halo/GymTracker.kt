@@ -51,7 +51,7 @@ class GymTracker(
 
     fun start() {
         scope.launch { settings.gym.collect { register(it) } }
-        scope.launch { strap.syncEnded.collect { catching { saveGymWorkouts() }.onFailure { Log.w(TAG, "gym: $it") } } }
+        scope.launch { strap.syncEnded.collect { catching { saveGymWorkouts() }.onFailure { e -> Log.w(TAG, "gym: $e") } } }
     }
 
     val hasLocation: Boolean get() = granted(Manifest.permission.ACCESS_FINE_LOCATION)

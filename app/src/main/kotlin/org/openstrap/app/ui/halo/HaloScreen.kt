@@ -23,10 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
-import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.alarms.DAY_LETTERS
 import org.openstrap.app.ui.alarms.DAY_NAMES
 import org.openstrap.app.ui.alarms.TimeWheels
@@ -52,7 +50,6 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.protocol.services.Alarm
-import java.time.LocalTime
 
 /** Which sheet is open on the page. */
 private enum class HaloSheetKind { WakeTime, SleepLength, Days, Window, Latest, From, To, Threshold }
@@ -238,16 +235,15 @@ private fun TimeSheet(title: Int, initial: Int, onDismiss: () -> Unit, onSave: (
 @Composable
 private fun NumberSheet(
     title: Int,
-    choices: IntArray,
+    choices: List<Int>,
     initial: Int,
     label: (Int) -> String,
     onDismiss: () -> Unit,
     onSave: (Int) -> Unit,
 ) {
     var value by remember { mutableIntStateOf(initial) }
-    val values = remember(choices) { choices.toList() }
     HaloSheet(onDismiss, stringResource(title)) {
-        Wheel(values, value, { value = it }, label)
+        Wheel(choices, value, { value = it }, label)
         SaveButtons(onDismiss) { onSave(value) }
     }
 }
@@ -275,20 +271,9 @@ private fun DaysSheet(initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit
 private fun SaveButtons(onDismiss: () -> Unit, onSave: () -> Unit) =
     ButtonPair(stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), onSave)
 
-private fun clockText(hour: Int, minute: Int) = TimeOfDay.format(LocalTime.of(hour, minute))
-
-private fun lengthText(minutes: Int) = Strings.app.format(R.string.halo_hours_minutes, minutes / MINUTES_AN_HOUR, minutes % MINUTES_AN_HOUR)
-
-private fun minutesText(minutes: Int) = Strings.app.format(R.string.halo_minutes, minutes)
-
-private fun thresholdText(bpm: Int) =
-    if (bpm == AUTO) Strings.app.get(R.string.halo_threshold_auto) else Strings.app.format(R.string.halo_bpm, bpm)
-
-private const val MINUTES_AN_HOUR = 60
-private const val AUTO = 0
 private val EVERY_CHOICES = listOf(30, 60, 120)
-private val SLEEP_CHOICES = (360..600 step 15).toList().toIntArray()
-private val WINDOW_CHOICES = (30..60 step 5).toList().toIntArray()
-private val HOUR_CHOICES = (0..23).toList().toIntArray()
+private val SLEEP_CHOICES = (360..600 step 15).toList()
+private val WINDOW_CHOICES = (30..60 step 5).toList()
+private val HOUR_CHOICES = (0..23).toList()
 // 0 is "automatic", then 80 to 180 bpm.
-private val THRESHOLD_CHOICES = intArrayOf(AUTO) + (80..180 step 5).toList().toIntArray()
+private val THRESHOLD_CHOICES = listOf(AUTO) + (80..180 step 5)

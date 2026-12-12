@@ -24,6 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
+import org.openstrap.app.data.SleepSource
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.device.ConnectionState
@@ -64,9 +65,9 @@ class HaloScheduler(
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, app.getString(R.string.halo_channel_wake), NotificationManager.IMPORTANCE_HIGH),
         )
-        scope.launch { settings.smartAlarm.collect { catching { armSmartAlarm(it) }.onFailure { log("arm failed: $it") } } }
+        scope.launch { settings.smartAlarm.collect { catching { armSmartAlarm(it) }.onFailure { e -> log("arm failed: $e") } } }
         scope.launch { settings.timeBuzz.collect { armTimeBuzz(it) } }
-        scope.launch { strap.syncEnded.collect { pendingBackup?.let { catching { writeBackup(it) } } } }
+        scope.launch { strap.syncEnded.collect { pendingBackup?.let { at -> catching { writeBackup(at) } } } }
     }
 
     /** "Test now" on the settings page. */
@@ -166,7 +167,8 @@ class HaloScheduler(
     private suspend fun watchWindow(end: Long) {
         val now = { System.currentTimeMillis() / MS }
         val baseline = (now() - BASELINE_DAYS * DAY_S).let { from ->
-            SmartWake.baseline(dao.sleepStagesOfSessionsEndingOnce(from, now()), dao.activityOnce(from, now()))
+            val sleep = SleepSource(dao)
+            SmartWake.baseline(sleep.sessionsOnce(from, now()).flatMap { sleep.stagesOnce(it) }, dao.activityOnce(from, now()))
         }
         log("window: until $end, baseline $baseline")
         while (now() < end) {

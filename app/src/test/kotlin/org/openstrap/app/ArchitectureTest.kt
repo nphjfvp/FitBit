@@ -180,13 +180,18 @@ internal object Architecture {
             "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", ROOT,
             "ui.glow.draw", "ui.theme",
         ),
+        // Halo's smart alarm, time buzz and gym: services over the strap and the data, as the widgets are.
+        "halo" to setOf("i18n", "ble", "firmware", "zepp", "data", "presentation", "device", ROOT),
         "ui" to setOf(
-            "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps", ROOT, "ui",
+            "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps", "halo", ROOT,
+            "ui",
         ),
     )
 
     /** Packages with no Compose at all, in imports or in code. */
-    val NO_COMPOSE = setOf("i18n", "net", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps")
+    val NO_COMPOSE = setOf(
+        "i18n", "net", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps", "halo",
+    )
 
     /**
      * The entry points a lower layer may name: to reach the container's owner, build an intent, read the build. `R`

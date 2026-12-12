@@ -15,6 +15,6 @@ object GymVisits {
             val high = minuteHr.filter { (t, bpm) -> t in visit && bpm >= threshold && busy.none { t in it } }.map { it.first }.sorted()
             if (high.size < MIN_MINUTES) return@mapNotNull null
             val span = high.first()..(high.last() + MINUTE)
-            span.takeIf { busy.none { it.first <= span.last && span.first <= it.last } }
+            span.takeIf { busy.none { b -> b.first <= span.last && span.first <= b.last } }
         }
 }

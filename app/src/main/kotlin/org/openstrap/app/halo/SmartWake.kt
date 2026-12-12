@@ -101,16 +101,13 @@ object SmartWake {
     private const val DAYS_AHEAD = 8
     /** Median heart rate in DEEP and LIGHT stages; null until [MIN_NIGHTS] nights have both. */
     fun baseline(stages: List<SleepStage>, minutes: List<ActivityMinute>): Baseline? {
-        if (stages.map { it.sessionStart }.distinct().size < MIN_NIGHTS) return null
-        fun medianIn(stage: Int): Int? {
-            val ranges = stages.filter { it.stage == stage }
-            val rates = minutes.filter { m -> ranges.any { m.timestamp >= it.start && m.timestamp < it.end } }
-                .mapNotNull { it.heartRate }.sorted()
-            return rates.getOrNull(rates.size / 2)
-        }
-        val deep = medianIn(SleepStage.DEEP) ?: return null
-        val light = medianIn(SleepStage.LIGHT) ?: return null
-        return Baseline(deep, light)
+        fun medianIn(stage: Int): Int? = stages.filter { it.stage == stage }.let { ranges ->
+            minutes.filter { m -> ranges.any { m.timestamp >= it.start && m.timestamp < it.end } }.mapNotNull { it.heartRate }.sorted()
+        }.let { rates -> rates.getOrNull(rates.size / 2) }
+        val enough = stages.map { it.sessionStart }.distinct().size >= MIN_NIGHTS
+        val deep = medianIn(SleepStage.DEEP)
+        val light = medianIn(SleepStage.LIGHT)
+        return if (enough && deep != null && light != null) Baseline(deep, light) else null
     }
 
     /**
