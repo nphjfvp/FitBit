@@ -5,7 +5,8 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    # claude/** too: this repo has no Android SDK where its branches are written, so CI is the build.
+    branches: [main, "claude/**"]
     tags: ["v*"]
   pull_request:
 
