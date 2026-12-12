@@ -10,6 +10,37 @@ Halo ist eine Android-App für die **Amazfit Helio Strap**, die Zepp ersetzt. Si
 - **Trainingserkennung**: eigene Pulsschwelle und automatische Krafttrainings, wenn du im Gym bist.
 
 Einstellungen: **Strap → Halo**. Entwurf und Bauplan: [`docs/superpowers/`](docs/superpowers).
+### Installieren und Updates
+
+Halo installiert sich neben Zepp und unstrap (eigene Paket-ID `io.github.nphjfvp.halo`). Das Band kann aber nur mit
+einer App gekoppelt sein: in Zepp vorher entkoppeln.
+
+**Einmal einrichten (für Updates in der App):** einen eigenen Signierschlüssel anlegen und als Secrets ins Repo legen
+(Settings → Secrets and variables → Actions):
+
+```bash
+keytool -genkeypair -v -keystore halo.jks -alias halo -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```bash
+base64 -w0 halo.jks
+```
+
+| Secret | Wert |
+| --- | --- |
+| `OPENSTRAP_KEYSTORE_BASE64` | die Ausgabe von `base64` |
+| `OPENSTRAP_KEYSTORE_PASSWORD` | Passwort des Keystores |
+| `OPENSTRAP_KEY_ALIAS` | `halo` |
+| `OPENSTRAP_KEY_PASSWORD` | Passwort des Schlüssels |
+
+`halo.jks` sicher aufheben: ohne ihn lässt sich kein Update mehr über die installierte App spielen.
+
+**Release:** einen Tag ab `v3.1.0` pushen (höher als unstraps 3.0.0). GitHub Actions baut die signierte APK und legt
+das Release an; die App findet es unter **You → Updates**.
+
+**Nur ausprobieren:** jeder Push baut eine Debug-APK (Actions → Lauf → Artifact `halo-debug`). Sie ist mit einem
+wechselnden Schlüssel signiert: vor dem ersten Release-Install wieder deinstallieren (die Daten gehen dabei verloren).
+
 Alles unten ist die Beschreibung von unstrap und gilt für Halo weiter (Updates kommen aber aus diesem Repo).
 
 ---
