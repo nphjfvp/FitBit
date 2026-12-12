@@ -39,6 +39,7 @@ class AppContainer(val app: Application) {
     )
     val database = OpenStrapDatabase.create(app)
     val settings = SettingsStore(app)
+    val haloSettings = org.openstrap.app.halo.HaloSettings(app)
 
     init {
         // The profile sets the distance system as it is read. Reading it once here puts that in place before the first
@@ -87,7 +88,9 @@ class AppContainer(val app: Application) {
     val days: org.openstrap.app.data.DayRepository = org.openstrap.app.data.RoomDayRepository(health, liveSteps, strap.todaySteps)
     /** The workouts, analysed, for the lists, pages and summaries. */
     val workouts: org.openstrap.app.data.WorkoutRepository =
-        org.openstrap.app.data.RoomWorkoutRepository(database.healthDao(), settings.profile, maxHeartRates, settings.heartZones)
+        org.openstrap.app.data.RoomWorkoutRepository(
+            database.healthDao(), settings.profile, maxHeartRates, settings.heartZones, haloSettings.workoutThreshold,
+        )
 
     init {
         // The Recovery cache follows the data from here on.
@@ -120,8 +123,8 @@ class AppContainer(val app: Application) {
     }
 
     /** The home screen widgets' refreshes. Built last: it watches the strap, the workout and settings. */
-    val haloSettings = org.openstrap.app.halo.HaloSettings(app)
     val halo = org.openstrap.app.halo.HaloScheduler(app, haloSettings, strap, database.healthDao(), workout, appScope)
+    val gym = org.openstrap.app.halo.GymTracker(app, haloSettings, strap, database.healthDao(), workout, maxHeartRates, appScope)
     val widgets = org.openstrap.app.widget.WidgetUpdater(app, appScope, settings, strap, workout, health.sleepEdits(), widgetSnapshot)
 }
 
@@ -154,6 +157,7 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         org.openstrap.app.device.WeeklyRecap.schedule(this)
         // Halo's smart alarm and time buzz: their alarms are gone after a reboot or an update, so they're set on each start.
         container.halo.start()
+        container.gym.start()
     }
 }
 

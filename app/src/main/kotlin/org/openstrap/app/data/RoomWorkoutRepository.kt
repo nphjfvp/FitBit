@@ -32,6 +32,8 @@ class RoomWorkoutRepository(
     maxHeartRates: MaxHeartRates,
     /** Your heart rate zones as stored ([org.openstrap.app.data.settings.SettingsStore.heartZones]). */
     zones: Flow<HeartZones>,
+    /** Halo's manual workout heart rate; null keeps [WorkoutSuggestions]' reserve rule. */
+    private val threshold: Flow<Int?> = kotlinx.coroutines.flow.flowOf(null),
 ) : WorkoutRepository {
     /**
      * Zones fall back to the app's one max-HR rule (tested value, Tanaka, strap, raised by observed peaks) when a
@@ -110,13 +112,14 @@ class RoomWorkoutRepository(
             strap.map { it.start..it.end } + phone.map { it.start..(it.recordedEnd ?: it.end ?: it.start) } +
                 dismissed.map { it.start..it.end } + sleep.map { it.start..it.end }
         },
-        maxHrAndZones,
+        combine(maxHrAndZones, threshold, ::Pair),
     ) { series, busy, basis -> Triple(series, busy, basis) }
         .mapLatest { (series, busy, basis) ->
-            val (maxHr, zones) = basis
+            val (maxHrZones, manual) = basis
+            val (maxHr, zones) = maxHrZones
             val at = now()
             val resting = dao.restingHrIn(at - 14 * 86_400L, at, java.time.ZoneId.systemDefault()).lastOrNull()?.bpm ?: 60
-            WorkoutSuggestions.find(series, resting, maxHr, busy, zones)
+            WorkoutSuggestions.find(series, resting, maxHr, busy, zones, manual)
         }
 
     override fun open(start: Long): Flow<WorkoutAnalysis?> = dao.appWorkout(start).flatMapLatest { phone ->

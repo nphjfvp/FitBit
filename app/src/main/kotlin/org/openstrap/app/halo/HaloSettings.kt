@@ -63,12 +63,12 @@ class HaloSettings(context: Context) {
     val gymVisits: Flow<List<LongRange>> = read { p -> visitsOf(p[visitsKey]) }
 
     suspend fun gymEntered(at: Long) = editVisits(at) { visits ->
-        if (visits.lastOrNull()?.last == Long.MAX_VALUE) visits else visits + (at..Long.MAX_VALUE)
+        if (visits.lastOrNull()?.last == Long.MAX_VALUE) visits else visits + listOf(at..Long.MAX_VALUE)
     }
 
     suspend fun gymLeft(at: Long) = editVisits(at) { visits ->
         val open = visits.lastOrNull()?.takeIf { it.last == Long.MAX_VALUE } ?: return@editVisits visits
-        visits.dropLast(1) + (open.first..at)
+        visits.dropLast(1) + listOf(open.first..at)
     }
 
     private suspend fun editVisits(now: Long, change: (List<LongRange>) -> List<LongRange>) {

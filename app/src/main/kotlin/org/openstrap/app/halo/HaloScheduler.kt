@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.location.LocationManager
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -331,7 +332,11 @@ class HaloScheduler(
 class HaloReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Starting the process is enough after a boot: OpenStrapApp.onCreate re-arms everything.
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) return
-        (context.applicationContext as OpenStrapApp).container.halo.onAlarm(intent)
+        val container = (context.applicationContext as OpenStrapApp).container
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED -> Unit
+            GymTracker.ACTION_GYM -> container.gym.onProximity(intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false))
+            else -> container.halo.onAlarm(intent)
+        }
     }
 }
