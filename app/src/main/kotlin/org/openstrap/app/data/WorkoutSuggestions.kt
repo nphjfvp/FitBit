@@ -12,6 +12,9 @@ object WorkoutSuggestions {
     /** A dip this many minutes long (a rest between sets, a traffic light) doesn't split a session. */
     const val MAX_GAP_MINUTES = 3
 
+    /** The reserve rule's line in whole bpm: [MIN_HRR] of the way from [restingHr] to [maxHr], rounded up. */
+    fun threshold(restingHr: Int, maxHr: Int): Int = kotlin.math.ceil(restingHr + MIN_HRR * (maxHr - restingHr)).toInt()
+
     /** A stretch worth offering: [start] to [end] (epoch seconds), its average heart rate and the zone it was mostly in. */
     data class Suggestion(val start: Long, val end: Long, val averageHeartRate: Int, val zone: Int) {
         val minutes: Int get() = ((end - start) / 60).toInt()
@@ -20,9 +23,17 @@ object WorkoutSuggestions {
     /**
      * Stretches in [minuteHr] (minute starts, ascending, one value a minute) that qualify, newest first. Minutes in
      * [busy] (sleep, workouts already saved, stretches answered "Not a workout") never count and split a stretch.
+     * A manual [threshold] (bpm, Halo's setting for a resting rate raised by medication) replaces the reserve rule.
      */
-    fun find(minuteHr: List<Pair<Long, Int>>, restingHr: Int, maxHr: Int, busy: List<LongRange>, zones: HeartZones): List<Suggestion> {
-        val threshold = restingHr + MIN_HRR * (maxHr - restingHr)
+    fun find(
+        minuteHr: List<Pair<Long, Int>>,
+        restingHr: Int,
+        maxHr: Int,
+        busy: List<LongRange>,
+        zones: HeartZones,
+        threshold: Int? = null,
+    ): List<Suggestion> {
+        val line = threshold ?: threshold(restingHr, maxHr)
         fun isBusy(t: Long) = busy.any { t + 59 >= it.first && t <= it.last }
         val out = mutableListOf<Suggestion>()
         var run = mutableListOf<Pair<Long, Int>>()
@@ -36,7 +47,7 @@ object WorkoutSuggestions {
         }
         for ((t, bpm) in minuteHr) {
             if (isBusy(t)) { close(); continue }
-            if (bpm < threshold) {
+            if (bpm < line) {
                 // Too long below the line since the last qualifying minute ends the stretch.
                 if (run.isNotEmpty() && t - run.last().first > MAX_GAP_MINUTES * 60L) close()
                 continue

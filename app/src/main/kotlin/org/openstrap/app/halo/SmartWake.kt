@@ -91,7 +91,7 @@ object SmartWake {
      * True when the last two minutes, back to back, both look lighter than deep sleep: an awake or REM kind, any
      * movement, or (with a [baseline]) a heart rate at or over the middle between deep and light.
      */
-    // shortcut: intensity > 0 is taken as movement and sleepProbDeep is ignored (its scale is unverified, 02 §3.1); calibrate on the strap.
+    // shortcut: intensity > 0 is taken as movement and sleepProbDeep is ignored (scale unverified, 02 §3.1); calibrate on the strap.
     fun shouldWake(recent: List<ActivityMinute>, baseline: Baseline?): Boolean {
         val last = recent.sortedBy { it.timestamp }.takeLast(2)
         if (last.size < 2 || last[1].timestamp - last[0].timestamp != MINUTE) return false

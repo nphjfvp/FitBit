@@ -1,6 +1,8 @@
 package org.openstrap.app.halo
 
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /** When the strap buzzes the time: on [everyMinutes] slots from [fromHour]:00 to [toHour]:00, both included. */
@@ -26,6 +28,7 @@ object TimeBuzz {
     private const val QUARTERS_PER_HOUR = 4
     private const val CLOCK_HOURS = 12
     private const val MINUTES_PER_HOUR = 60
+    private const val LAST_HOUR = 23
 
     /** Vibrate and pause milliseconds, alternating and starting with a vibration, as `StrapController.buzz` takes them. */
     fun pattern(time: LocalTime): List<Int> {
@@ -44,15 +47,12 @@ object TimeBuzz {
     /** The first slot strictly after [now], today or tomorrow; null when the buzz is off. */
     fun nextAt(now: ZonedDateTime, c: TimeBuzzConfig): ZonedDateTime? {
         if (!c.enabled || c.everyMinutes <= 0 || c.toHour < c.fromHour) return null
-        for (dayOffset in 0L..1L) {
-            val day = now.toLocalDate().plusDays(dayOffset)
-            var slot = ZonedDateTime.of(day, LocalTime.of(c.fromHour, 0), now.zone)
-            val last = ZonedDateTime.of(day, LocalTime.of(c.toHour.coerceAtMost(23), 0), now.zone)
-            while (!slot.isAfter(last)) {
-                if (slot.isAfter(now)) return slot
-                slot = slot.plusMinutes(c.everyMinutes.toLong())
-            }
-        }
-        return null
+        return (0L..1L).asSequence().flatMap { slots(now.toLocalDate().plusDays(it), c, now.zone) }.firstOrNull { it.isAfter(now) }
+    }
+
+    private fun slots(day: LocalDate, c: TimeBuzzConfig, zone: ZoneId): Sequence<ZonedDateTime> {
+        val last = ZonedDateTime.of(day, LocalTime.of(c.toHour.coerceAtMost(LAST_HOUR), 0), zone)
+        return generateSequence(ZonedDateTime.of(day, LocalTime.of(c.fromHour, 0), zone)) { it.plusMinutes(c.everyMinutes.toLong()) }
+            .takeWhile { !it.isAfter(last) }
     }
 }

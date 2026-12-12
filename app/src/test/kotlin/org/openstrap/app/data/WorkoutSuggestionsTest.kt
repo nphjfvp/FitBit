@@ -25,6 +25,19 @@ class WorkoutSuggestionsTest {
     }
 
     @Test
+    fun manualThresholdWins() {
+        // The computed line is 112: a manual 110 takes fifteen minutes at 111, a manual 120 drops them.
+        val hr = minutes(70 to 30, 111 to 15, 70 to 30)
+        assertTrue(WorkoutSuggestions.find(hr, 60, 190, emptyList(), HeartZones.STANDARD).isEmpty())
+        assertEquals(1, WorkoutSuggestions.find(hr, 60, 190, emptyList(), HeartZones.STANDARD, threshold = 110).size)
+        val below = minutes(70 to 30, 115 to 15)
+        assertTrue(WorkoutSuggestions.find(below, 60, 190, emptyList(), HeartZones.STANDARD, threshold = 120).isEmpty())
+    }
+
+    @Test
+    fun computedThresholdIsFortyPercentOfReserve() = assertEquals(112, WorkoutSuggestions.threshold(60, 190))
+
+    @Test
     fun nineMinutesIsNot() {
         assertTrue(WorkoutSuggestions.find(minutes(70 to 30, 140 to 9, 70 to 30), 60, 190, emptyList(), HeartZones.STANDARD).isEmpty())
     }
