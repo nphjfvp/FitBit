@@ -54,6 +54,9 @@ class HaloScheduler(
     private var wakeJob: Job? = null
     private var stopJob: Job? = null
 
+    /** The day Halo last woke on, so the morning's re-arm moves on to the next day ([SmartWake.nextWakeDay]). */
+    @Volatile private var woken: LocalDate? = null
+
     /** A backup alarm time (epoch seconds) the strap hasn't taken yet: written again after the next sync. */
     @Volatile private var pendingBackup: Long? = null
 
@@ -77,9 +80,12 @@ class HaloScheduler(
 
     internal fun onAlarm(intent: Intent) {
         when (intent.action) {
-            ACTION_ONSET -> scope.launch { catching { onOnsetCheck(intent.getLongExtra(EXTRA_DAY, 0)) }.onFailure { log("onset: $it") } }
+            ACTION_ONSET -> scope.launch {
+                awake(SYNC_WAIT_MS + WORK_MS) { catching { onOnsetCheck(intent.getLongExtra(EXTRA_DAY, 0)) } }
+                    .onFailure { log("onset: $it") }
+            }
             ACTION_WINDOW -> startWindow(intent.getLongExtra(EXTRA_START, 0), intent.getLongExtra(EXTRA_END, 0))
-            ACTION_TIME -> scope.launch { catching { onTime() }.onFailure { log("time buzz: $it") } }
+            ACTION_TIME -> scope.launch { awake(WORK_MS) { catching { onTime() } }.onFailure { log("time buzz: $it") } }
             ACTION_STOP -> stopWake()
         }
     }
@@ -95,7 +101,7 @@ class HaloScheduler(
         }
         val zone = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zone)
-        val day = nextWakeDay(c, now)
+        val day = SmartWake.nextWakeDay(c, now, woken)
         if (c.mode == SmartAlarmConfig.Mode.Clock) {
             val w = SmartWake.window(c, day, zone, onset = null) ?: return
             armWindow(w)
@@ -104,20 +110,6 @@ class HaloScheduler(
             val check = maxOf(ZonedDateTime.of(day, LocalTime.of(ONSET_HOUR, 0), zone), now.plusMinutes(1))
             setAlarmClock(ACTION_ONSET, check.toEpochSecond()) { putExtra(EXTRA_DAY, day.toEpochDay()) }
             SmartWake.window(c, day, zone, onset = null)?.let { writeBackup(it.last) } ?: deleteBackup()
-        }
-    }
-
-    /** The first day, from today, the alarm rings on whose window (or onset search) isn't over yet. */
-    private fun nextWakeDay(c: SmartAlarmConfig, now: ZonedDateTime): LocalDate {
-        val zone = now.zone
-        return generateSequence(now.toLocalDate()) { it.plusDays(1) }.take(DAYS_AHEAD).first { d ->
-            val onDay = c.days == 0 || c.days == Alarm.WORKDAYS || c.days and (1 shl (d.dayOfWeek.value - 1)) != 0
-            val over = if (c.mode == SmartAlarmConfig.Mode.Clock) {
-                (SmartWake.window(c, d, zone, null)?.last ?: 0L) <= now.toEpochSecond()
-            } else {
-                ZonedDateTime.of(d, LocalTime.of(GIVE_UP_HOUR, 0), zone).toEpochSecond() <= now.toEpochSecond()
-            }
-            onDay && !over
         }
     }
 
@@ -133,8 +125,13 @@ class HaloScheduler(
         log("onset: ${onset ?: "not yet"}")
         val window = SmartWake.window(c, day, zone, onset)
         val nextCheck = now + RECHECK_S
-        val giveUp = ZonedDateTime.of(day, LocalTime.of(GIVE_UP_HOUR, 0), zone).toEpochSecond()
+        val giveUp = ZonedDateTime.of(day, LocalTime.of(SmartWake.GIVE_UP_HOUR, 0), zone).toEpochSecond()
         when {
+            // Already over: this morning's wake has been (a re-arm after it, or a restart), or the phone slept through it.
+            window != null && window.last <= now -> {
+                woken = day
+                armSmartAlarm(c)
+            }
             window != null && (onset != null || window.first <= nextCheck) -> {
                 armWindow(window)
                 writeBackup(window.last)
@@ -152,19 +149,15 @@ class HaloScheduler(
     private fun startWindow(start: Long, end: Long) {
         if (wakeJob?.isActive == true || end <= 0) return
         wakeJob = scope.launch {
-            val lock = requireNotNull(app.getSystemService(PowerManager::class.java))
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "halo:wake")
-            lock.acquire((end - start) * MS + BUZZ_MAX_MS + REARM_DELAY_MS + SYNC_WAIT_MS * 2)
-            try {
+            awake((end - start) * MS + BUZZ_MAX_MS + REARM_DELAY_MS + SYNC_WAIT_MS * 2) {
                 catching { watchWindow(end) }.onFailure { log("window: $it") }
                 wake()
+                woken = ZonedDateTime.ofInstant(java.time.Instant.ofEpochSecond(end), ZoneId.systemDefault()).toLocalDate()
                 // The next backup is written once this window is over, so a strap alarm for today's time can't ring again.
                 delay(((end - System.currentTimeMillis() / MS) * MS).coerceAtLeast(0) + REARM_DELAY_MS)
                 catching { armSmartAlarm(settings.smartAlarm.first()) }.onFailure { log("re-arm: $it") }
                 // The pulsed buzz needs the phone awake until it is stopped.
                 stopJob?.join()
-            } finally {
-                if (lock.isHeld) lock.release()
             }
         }
     }
@@ -262,6 +255,17 @@ class HaloScheduler(
 
     // Plumbing
 
+    /** Keeps the CPU on for [block] (at most [timeoutMs]): an alarm's broadcast only keeps it on while the receiver runs. */
+    private suspend fun <T> awake(timeoutMs: Long, block: suspend () -> T): T {
+        val lock = requireNotNull(app.getSystemService(PowerManager::class.java)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "halo:work")
+        lock.acquire(timeoutMs)
+        try {
+            return block()
+        } finally {
+            if (lock.isHeld) lock.release()
+        }
+    }
+
     private suspend fun syncAndWait(timeoutMs: Long) {
         if (strap.connection.value !is ConnectionState.Connected) strap.backgroundConnect()
         withTimeoutOrNull(timeoutMs) {
@@ -320,11 +324,10 @@ class HaloScheduler(
         private const val BUZZ_MAX_MS = 300_000L
         private const val TIME_WINDOW_MS = 60_000L
         private const val REARM_DELAY_MS = 60_000L
+        private const val WORK_MS = 60_000L
         private const val ONSET_HOUR = 4
-        private const val GIVE_UP_HOUR = 12
         private const val EVENING_HOUR = 20
         private const val BASELINE_DAYS = 14
-        private const val DAYS_AHEAD = 8
     }
 }
 

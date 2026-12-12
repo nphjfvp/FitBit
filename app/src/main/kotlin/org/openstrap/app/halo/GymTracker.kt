@@ -106,6 +106,8 @@ class GymTracker(
         val threshold = settings.workoutThreshold.first() ?: WorkoutSuggestions.threshold(resting, maxHr)
         val busy = dao.workouts().first().map { it.start..it.end } +
             dao.appWorkouts().first().map { it.start..(it.recordedEnd ?: it.end ?: it.start) } +
+            // A gym workout you discarded leaves a dismissal, so the next sync doesn't save it again.
+            dao.dismissedWorkouts(from).first().map { it.start..it.end } +
             SleepSource(dao).sessionsOnce(from, now).map { it.start..it.end }
         GymVisits.workouts(visits, series, threshold, busy).forEach {
             Log.i(TAG, "gym: saving strength workout ${it.first}..${it.last}")

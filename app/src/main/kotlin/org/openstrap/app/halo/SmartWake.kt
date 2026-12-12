@@ -76,6 +76,29 @@ object SmartWake {
         }
     }
 
+
+    /** In [Mode.SleepLength] the onset search runs until noon of the wake day, so that is when it is over. */
+    const val GIVE_UP_HOUR = 12
+
+    /**
+     * The first day, from today, the alarm rings on whose window (or onset search) isn't over yet, skipping [woken]: the
+     * day Halo already woke on, whose onset search would otherwise find the same night again and wake twice.
+     */
+    fun nextWakeDay(c: SmartAlarmConfig, now: ZonedDateTime, woken: LocalDate? = null): LocalDate {
+        val zone = now.zone
+        return generateSequence(now.toLocalDate()) { it.plusDays(1) }.take(DAYS_AHEAD).first { d ->
+            val onDay = c.days == 0 || c.days == Alarm.WORKDAYS || c.days and (1 shl (d.dayOfWeek.value - 1)) != 0
+            val done = woken != null && !d.isAfter(woken)
+            val over = done || if (c.mode == SmartAlarmConfig.Mode.Clock) {
+                (window(c, d, zone, null)?.last ?: 0L) <= now.toEpochSecond()
+            } else {
+                ZonedDateTime.of(d, LocalTime.of(GIVE_UP_HOUR, 0), zone).toEpochSecond() <= now.toEpochSecond()
+            }
+            onDay && !over
+        }
+    }
+
+    private const val DAYS_AHEAD = 8
     /** Median heart rate in DEEP and LIGHT stages; null until [MIN_NIGHTS] nights have both. */
     fun baseline(stages: List<SleepStage>, minutes: List<ActivityMinute>): Baseline? {
         if (stages.map { it.sessionStart }.distinct().size < MIN_NIGHTS) return null

@@ -19,7 +19,7 @@
     <string name="halo_alarm_window">Weckfenster</string>
     <string name="halo_minutes">%d min</string>
     <string name="halo_alarm_latest">Spätestens um</string>
-    <string name="halo_alarm_footnote">Uhrzeit: Halo weckt im Fenster vor der Weckzeit. Schlafdauer: gegen 4 Uhr misst Halo, wann du eingeschlafen bist, und weckt im Fenster nach Einschlafzeit plus Schlafdauer, aber nie nach \"spätestens um\". Als Absicherung steht ein normaler Wecker auf dem Band. Die Schlafphasen kommen vom Band, verglichen mit deinen letzten Nächten.</string>
+    <string name="halo_alarm_footnote">Uhrzeit: Halo weckt im Fenster vor der Weckzeit. Schlafdauer: gegen 4 Uhr misst Halo, wann du eingeschlafen bist, und weckt im Fenster nach Einschlafzeit plus Schlafdauer, aber nie nach \"spätestens um\". Als Absicherung steht ein normaler Wecker auf dem Band (bei Schlafdauer nur mit \"spätestens um\"). Die Schlafphasen kommen vom Band, verglichen mit deinen letzten Nächten.</string>
     <string name="halo_time_group">Uhrzeit fühlen</string>
     <string name="halo_time_on">Uhrzeit vibrieren</string>
     <string name="halo_time_on_note">Lang für jede Stunde, kurz für jede Viertelstunde</string>

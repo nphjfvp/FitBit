@@ -116,4 +116,19 @@ class SmartWakeTest {
         assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 1, kind = 4) + minutes(at(6, 45), 1, kind = 4), null))
 
     @Test fun tooLittleDataNoWake() = assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 1, kind = 4), null))
+
+    // Next wake day (the test day is a Tuesday)
+
+    private fun now(h: Int, m: Int) = ZonedDateTime.of(day, java.time.LocalTime.of(h, m), zone)
+
+    @Test fun lengthModeKeepsTodayUntilNoon() = assertEquals(day, SmartWake.nextWakeDay(length, now(7, 46)))
+
+    @Test fun lengthModeSkipsTheDayAlreadyWoken() =
+        assertEquals(day.plusDays(1), SmartWake.nextWakeDay(length, now(7, 46), woken = day))
+
+    @Test fun clockModeMovesOnOnceWindowIsOver() = assertEquals(day.plusDays(1), SmartWake.nextWakeDay(clock, now(7, 1)))
+
+    @Test fun clockModeKeepsTodayDuringWindow() = assertEquals(day, SmartWake.nextWakeDay(clock, now(6, 45)))
+
+    @Test fun onlyChosenDays() = assertEquals(LocalDate.of(2026, 12, 21), SmartWake.nextWakeDay(clock.copy(days = 0x01), now(6, 0)))
 }
