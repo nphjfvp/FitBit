@@ -204,20 +204,20 @@ private fun HaloSheets(
         ) { m ->
             done { onAlarm(alarm.copy(latestHour = m / MINUTES_AN_HOUR, latestMinute = m % MINUTES_AN_HOUR, latestOn = true)) }
         }
-        HaloSheetKind.SleepLength -> NumberSheet(R.string.halo_alarm_length, SLEEP_CHOICES, alarm.sleepMinutes, ::lengthText, onDismiss) {
+        HaloSheetKind.SleepLength -> NumberSheet(R.string.halo_alarm_length, Choices.Sleep, alarm.sleepMinutes, ::lengthText, onDismiss) {
             done { onAlarm(alarm.copy(sleepMinutes = it)) }
         }
-        HaloSheetKind.Window -> NumberSheet(R.string.halo_alarm_window, WINDOW_CHOICES, alarm.windowMinutes, ::minutesText, onDismiss) {
+        HaloSheetKind.Window -> NumberSheet(R.string.halo_alarm_window, Choices.Window, alarm.windowMinutes, ::minutesText, onDismiss) {
             done { onAlarm(alarm.copy(windowMinutes = it)) }
         }
         HaloSheetKind.Days -> DaysSheet(alarm.days, onDismiss) { done { onAlarm(alarm.copy(days = it)) } }
-        HaloSheetKind.From -> NumberSheet(R.string.halo_time_from, HOUR_CHOICES, buzz.fromHour, { clockText(it, 0) }, onDismiss) {
+        HaloSheetKind.From -> NumberSheet(R.string.halo_time_from, Choices.Hour, buzz.fromHour, { clockText(it, 0) }, onDismiss) {
             done { onBuzz(buzz.copy(fromHour = it, toHour = maxOf(it, buzz.toHour))) }
         }
-        HaloSheetKind.To -> NumberSheet(R.string.halo_time_to, HOUR_CHOICES, buzz.toHour, { clockText(it, 0) }, onDismiss) {
+        HaloSheetKind.To -> NumberSheet(R.string.halo_time_to, Choices.Hour, buzz.toHour, { clockText(it, 0) }, onDismiss) {
             done { onBuzz(buzz.copy(toHour = it, fromHour = minOf(it, buzz.fromHour))) }
         }
-        HaloSheetKind.Threshold -> NumberSheet(R.string.halo_threshold, THRESHOLD_CHOICES, threshold ?: AUTO, ::thresholdText, onDismiss) {
+        HaloSheetKind.Threshold -> NumberSheet(R.string.halo_threshold, Choices.Threshold, threshold ?: AUTO, ::thresholdText, onDismiss) {
             done { onThreshold(it.takeIf { v -> v != AUTO }) }
         }
     }
@@ -235,7 +235,7 @@ private fun TimeSheet(title: Int, initial: Int, onDismiss: () -> Unit, onSave: (
 @Composable
 private fun NumberSheet(
     title: Int,
-    choices: List<Int>,
+    choices: Choices,
     initial: Int,
     label: (Int) -> String,
     onDismiss: () -> Unit,
@@ -243,7 +243,7 @@ private fun NumberSheet(
 ) {
     var value by remember { mutableIntStateOf(initial) }
     HaloSheet(onDismiss, stringResource(title)) {
-        Wheel(choices, value, { value = it }, label)
+        Wheel(choices.values, value, { value = it }, label)
         SaveButtons(onDismiss) { onSave(value) }
     }
 }
@@ -272,8 +272,13 @@ private fun SaveButtons(onDismiss: () -> Unit, onSave: () -> Unit) =
     ButtonPair(stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), onSave)
 
 private val EVERY_CHOICES = listOf(30, 60, 120)
-private val SLEEP_CHOICES = (360..600 step 15).toList()
-private val WINDOW_CHOICES = (30..60 step 5).toList()
-private val HOUR_CHOICES = (0..23).toList()
+
+/** A wheel's values, as an enum so the sheet's parameter is stable. */
+private enum class Choices(val values: List<Int>) { Sleep(SLEEP), Window(WINDOW), Hour(HOUR), Threshold(THRESHOLD) }
+
+private val SLEEP = (360..600 step 15).toList()
+private val WINDOW = (30..60 step 5).toList()
+private val HOUR = (0..23).toList()
+
 // 0 is "automatic", then 80 to 180 bpm.
-private val THRESHOLD_CHOICES = listOf(AUTO) + (80..180 step 5)
+private val THRESHOLD = listOf(AUTO) + (80..180 step 5)
