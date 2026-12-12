@@ -9,7 +9,7 @@
         android:shortcutLongLabel="@string/shortcut_run_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="org.openstrap.app"
+            android:targetPackage="io.github.nphjfvp.halo"
             android:targetClass="org.openstrap.app.MainActivity">
             <extra android:name="ready_sport" android:value="1" />
         </intent>
@@ -22,7 +22,7 @@
         android:shortcutLongLabel="@string/shortcut_strength_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="org.openstrap.app"
+            android:targetPackage="io.github.nphjfvp.halo"
             android:targetClass="org.openstrap.app.MainActivity">
             <extra android:name="ready_sport" android:value="52" />
         </intent>

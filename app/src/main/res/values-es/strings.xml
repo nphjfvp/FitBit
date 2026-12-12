@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Unstrap</string>
+    <string name="app_name">Halo</string>
     <string name="shortcut_run">Iniciar carrera</string>
     <string name="shortcut_strength">Iniciar fuerza</string>
     <string name="shortcut_run_long">Iniciar una carrera</string>

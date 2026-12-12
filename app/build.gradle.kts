@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.openstrap.app"
+        applicationId = "io.github.nphjfvp.halo"
         minSdk = 30
         targetSdk = 36
         versionCode = appVersionCode

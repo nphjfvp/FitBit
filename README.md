@@ -1,3 +1,19 @@
+# Halo
+
+Halo ist eine Android-App für die **Amazfit Helio Strap**, die Zepp ersetzt. Sie basiert auf
+[unstrap](https://github.com/sayed0am/unstrap) von sayed0am (MIT/Apache-2.0) und ergänzt:
+
+- **Smarter Wecker** mit zwei Modi: feste Uhrzeit (geweckt im leichten Schlaf im Fenster davor) oder
+  Schlafdauer (Einschlafzeit + z. B. 8 h, danach im leichten Schlaf), optional mit „spätestens um“.
+  Ein normaler Wecker auf dem Band dient als Absicherung.
+- **Uhrzeit per Vibration**: lang = Stunden, kurz = Viertelstunden, zu festen Zeiten.
+- **Trainingserkennung**: eigene Pulsschwelle und automatische Krafttrainings, wenn du im Gym bist.
+
+Einstellungen: **Strap → Halo**. Entwurf und Bauplan: [`docs/superpowers/`](docs/superpowers).
+Alles unten ist die Beschreibung von unstrap und gilt für Halo weiter (Updates kommen aber aus diesem Repo).
+
+---
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
