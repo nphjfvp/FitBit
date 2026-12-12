@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_summary_ready">unstrap %1$s 已准备好安装</string>
+    <string name="update_summary_checking">正在检查</string>
+    <string name="update_summary_version">版本 %1$s</string>
+    <string name="update_summary_up_to_date">已是最新，检查于 %1$s</string>
+    <string name="update_check_checking">正在检查 GitHub</string>
+    <string name="update_check_failed_last">无法连接 GitHub，上次检查 %1$s</string>
+    <string name="update_check_failed">无法连接 GitHub</string>
+    <string name="update_check_last">上次检查于 %1$s</string>
+    <string name="update_check_never">从未检查</string>
+    <string name="update_install_downloading_percent">正在下载，%1$d%%</string>
+    <string name="update_install_downloading_size">正在下载，%1$s</string>
+    <string name="update_install_installing">正在安装，完成后会关闭</string>
+    <string name="update_install_no_apk">此版本没有应用文件</string>
+    <string name="update_install_after_workout">等你的锻炼结束后安装</string>
+    <string name="update_install_download">下载并安装，%1$s</string>
+    <string name="update_megabytes">%1$.1f MB</string>
+    <string name="update_failure_network">下载已中断</string>
+    <string name="update_failure_checksum">下载内容与 GitHub 上的文件不符</string>
+    <string name="update_failure_no_checksum">无法验证下载内容</string>
+    <string name="update_failure_not_openstrap">下载的不是本应用</string>
+    <string name="update_failure_signature">签名密钥不同，请从 GitHub 安装</string>
+    <string name="update_failure_storage">空间不足，无法安装</string>
+    <string name="update_failure_android">Android 无法安装</string>
+    <string name="update_available_title">unstrap %1$s 已发布</string>
+    <string name="update_available_text">打开“更新”查看新内容</string>
+    <string name="update_installed_title">已更新至 unstrap %1$s</string>
+    <string name="update_installed_text">查看新内容</string>
+    <string name="update_channel_name">应用更新</string>
+    <string name="update_install_not_allowed">unstrap 无权安装应用，因此未更新。</string>
+</resources>

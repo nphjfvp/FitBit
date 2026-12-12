@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Celebrations: the personal best card, the weekly goal moment, the badges history earned and the Celebrations
+  settings sheet (ui/glow/Celebrations.kt).
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- The small label at the top of the full screen personal best card. -->
+    <!-- A text button under Continue on the goal moment that opens the Celebrations sheet. -->
+    <string name="glow_celebrate_settings">Celebrations</string>
+    <!-- The goal moment's title, under "4/4" in large dots. -->
+    <string name="glow_celebrate_goal_met">Weekly goal met</string>
+    <!-- The note under the week's days on the goal moment. -->
+    <!-- Title of the Celebrations settings sheet. -->
+    <string name="glow_celebrate_title">Celebrations</string>
+    <!-- The note under the Celebrations sheet's title. -->
+    <!-- A switch in the Celebrations sheet. -->
+    <string name="glow_celebrate_goal_moment">Goal moment</string>
+    <!-- Under the Weekly goal moment switch. -->
+    <string name="glow_celebrate_goal_moment_line">A full screen when you meet your goal</string>
+    <!-- A switch in the Celebrations sheet. -->
+    <string name="glow_celebrate_recap">Your week</string>
+    <!-- Under the Your week switch. -->
+    <string name="glow_celebrate_recap_line">A notification on Monday morning</string>
+    <!-- Title of the screen with the badges past workouts earned, shown once. -->
+    <string name="glow_celebrate_history_title">From your workouts so far</string>
+    <!-- Under its title on the history badges screen: how many badges past workouts earned. -->
+</resources>

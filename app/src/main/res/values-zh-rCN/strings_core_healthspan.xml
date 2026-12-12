@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_healthspan_habit_strength">力量训练</string>
+    <string name="core_healthspan_habit_vo2max">最大摄氧量</string>
+    <string name="core_healthspan_habit_steps">步数</string>
+    <string name="core_healthspan_habit_regularity">睡眠规律性</string>
+    <string name="core_healthspan_habit_resting_hr">静息心率</string>
+    <string name="core_healthspan_habit_time_asleep">睡眠时长</string>
+    <string name="core_healthspan_withheld_no_age">在资料中添加出生年份</string>
+    <string name="core_healthspan_withheld_age">习惯年龄适用于 20 至 79 岁</string>
+    <string name="core_healthspan_withheld_sex">在资料中添加性别</string>
+    <string name="core_healthspan_withheld_medication">服用 β 受体阻滞剂或怀孕期间不显示</string>
+    <string name="core_healthspan_withheld_learning">需要佩戴 30 天</string>
+    <string name="core_healthspan_withheld_resting_hr">需要更多静息心率</string>
+    <string name="core_healthspan_withheld_steps">需要更多完整佩戴日</string>
+    <string name="core_healthspan_withheld_regularity">需要更多周的规律性</string>
+    <string name="core_healthspan_withheld_sleep">需要更多晚的睡眠</string>
+</resources>

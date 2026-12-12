@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+.kotlin/
+captures/
+*.keystore
+*.jks
+signing.env
+# Written in CI for OSV-Scanner (.github/workflows/osv-scanner.yml), never committed.
+*gradle.lockfile

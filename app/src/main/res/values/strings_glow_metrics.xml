@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Metrics: the All metrics sheet (ui/glow/AllMetricsScreen.kt), a metric's detail page (ui/glow/GlowMetricDetail.kt),
+  the line chart's average label (ui/glow/GlowCharts.kt) and the Heart rate zones page (ui/glow/HeartZonesScreen.kt).
+  A detail's headline is a big dotted number with a short label beside it, so those labels stay short.
+  Habit Age is the app's name for its estimate of your age from your habits.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- All metrics -->
+
+    <!-- The All metrics sheet's title: every number the app has, grouped. -->
+    <string name="glow_metrics_all_metrics">All metrics</string>
+    <string name="glow_metrics_search">Search metrics</string>
+    <string name="glow_metrics_no_match">No metric called %1$s</string>
+    <!-- A group's title in All metrics, and a row's name: the Recovery score. -->
+    <string name="glow_metrics_recovery">Recovery</string>
+    <!-- A group's title in All metrics, and a row's name: the Sleep score. -->
+    <string name="glow_metrics_sleep">Sleep</string>
+    <!-- A group's title in All metrics: heart rate, resting heart rate and HRV. -->
+    <string name="glow_metrics_group_heart">Heart</string>
+    <!-- A group's title in All metrics: blood oxygen, skin temperature, breathing and stress. -->
+    <string name="glow_metrics_group_body">Body signals</string>
+    <!-- A group's title in All metrics: steps and workouts. -->
+    <string name="glow_metrics_group_activity">Activity</string>
+    <!-- A row's name in All metrics: the body's energy through the day, like a battery. -->
+    <string name="glow_metrics_energy">Energy</string>
+    <!-- A row's name in All metrics: the app's estimate of your age from your habits. A name, keep it short. -->
+    <string name="glow_metrics_habit_age">Habit Age</string>
+    <!-- Row names in All metrics. -->
+    <string name="glow_metrics_heart_rate">Heart rate</string>
+    <string name="glow_metrics_resting_heart_rate">Resting heart rate</string>
+    <!-- Heart rate variability. Keep the short form. -->
+    <string name="glow_metrics_hrv">HRV</string>
+    <string name="glow_metrics_blood_oxygen">Blood oxygen</string>
+    <string name="glow_metrics_skin_temperature">Skin temperature</string>
+    <string name="glow_metrics_breathing_rate">Breathing rate</string>
+    <string name="glow_metrics_stress">Stress</string>
+    <string name="glow_metrics_steps">Steps</string>
+    <string name="glow_metrics_workouts">Workouts</string>
+    <string name="glow_metrics_active_kcal">Active kcal</string>
+    <!-- Under Recovery while the app learns your baselines: nights so far out of the nights it needs. -->
+    <plurals name="glow_metrics_learning_nights">
+        <item quantity="one">Learning, <xliff:g id="nights" example="2">%1$d</xliff:g> of <xliff:g id="needed" example="4">%2$d</xliff:g> night</item>
+        <item quantity="other">Learning, <xliff:g id="nights" example="2">%1$d</xliff:g> of <xliff:g id="needed" example="4">%2$d</xliff:g> nights</item>
+    </plurals>
+    <!-- Under Recovery: the number is the day's score. -->
+    <string name="glow_metrics_score_for_day">Score for the day</string>
+    <!-- Under Sleep: the number is the night's score. -->
+    <string name="glow_metrics_score_for_night">Score for the night</string>
+    <!-- Under Energy on today: the number is the latest. -->
+    <string name="glow_metrics_latest">Latest</string>
+    <!-- Under Energy on a past day: the number is the one the day ended on. -->
+    <string name="glow_metrics_end_of_day">End of day</string>
+    <!-- Under Heart rate: the number is the latest reading. -->
+    <string name="glow_metrics_latest_reading">Latest reading</string>
+    <!-- Under Resting heart rate and Steps: the number is the day's. -->
+    <string name="glow_metrics_for_the_day">For the day</string>
+    <!-- Under the day's resting heart rate when the strap sent none and unstrap estimated it. -->
+    <string name="glow_metrics_for_the_day_estimated">For the day, estimated</string>
+    <!-- Under HRV, blood oxygen, skin temperature, breathing and stress: the number is the day's average. -->
+    <string name="glow_metrics_day_average">Day average</string>
+    <string name="glow_metrics_night_average">Average asleep</string>
+    <!-- Under Workouts: the number counts the last week. -->
+    <string name="glow_metrics_last_7_days">Last 7 days</string>
+    <!-- Under Habit Age once there's an estimate. -->
+    <string name="glow_metrics_updated_weekly">Updated weekly</string>
+    <!-- Under Habit Age while it learns: the number is your age, where it starts. -->
+    <string name="glow_metrics_starting_point">Starting point</string>
+    <!-- Under Habit Age when the profile misses your birth year or sex. -->
+    <string name="glow_metrics_needs_profile">Needs birth year and sex</string>
+    <!-- Under Habit Age before there's a workout to work from. -->
+    <string name="glow_metrics_not_worked_out">No estimate yet</string>
+
+    <!-- A metric's detail -->
+
+    <!-- Read out by screen readers for the (i) button beside a detail's title. The title is "Heart rate", "Steps" and the like. -->
+    <string name="glow_metrics_about">About <xliff:g id="title" example="Heart rate">%1$s</xliff:g></string>
+    <!-- Read out by screen readers for a day in the week strip, what tapping it does. The day is "Wed" or "Today". -->
+    <string name="glow_metrics_show_day">Show <xliff:g id="day" example="Wed">%1$s</xliff:g></string>
+    <!-- Beside the detail showing now, in the switcher's list. -->
+    <string name="glow_metrics_showing">Showing</string>
+    <!-- A chip beside the heart rate that turns the live reading on and off. One short word. -->
+    <!-- Under No reading on a night's week. -->
+    <string name="glow_metrics_last_7_nights">In the last 7 nights</string>
+    <!-- In the chart's place when the last 7 nights have no readings of this metric. The page title names the metric. -->
+    <string name="glow_metrics_none_last_7_nights">No reading in the last 7 nights yet.</string>
+    <!-- In the chart's place when the chosen range has no readings of this metric. -->
+    <string name="glow_metrics_none_in_range">No reading in this range yet.</string>
+    <!-- In the chart's place on a night with no readings of this metric while asleep. -->
+    <string name="glow_metrics_none_asleep">No reading while asleep.</string>
+    <!-- Under a night's line that starts well after falling asleep: when the first reading came. -->
+    <string name="glow_metrics_first_reading">First reading at <xliff:g id="time" example="02:40">%1$s</xliff:g>, once you were settled in sleep.</string>
+    <!-- Under blood oxygen's number when most of the day's readings were taken asleep: when the latest was taken. -->
+    <string name="glow_metrics_spo2_mostly_asleep">Mostly while asleep, latest at <xliff:g id="time" example="09:10">%1$s</xliff:g></string>
+    <!-- In the chart's place on a day with no readings of this metric. -->
+    <string name="glow_metrics_none_this_day">No reading for this day.</string>
+    <!-- In the chart's place on a day for breathing rate, which the strap reads only in sleep. -->
+    <string name="glow_metrics_breathing_in_sleep">Breathing rate is measured during sleep.</string>
+    <!-- Beside a held reading's number: its unit and the day. The unit is "bpm", "ms" or "%", the day "Wed 21". -->
+    <string name="glow_metrics_unit_day"><xliff:g id="unit" example="bpm">%1$s</xliff:g>, <xliff:g id="day" example="Wed 21">%2$s</xliff:g></string>
+    <!-- Beside a held point of a line made of averages: its unit, how many minutes it averages and when they start. -->
+    <string name="glow_metrics_unit_average_from_time"><xliff:g id="unit" example="bpm">%1$s</xliff:g>, <xliff:g id="minutes" example="5">%2$d</xliff:g> min average from <xliff:g id="time" example="22:30">%3$s</xliff:g></string>
+    <!-- The same for a metric that has no unit. -->
+    <string name="glow_metrics_average_from_time"><xliff:g id="minutes" example="15">%1$d</xliff:g> min average from <xliff:g id="time" example="22:30">%2$s</xliff:g></string>
+    <!-- Beside a held hour's steps: the hour. -->
+    <string name="glow_metrics_steps_hours">steps, <xliff:g id="hours" example="09:00 to 10:00">%1$s</xliff:g></string>
+    <!-- The held point on a year's chart is a week: when it starts. The date is "21 Oct". -->
+    <string name="glow_metrics_week_of">week of <xliff:g id="date" example="21 Oct">%1$s</xliff:g></string>
+    <!-- The title of the list of related details at a detail's foot. -->
+    <string name="glow_metrics_related">Related</string>
+    <!-- A detail chart's note when its columns fill the width: the band behind them. -->
+    <string name="glow_detail_band_note">The band is your normal</string>
+    <!-- The label on the band of your normal in a detail chart. -->
+    <string name="glow_detail_your_normal">Your normal</string>
+    <!-- The three figures under a heart rate chart: its lowest, average and highest. A day's are Low and High. -->
+    <string name="glow_detail_low">Low</string>
+    <string name="glow_detail_high">High</string>
+    <string name="glow_detail_average">Average</string>
+    <!-- The three figures under a vital's chart: the last 7 nights (or days) averaged, and how far that is from your normal. -->
+    <string name="glow_detail_seven_night_average">7 night average</string>
+    <string name="glow_detail_vs_normal">vs normal</string>
+    <!-- Under a count's goal bar: "of 8,000". -->
+    <string name="glow_detail_of_goal">of %1$s</string>
+    <!-- Under Worse and Better on a score's drivers: the three marks of the scale. -->
+    <!-- The Heart rate zones page: your max as a value, where it comes from, the zones heading and a zone's line. -->
+    <string name="glow_zones_bpm_value">%1$d bpm</string>
+    <string name="glow_zones_worked_out_from">Worked out from</string>
+    <string name="glow_zones_heading">Zones</string>
+    <string name="glow_detail_worse">Worse</string>
+    <!-- The note over a score's drivers, and over Energy's, and the figures under a score. -->
+    <string name="glow_detail_against_normal">Against your normal</string>
+    <string name="glow_detail_since_woke">Since you woke</string>
+    <string name="glow_detail_through_day">Through the day</string>
+    <string name="glow_detail_at_waking_note">%1$d at waking</string>
+    <string name="glow_detail_seven_day_average">7 day average</string>
+    <string name="glow_detail_vs_yesterday">vs yesterday</string>
+    <string name="glow_detail_better">Better</string>
+
+    <!-- Charts -->
+
+    <!-- On a line chart, beside its average line. Very short. The value is a number like "62". -->
+    <string name="glow_metrics_chart_average">avg <xliff:g id="value" example="62">%1$s</xliff:g></string>
+
+    <!-- Heart rate zones -->
+
+    <!-- A zone sheet's title: the zone's number and its name. -->
+    <string name="glow_metrics_zone_title"><xliff:g id="zone" example="Zone 2">%1$s</xliff:g>, <xliff:g id="name" example="Aerobic">%2$s</xliff:g></string>
+    <!-- Read out by screen readers for the minus button. The label is "Starts at" or "Ends at". -->
+    <string name="glow_metrics_zone_lower"><xliff:g id="label" example="Starts at">%1$s</xliff:g> lower</string>
+    <!-- Read out by screen readers for the plus button. The label is "Starts at" or "Ends at". -->
+    <string name="glow_metrics_zone_higher"><xliff:g id="label" example="Starts at">%1$s</xliff:g> higher</string>
+    <!-- A count's three figures under its chart: the goal, the best day and the daily average. -->
+    <string name="glow_detail_goal">Goal</string>
+    <string name="glow_detail_best_day">Best day</string>
+    <string name="glow_detail_daily_average">Daily average</string>
+    <!-- The word under a heart rate reading: calm below 100 beats a minute, raised above. -->
+    <string name="glow_detail_hr_calm">Calm</string>
+    <string name="glow_detail_hr_raised">Raised</string>
+    <!-- The word under a blood oxygen reading: from 95 %, from 90 %, below. -->
+    <string name="glow_detail_spo2_normal">Normal</string>
+    <string name="glow_detail_spo2_slightly_low">Slightly low</string>
+    <string name="glow_detail_spo2_low">Low</string>
+    <!-- Under steps: the word for the day's total against the goal, then the sentence about it. The count is "1,200". -->
+    <string name="glow_detail_steps_below_goal">Below your goal</string>
+    <string name="glow_detail_steps_goal_reached">Goal reached</string>
+    <string name="glow_detail_steps_to_go"><xliff:g id="steps" example="1,200">%1$s</xliff:g> more steps to your goal.</string>
+    <string name="glow_detail_steps_done">You reached your goal.</string>
+    <!-- Under today's steps: the total is only up to the time the data ends. -->
+    <string name="glow_detail_steps_so_far_to">So far today, to <xliff:g id="time" example="09:10">%1$s</xliff:g></string>
+    <!-- Under a live heart rate: it is the strap's reading now. -->
+    <string name="glow_detail_live">Live</string>
+    <!-- On a blood oxygen chart, labelling the shaded hours spent asleep. -->
+    <string name="glow_detail_asleep_note">Asleep</string>
+    <!-- Blood oxygen's day sentence: the lowest and highest readings, as heart rate's does. -->
+    <string name="glow_detail_spo2_day_today" tools:ignore="PluralsCandidate">Between <xliff:g id="low" example="94">%1$d</xliff:g>%% and <xliff:g id="high" example="99">%2$d</xliff:g>%% so far today.</string>
+    <string name="glow_detail_spo2_day_past" tools:ignore="PluralsCandidate">Between <xliff:g id="low" example="94">%1$d</xliff:g>%% and <xliff:g id="high" example="99">%2$d</xliff:g>%% that day.</string>
+    <!-- Under stress's strip, its key: the light end and the strong end of the shade. -->
+    <string name="glow_detail_stress_calm">Calm</string>
+    <string name="glow_detail_stress_high">High</string>
+    <!-- The Resting heart rate headline's context when the night's figure is an estimate: the night it is from, then that it is estimated. -->
+    <string name="glow_detail_last_night_estimated">Last night, estimated</string>
+    <string name="glow_detail_that_night_estimated">That night, estimated</string>
+</resources>

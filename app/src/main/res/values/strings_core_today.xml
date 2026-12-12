@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Today: the hero's sentences, its small facts and the header's title (presentation/TodayCopy.kt, HeaderCopy.kt and
+  FirstNightCopy.kt). The widgets and the Recovery and Sleep tabs show some of them too.
+  Recovery, Energy and Load are the names of the app's scores, written
+  with a capital where they stand for the score.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- What a card or widget waiting for the first night says in place of its value. Short, one line. -->
+    <string name="core_first_night_after">After your first night</string>
+
+    <!-- The header's title on Today during a workout whose sport has no verb of its own. One word if it can. -->
+    <string name="core_header_during_workout">Workout</string>
+    <!-- The header's title after a workout of a sport with no short name. -->
+    <string name="core_header_after_workout">After your workout</string>
+    <!-- The header's title after a workout. The sport is a short noun: "run", "walk", "ride", "swim", "hike" or "row". -->
+    <string name="core_header_after_sport">After your <xliff:g id="sport" example="run">%1$s</xliff:g></string>
+    <!-- The header's title around the time you usually work out. -->
+    <string name="core_header_workout_window">Workout time</string>
+    <!-- The header's title in the morning. -->
+    <string name="core_header_waking">Waking up</string>
+    <!-- The header's title at night. -->
+    <string name="core_header_night">Night</string>
+    <!-- The header's title in the evening. -->
+    <string name="core_header_evening">Evening</string>
+    <!-- The header's title in the middle of the day. -->
+    <string name="core_header_midday">Midday</string>
+
+    <!--
+      A sport as a short noun, used inside sentences such as "After your run", "a run", "You usually run around now",
+      "From this run". In English each is also the verb. Lower case.
+    -->
+    <string name="core_header_sport_run">run</string>
+    <!-- A sport as a short noun, as above: walking. -->
+    <string name="core_header_sport_walk">walk</string>
+    <!-- A sport as a short noun, as above: cycling. -->
+    <string name="core_header_sport_ride">ride</string>
+    <!-- A sport as a short noun, as above: swimming. -->
+    <string name="core_header_sport_swim">swim</string>
+    <!-- A sport as a short noun, as above: hiking. -->
+    <string name="core_header_sport_hike">hike</string>
+    <!-- A sport as a short noun, as above: rowing. -->
+    <string name="core_header_sport_row">row</string>
+    <!-- The header's title during a run. One word. -->
+    <string name="core_header_doing_run">Running</string>
+    <!-- The header's title during a walk. One word. -->
+    <string name="core_header_doing_walk">Walking</string>
+    <!-- The header's title during a ride. One word. -->
+    <string name="core_header_doing_ride">Cycling</string>
+    <!-- The header's title during a swim. One word. -->
+    <string name="core_header_doing_swim">Swimming</string>
+    <!-- The header's title during a hike. One word. -->
+    <string name="core_header_doing_hike">Hiking</string>
+    <!-- The header's title during rowing. One word. -->
+    <string name="core_header_doing_row">Rowing</string>
+
+    <!-- A value against your usual range, beside it on a card, before there is a usual range. One word. -->
+    <string name="core_today_normal_learning">Learning</string>
+    <!-- A value against your usual range: above it. -->
+    <string name="core_today_normal_above">Above your normal</string>
+    <!-- A value against your usual range: below it. -->
+    <string name="core_today_normal_below">Below your normal</string>
+    <!-- A value against your usual range: within it. -->
+    <string name="core_today_normal_usual">Your normal</string>
+
+    <!-- What a Recovery score means for the day, when overnight signals are off your normal. -->
+    <string name="core_today_meaning_alert">Some overnight signals are off your normal. An easy day may help.</string>
+    <!-- What a Recovery score of 85 or more means for the day. -->
+    <string name="core_today_meaning_ready_for_more">Well recovered. A good day for a hard session.</string>
+    <!-- What a Recovery score of 70 to 84 means for the day. -->
+    <string name="core_today_meaning_ready">Recovered enough for your usual training.</string>
+    <!-- What a middling Recovery score means for the day. -->
+    <string name="core_today_meaning_moderate">Not fully recovered. Keep the effort moderate.</string>
+    <!-- What a low Recovery score means for the day. -->
+    <string name="core_today_meaning_low">Still catching up. An easy day helps.</string>
+    <!-- A Wide Recovery card status in place of the meaning sentences: what the score means for the day, one phrase of 36 characters at most, no full stop. Alert: overnight signals off your normal. -->
+    <string name="core_today_meaning_alert_phrase">Signals off your normal, go easy</string>
+    <!-- The same phrase for a Recovery score of 85 or more. -->
+    <string name="core_today_meaning_ready_for_more_phrase">Well recovered, ready for more</string>
+    <!-- The same phrase for a Recovery score of 70 to 84. -->
+    <string name="core_today_meaning_ready_phrase">Recovered for usual training</string>
+    <!-- The same phrase for a middling Recovery score. -->
+    <string name="core_today_meaning_moderate_phrase">Not fully recovered, go moderate</string>
+    <!-- The same phrase for a low Recovery score. -->
+    <string name="core_today_meaning_low_phrase">Still catching up, go easy</string>
+
+    <!-- Why there is no Recovery score yet, as a sentence for the hero and the detail: nights so far of the nights the first score needs. A Small card says it as a word and a count (below), a Wide as a phrase. -->
+    <string name="core_today_no_score_learning">Still learning your nights, <xliff:g id="nights" example="5">%1$d</xliff:g> of <xliff:g id="needed" example="7">%2$d</xliff:g>. Your score starts after <xliff:g id="needed" example="7">%2$d</xliff:g>.</string>
+    <!-- A Small card under its state word "Learning": nights so far of the nights the first score needs. A short line, 18 characters at most. -->
+    <plurals name="core_today_no_score_learning_small">
+        <item quantity="one"><xliff:g id="nights" example="0">%1$d</xliff:g> of <xliff:g id="needed" example="1">%2$d</xliff:g> night</item>
+        <item quantity="other"><xliff:g id="nights" example="5">%1$d</xliff:g> of <xliff:g id="needed" example="7">%2$d</xliff:g> nights</item>
+    </plurals>
+    <!-- A Wide card or row status for the same: one phrase, joined with a comma, no full stop. -->
+    <plurals name="core_today_no_score_learning_phrase">
+        <item quantity="one">Learning, <xliff:g id="nights" example="0">%1$d</xliff:g> of <xliff:g id="needed" example="1">%2$d</xliff:g> night</item>
+        <item quantity="other">Learning, <xliff:g id="nights" example="5">%1$d</xliff:g> of <xliff:g id="needed" example="7">%2$d</xliff:g> nights</item>
+    </plurals>
+    <!-- Why there is no Recovery score: the night lacked the heart readings a score needs. -->
+    <string name="core_today_no_score_heart">Not enough heart data last night for a Recovery score.</string>
+    <!-- A Wide card status: the night lacked the heart readings a Recovery score needs. One phrase, no full stop. -->
+    <string name="core_today_no_score_heart_phrase">Too few heart readings</string>
+
+    <!-- The morning hero's first sentence. The time asleep is "7 h 40", "7 h" or "40 min". Another sentence may follow. -->
+    <string name="core_today_slept">Slept <xliff:g id="duration" example="7 h 40">%1$s</xliff:g>.</string>
+    <!-- The morning hero on a past day with no sleep recorded. -->
+    <string name="core_today_no_sleep_that_night">No sleep recorded that night.</string>
+    <!-- The Recovery heroes before the strap has seen a night. -->
+    <string name="core_today_recovery_first_night">Recovery starts after your first night with the strap.</string>
+    <!-- Today's morning hero and the Sleep tab with no sleep recorded last night. -->
+    <string name="core_today_no_sleep">No sleep recorded last night. Was the strap on?</string>
+    <!-- In place of the above when the user deleted last night's sleep. -->
+    <string name="core_today_deleted_last_night">You deleted last night\'s sleep.</string>
+    <!-- In place of the above on a past day whose night the user deleted. -->
+    <string name="core_today_deleted_that_night">You deleted that night\'s sleep.</string>
+    <!-- The word beside the strap's own Recovery number, shown while your own score isn't ready. Short. -->
+    <string name="core_today_strap_estimate">Strap\'s estimate</string>
+    <!-- The line under the strap's estimate when your own score isn't ready. -->
+    <string name="core_today_own_score_not_ready">Your own score isn\'t ready yet.</string>
+    <!-- A Wide Recovery card status under the strap's estimate: who worked out the figure, as a phrase, no full stop. -->
+    <string name="core_today_own_score_not_ready_phrase">Your score isn\'t ready</string>
+
+    <!-- The Energy hero before the first night. -->
+    <string name="core_today_energy_first_night">Energy starts after your first night. Sleep is what fills it.</string>
+    <!-- The Energy hero with 50 or more left. -->
+    <string name="core_today_energy_plenty">Plenty left for this evening.</string>
+    <!-- The Energy hero with 25 to 49 left. -->
+    <string name="core_today_energy_enough">Enough left for an easy evening.</string>
+    <!-- The Energy hero with under 25 left. -->
+    <string name="core_today_energy_low">Running low. An early night helps.</string>
+
+    <!-- The workout time hero's title before there is a Recovery score. -->
+    <string name="core_today_window_title_usual">Workout time</string>
+    <!-- The workout time hero's title with a good Recovery score. -->
+    <string name="core_today_window_title_ready">Ready for effort</string>
+    <!-- The workout time hero's title with a middling Recovery score. -->
+    <string name="core_today_window_title_steady">Steady session</string>
+    <!-- The workout time hero's title with a low Recovery score. -->
+    <string name="core_today_window_title_easy">Easy session</string>
+    <!--
+      The workout time hero: the sport the wearer usually does at this hour, one sentence per sport (running, walking,
+      cycling, swimming, hiking, rowing). A sentence about Energy may follow.
+    -->
+    <string name="core_today_window_usually_run">You usually run around now.</string>
+    <string name="core_today_window_usually_walk">You usually walk around now.</string>
+    <string name="core_today_window_usually_ride">You usually ride around now.</string>
+    <string name="core_today_window_usually_swim">You usually swim around now.</string>
+    <string name="core_today_window_usually_hike">You usually hike around now.</string>
+    <string name="core_today_window_usually_row">You usually row around now.</string>
+    <!-- The same, for any other sport. -->
+    <string name="core_today_window_usually_workout">You usually work out around now.</string>
+    <!-- The workout time hero's second sentence, with 50 or more Energy left. -->
+    <string name="core_today_window_energy_plenty">Energy is <xliff:g id="energy" example="58">%1$d</xliff:g>, plenty left.</string>
+    <!-- The same with 25 to 49 left. -->
+    <string name="core_today_window_energy_enough">Energy is <xliff:g id="energy" example="30">%1$d</xliff:g>, enough for something easy.</string>
+    <!-- The same with under 25 left. -->
+    <string name="core_today_window_energy_low">Energy is <xliff:g id="energy" example="20">%1$d</xliff:g>, running low.</string>
+
+    <!-- The workout time hero's title once there is a usual time: "Your usual run". -->
+    <string name="core_today_window_title_sport">Your usual <xliff:g id="sport" example="run">%1$s</xliff:g></string>
+    <!-- The sport's name in that title and in "Last run 2 days ago", for a sport with no short name. -->
+    <string name="core_today_window_noun_workout">workout</string>
+    <!-- Beside that title: the median start of your workouts, a clock time. -->
+    <string name="core_today_window_around">Usually around <xliff:g id="time" example="17:30">%1$s</xliff:g></string>
+    <!-- The workout time hero: when the sport was last done. The day is "today", "yesterday" or the days ago below. -->
+    <string name="core_today_window_last">Last <xliff:g id="sport" example="run">%1$s</xliff:g> <xliff:g id="when" example="yesterday">%2$s</xliff:g></string>
+    <plurals name="core_today_window_days_ago">
+        <item quantity="one"><xliff:g id="days" example="1">%1$d</xliff:g> day ago</item>
+        <item quantity="other"><xliff:g id="days" example="2">%1$d</xliff:g> days ago</item>
+    </plurals>
+    <!-- The workout time hero's first sentence, by Recovery. -->
+    <string name="core_today_window_say_ready">Recovered and ready for effort.</string>
+    <string name="core_today_window_say_steady">Fine for a steady session.</string>
+    <string name="core_today_window_say_easy">An easy session suits today.</string>
+    <!-- The workout time hero's second line, beside the Recovery number. -->
+    <string name="core_today_window_resting">Resting <xliff:g id="bpm" example="60">%1$d</xliff:g> bpm</string>
+
+    <!-- After a workout, before the strap sends heart rate. -->
+    <string name="core_today_after_waiting">Heart rate after your workout shows once the strap sends it.</string>
+    <!-- After a workout: the heart rate now, in beats a minute, before there is a resting heart rate. -->
+    <string name="core_today_after_now" tools:ignore="PluralsCandidate">Heart rate <xliff:g id="bpm" example="74">%1$d</xliff:g> now.</string>
+    <!-- After a workout, with the heart near its resting rate. -->
+    <string name="core_today_after_settled">Heart rate back near resting.</string>
+    <!-- After a workout, with the heart still coming down. -->
+    <string name="core_today_after_settling">Heart rate settling.</string>
+
+    <!-- The evening hero after a big day. The day's list follows, "A run, 13,860 steps and a Load above your usual". -->
+    <string name="core_today_evening_full">A full day. <xliff:g id="list" example="A run, 13,860 steps and a Load above your usual">%1$s</xliff:g>.</string>
+    <!-- The evening hero after a quiet day, the list as above. -->
+    <string name="core_today_evening_quiet">A quiet day. <xliff:g id="list" example="2,100 steps and a Load below your usual">%1$s</xliff:g>.</string>
+    <!-- The evening hero after an ordinary day, the list as above. -->
+    <string name="core_today_evening_steady">A steady day. <xliff:g id="list" example="A workout and 6,000 steps">%1$s</xliff:g>.</string>
+    <!--
+      An item of the evening list: the day's one workout, one item per sport (running, walking, cycling, swimming,
+      hiking, rowing). Lower case: the app capitalises the first letter when the item leads the list ("A run, 13,860
+      steps and a Load above your usual").
+    -->
+    <string name="core_today_evening_one_run">a run</string>
+    <string name="core_today_evening_one_walk">a walk</string>
+    <string name="core_today_evening_one_ride">a ride</string>
+    <string name="core_today_evening_one_swim">a swim</string>
+    <string name="core_today_evening_one_hike">a hike</string>
+    <string name="core_today_evening_one_row">a row</string>
+    <!-- An item of the evening list: one workout of any other sport. Capitalised by the app when it leads, as above. -->
+    <string name="core_today_evening_one_workout">a workout</string>
+    <!-- An item of the evening list: how many workouts (2 or more in English). -->
+    <plurals name="core_today_evening_workouts">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> workout</item>
+        <item quantity="other"><xliff:g id="count" example="2">%d</xliff:g> workouts</item>
+    </plurals>
+    <!-- An item of the evening list: the day's steps, the number with the language's thousands mark. -->
+    <plurals name="core_today_evening_steps">
+        <item quantity="one"><xliff:g id="count" example="1">%1$s</xliff:g> step</item>
+        <item quantity="other"><xliff:g id="count" example="13,860">%1$s</xliff:g> steps</item>
+    </plurals>
+    <!-- An item of the evening list: the day's Load against your usual. -->
+    <string name="core_today_evening_load_above">a Load above your usual</string>
+    <!-- An item of the evening list, as above. -->
+    <string name="core_today_evening_load_below">a Load below your usual</string>
+    <!-- An item of the evening list, as above. -->
+    <string name="core_today_evening_load_usual">a Load near your usual</string>
+    <!-- Joins the evening list's items before the last: "a run, 13,860 steps". -->
+    <string name="core_today_list_comma"><xliff:g id="first" example="a run">%1$s</xliff:g>, <xliff:g id="next" example="13,860 steps">%2$s</xliff:g></string>
+    <!-- Joins the evening list's last item: "a run, 13,860 steps and a Load above your usual". -->
+    <string name="core_today_list_and"><xliff:g id="first" example="a run, 13,860 steps">%1$s</xliff:g> and <xliff:g id="last" example="a Load above your usual">%2$s</xliff:g></string>
+
+    <!-- The day's steps against the step goal, an item of the evening list: at or past it. Lower case. -->
+    <string name="core_today_goal_past">steps past your goal</string>
+    <!-- The same, from 80% of the goal. -->
+    <string name="core_today_goal_close">steps close to your goal</string>
+    <!-- The same, from half the goal. -->
+    <string name="core_today_goal_short">steps short of your goal</string>
+    <!-- The same, under half the goal. -->
+    <string name="core_today_goal_well_short">steps well short of your goal</string>
+
+    <!-- The evening hero when nothing at all was recorded today: no verdict on the day. -->
+    <string name="core_today_evening_nothing">Nothing recorded yet today.</string>
+    <!-- Until your usual bedtime. The time is "1 h 10", "1 h" or "30 min". -->
+    <string name="core_today_bedtime_in">Bedtime in <xliff:g id="duration" example="1 h 10">%1$s</xliff:g></string>
+
+    <!-- Time to recover from a workout, once over. Short. -->
+    <string name="core_today_recovered">Recovered</string>
+    <!-- Time to recover, beside the hours left shown as a number: ready later today at a time ("20:30" or "8:30 PM"). -->
+    <plurals name="core_today_recover_by">
+        <item quantity="one">Hour left, ready by <xliff:g id="time" example="19:30">%1$s</xliff:g></item>
+        <item quantity="other">Hours left, ready by <xliff:g id="time" example="20:30">%1$s</xliff:g></item>
+    </plurals>
+    <!-- Time to recover, beside the hours left shown as a number: ready tomorrow. -->
+    <plurals name="core_today_recover_tomorrow">
+        <item quantity="one">Hour left, ready tomorrow</item>
+        <item quantity="other">Hours left, ready tomorrow</item>
+    </plurals>
+    <!-- Time to recover, beside the hours left shown as a number: ready on a weekday, "Friday". -->
+    <plurals name="core_today_recover_day">
+        <item quantity="one">Hour left, ready <xliff:g id="weekday" example="Friday">%1$s</xliff:g></item>
+        <item quantity="other">Hours left, ready <xliff:g id="weekday" example="Friday">%1$s</xliff:g></item>
+    </plurals>
+    <!-- Time to recover on a small card, under the hours left: ready later today at a time. Short. -->
+    <string name="core_today_recover_short_by">Ready by <xliff:g id="time" example="20:00">%1$s</xliff:g></string>
+    <!-- Time to recover on a small card: ready tomorrow. -->
+    <string name="core_today_recover_short_tomorrow">Ready tomorrow</string>
+    <!-- Time to recover on a small card: ready on a weekday, "Friday". -->
+    <string name="core_today_recover_short_day">Ready <xliff:g id="weekday" example="Friday">%1$s</xliff:g></string>
+
+    <!-- A small card's word for Load before there is a usual Load. One word. -->
+    <string name="core_today_load_word_learning">Learning usual</string>
+
+    <!-- Under Your week before there is a week to compare with. The day is the week's first, "Monday" or "Sunday". -->
+    <string name="core_today_week_first">Week-on-week comparisons start next <xliff:g id="weekday" example="Monday">%1$s</xliff:g>.</string>
+    <!-- Your week: steps this week against the week before, up. -->
+    <string name="core_today_steps_up">Steps up <xliff:g id="percent" example="12">%1$d</xliff:g>%%</string>
+    <!-- Your week: steps this week against the week before, down. -->
+    <string name="core_today_steps_down">Steps down <xliff:g id="percent" example="12">%1$d</xliff:g>%%</string>
+    <!-- Your week: steps the same as the week before. -->
+    <string name="core_today_steps_steady">Steps held steady</string>
+
+    <!-- The Last night strip: the sleep score first, as on its page, then the time asleep. -->
+    <string name="core_today_last_night_score">Score <xliff:g id="score" example="83">%2$d</xliff:g>, <xliff:g id="duration" example="7 h 40">%1$s</xliff:g></string>
+
+    <!-- How to read the heart rate line, when your resting range is drawn behind it. -->
+    <string name="core_today_heart_note_band">Touch and hold the line to read any moment. The band is your resting range.</string>
+    <!-- How to read the heart rate line. -->
+    <string name="core_today_heart_note">Touch and hold the line to read any moment.</string>
+    <!-- The heart rate card's line under its number while it is live. Short. -->
+    <string name="core_today_heart_live">Live now</string>
+    <!-- The heart rate card's line: when the reading shown was taken, "20:52". Short. -->
+    <string name="core_today_heart_at">At <xliff:g id="time" example="20:52">%1$s</xliff:g></string>
+    <!-- Under the heart rate number while the line is held: the point is an average of a few minutes. -->
+    <string name="core_today_heart_average_from"><xliff:g id="minutes" example="10">%1$d</xliff:g> min average from <xliff:g id="time" example="20:52">%2$s</xliff:g></string>
+    <!-- The heart rate card's line before any reading. Short. -->
+    <string name="core_today_heart_waiting">Waiting for the strap</string>
+    <!-- The night hero's first sentence when nothing was recorded today. -->
+    <string name="core_today_night_wind_down">Time to wind down.</string>
+    <!-- The night hero: a wind-down line, then the day in a sentence ("A steady day. A run and steps past your goal."). -->
+    <!-- The night hero after the day: one idea to a sentence, the day's list as in the evening's. -->
+    <string name="core_today_night_full">Time to wind down after a full day. <xliff:g id="list" example="A run and steps past your goal">%1$s</xliff:g>.</string>
+    <string name="core_today_night_quiet">Time to wind down after a quiet day. <xliff:g id="list" example="2,100 steps">%1$s</xliff:g>.</string>
+    <string name="core_today_night_steady">Time to wind down after a steady day. <xliff:g id="list" example="A workout and 6,000 steps">%1$s</xliff:g>.</string>
+    <!-- The workout window hero's sentence before a first night, when there is no Recovery or Energy to say. -->
+    <string name="core_today_window_first_night">Recovery and Energy start after your first night.</string>
+
+    <!-- The Energy hero's two sentences as one string each: what the morning or the day drained, then what is left. -->
+    <string name="core_today_energy_morning_plenty">The morning drained <xliff:g id="amount" example="22">%1$d</xliff:g>. Plenty left for this evening.</string>
+    <string name="core_today_energy_morning_enough">The morning drained <xliff:g id="amount" example="22">%1$d</xliff:g>. Enough left for an easy evening.</string>
+    <string name="core_today_energy_morning_low">The morning drained <xliff:g id="amount" example="22">%1$d</xliff:g>. Running low. An early night helps.</string>
+    <string name="core_today_energy_day_plenty">The day has drained <xliff:g id="amount" example="40">%1$d</xliff:g> so far. Plenty left for this evening.</string>
+    <string name="core_today_energy_day_enough">The day has drained <xliff:g id="amount" example="40">%1$d</xliff:g> so far. Enough left for an easy evening.</string>
+    <string name="core_today_energy_day_low">The day has drained <xliff:g id="amount" example="40">%1$d</xliff:g> so far. Running low. An early night helps.</string>
+    <string name="core_today_energy_nothing_plenty">Nothing drained since waking. Plenty left for this evening.</string>
+    <string name="core_today_energy_nothing_enough">Nothing drained since waking. Enough left for an easy evening.</string>
+    <string name="core_today_energy_nothing_low">Nothing drained since waking. Running low. An early night helps.</string>
+    <!-- The workout time hero as one string each: what Recovery says about effort, then Energy left. The number is Energy. -->
+    <string name="core_today_window_say_ready_plenty">Recovered and ready for effort. Energy is <xliff:g id="energy" example="58">%1$d</xliff:g>, plenty left.</string>
+    <string name="core_today_window_say_ready_enough">Recovered and ready for effort. Energy is <xliff:g id="energy" example="30">%1$d</xliff:g>, enough for something easy.</string>
+    <string name="core_today_window_say_ready_low">Recovered and ready for effort. Energy is <xliff:g id="energy" example="20">%1$d</xliff:g>, running low.</string>
+    <string name="core_today_window_say_steady_plenty">Fine for a steady session. Energy is <xliff:g id="energy" example="58">%1$d</xliff:g>, plenty left.</string>
+    <string name="core_today_window_say_steady_enough">Fine for a steady session. Energy is <xliff:g id="energy" example="30">%1$d</xliff:g>, enough for something easy.</string>
+    <string name="core_today_window_say_steady_low">Fine for a steady session. Energy is <xliff:g id="energy" example="20">%1$d</xliff:g>, running low.</string>
+    <string name="core_today_window_say_easy_plenty">An easy session suits today. Energy is <xliff:g id="energy" example="58">%1$d</xliff:g>, plenty left.</string>
+    <string name="core_today_window_say_easy_enough">An easy session suits today. Energy is <xliff:g id="energy" example="30">%1$d</xliff:g>, enough for something easy.</string>
+    <string name="core_today_window_say_easy_low">An easy session suits today. Energy is <xliff:g id="energy" example="20">%1$d</xliff:g>, running low.</string>
+    <!-- What the wearer usually does around now, as a verb, for the sentences below. -->
+    <string name="core_today_window_verb_run">run</string>
+    <string name="core_today_window_verb_walk">walk</string>
+    <string name="core_today_window_verb_ride">ride</string>
+    <string name="core_today_window_verb_swim">swim</string>
+    <string name="core_today_window_verb_hike">hike</string>
+    <string name="core_today_window_verb_row">row</string>
+    <string name="core_today_window_verb_workout">work out</string>
+    <!-- The workout time hero when a usual sport and Energy are both known: one sentence of what you usually do, then Energy left. The first is a verb above, the number is Energy. -->
+    <string name="core_today_window_usually_energy_plenty">You usually %1$s around now. Energy is %2$d, plenty left.</string>
+    <string name="core_today_window_usually_energy_enough">You usually %1$s around now. Energy is %2$d, enough for something easy.</string>
+    <string name="core_today_window_usually_energy_low">You usually %1$s around now. Energy is %2$d, running low.</string>
+</resources>

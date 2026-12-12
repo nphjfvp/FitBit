@@ -1,0 +1,178 @@
+// The workout detail takes the workouts view model for its summary and delete, as it did inside AppRoot.
+@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding")
+
+package org.openstrap.app.ui.root
+
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
+import org.openstrap.app.ui.glow.PageVariant
+import androidx.compose.ui.res.stringResource
+import org.openstrap.app.R
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.flow.flowOf
+import org.openstrap.app.AppContainer
+import org.openstrap.app.data.DayRepository
+import org.openstrap.app.data.EnergyExpenditure
+import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.device.WorkoutSession
+import org.openstrap.app.ui.dashboard.DayViewModel
+import org.openstrap.app.ui.dashboard.Detail
+import org.openstrap.app.ui.dashboard.Score
+import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.glow.ActivityDetailContext
+import org.openstrap.app.ui.glow.GlowHealthspanScreen
+import org.openstrap.app.ui.glow.GlowMetricDetailScreen
+import org.openstrap.app.ui.glow.GlowScoreDetailScreen
+import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
+import org.openstrap.app.ui.glow.GlowWorkoutsScreen
+import org.openstrap.app.ui.glow.DetailDay
+import org.openstrap.app.ui.glow.LocalDetailDay
+import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.SleepEditing
+import org.openstrap.app.ui.glow.WeekDetail
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.workout.OpenedWorkout
+import org.openstrap.app.ui.workout.WorkoutsViewModel
+
+/**
+ * What a tab's stack shows on top: the same screens on every tab, each pushing onto the stack it's on. A switcher pick
+ * takes the detail's place, anything else it opens goes on top.
+ */
+@Composable
+internal fun DetailHost(
+    tab: Tab,
+    detail: Detail,
+    nav: AppNavState,
+    shown: ShownDay,
+    histories: Histories,
+    container: AppContainer,
+    dayVm: DayViewModel,
+    workoutsVm: WorkoutsViewModel,
+    live: LiveHeart,
+    profile: UserProfile,
+    padding: PaddingValues,
+    onOpenProfile: () -> Unit,
+) {
+    val day = shown.day
+    val pop: () -> Unit = { nav.pop(tab) }
+    val push: (Detail) -> Unit = { nav.push(tab, it) }
+    val onSwitch: (Detail) -> Unit = { nav.replaceTop(tab, it) }
+    val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
+    val activity = shown.activity
+    // One day-change model for every detail: the pill follows the day picked at once, and the page dims while it still
+    // shows the last day's figures ([LocalDetailDay]).
+    val picked by dayVm.screen.collectAsStateWithLifecycle()
+    val scoreDetail: @Composable (Score) -> Unit = { score ->
+        GlowScoreDetailScreen(
+            score, day, shown.recovery, shown.strapScore, histories.daily,
+            onOpen = push, onSwitch = onSwitch, onSelectDay = dayVm::select,
+            contentPadding = padding, onBack = pop,
+            workouts = workouts, activity = activity, onEditProfile = onOpenProfile,
+            sleepEditing = SleepEditing(dayVm::setSleepTimes, dayVm::deleteSleep, dayVm::restoreSleep),
+            recoveryFailure = shown.recoveryFailure,
+        )
+    }
+    CompositionLocalProvider(LocalDetailDay provides DetailDay(picked.date, shown.pending)) { when (detail) {
+        // A night signal's detail is always the night's, as its rows read it (SleepCopy.NIGHT_SIGNALS). Blood oxygen's
+        // is the night's only when the Sleep or Recovery tab opened it, so it comes with its own scope.
+        is Detail.OfMetric -> GlowMetricDetailScreen(
+            detail.metric, detail.night || detail.metric in SleepCopy.NIGHT_SIGNALS, day, histories.daily, live.bpm, live.canUse,
+            push, onSwitch, dayVm::select, padding, pop, recovery = shown.recovery,
+        )
+        is Detail.OfScore -> scoreDetail(detail.score)
+        Detail.Week -> WeekDetail(
+            ActivityDetailContext(
+                day, shown.recovery, workouts, activity, histories.daily, onOpen = push, onSwitch = {},
+                onSelectDay = dayVm::select, onEditProfile = onOpenProfile, contentPadding = padding, onBack = pop,
+                weekThrough = dayVm::weekThrough,
+            ),
+        )
+        is Detail.Workout -> {
+            val opened by workoutsVm.opened.collectAsStateWithLifecycle()
+            // Only the answer for this workout counts: the one before it may still be showing as the new key loads.
+            val found = (opened as? OpenedWorkout.Found)?.analysis?.takeIf { it.workout.start == detail.start }
+            if (opened == OpenedWorkout.Missing(detail.start)) WorkoutMissing(padding, onBack = pop) else WorkoutDetail(
+                found, padding, onBack = pop,
+                onDelete = { container.workout.discard(detail.start); pop() },
+                workoutsVm = workoutsVm, session = container.workout,
+                bmrPerMinute = EnergyExpenditure.bmrPerMinute(profile, profile.age()),
+                recovery = shown.recovery, days = container.days,
+                // Its day's Calories: the day shown moves to it, as a strip pick does.
+                onOpenDay = { d -> dayVm.select(d); push(Detail.OfScore(Score.Calories)) },
+            )
+        }
+        Detail.AllWorkouts -> GlowWorkoutsScreen(workouts, padding, onOpen = { push(Detail.Workout(it)) }, onBack = pop)
+        Detail.Healthspan -> GlowHealthspanScreen(shown.healthspan, padding, onBack = pop)
+        // A card about Recovery or Sleep opens that score's detail page, on the same template as every detail, not the tab's cards.
+        Detail.Recovery -> scoreDetail(Score.Recovery)
+        Detail.Sleep -> scoreDetail(Score.Sleep)
+    } }
+}
+
+/**
+ * The page for a workout that no longer exists (deleted, with a notification or a restored stack still pointing at
+ * it): the header with its back button and one line saying so, instead of the loading state, which would never end.
+ */
+@Composable
+private fun WorkoutMissing(contentPadding: PaddingValues, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    HaloPageList(contentPadding, variant = PageVariant.Detail) {
+        item { HaloPageHeader(stringResource(R.string.glow_workout_untitled), onBack) }
+        item {
+            Text(
+                stringResource(R.string.glow_workout_deleted),
+                color = Ink.Secondary, style = GlowType.secondary,
+            )
+        }
+    }
+}
+
+/** A workout's detail: one page for the strap's and the phone's ([GlowWorkoutDetailScreen]). */
+@Composable
+private fun WorkoutDetail(
+    a: WorkoutAnalysis?,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+    onDelete: () -> Unit,
+    workoutsVm: WorkoutsViewModel,
+    session: WorkoutSession,
+    bmrPerMinute: Float?,
+    recovery: RecoveryResult?,
+    days: DayRepository,
+    onOpenDay: (LocalDate) -> Unit,
+) {
+    val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
+    // OpenStrap's own recordings also get their summary (route, laps, sets, the recording for trim) and are deleted
+    // through the session. The strap's are deleted and remembered, so the next sync doesn't bring them back.
+    val start = a?.workout?.start
+    val fromPhone = a?.fromPhone == true
+    val summary by remember(start, fromPhone) {
+        if (start != null && fromPhone) workoutsVm.phoneSummary(start) else flowOf(null)
+    }.collectAsStateWithLifecycle(null)
+    val usualDrop by produceState<Int?>(null, start, fromPhone) { value = start?.takeIf { !fromPhone }?.let { workoutsVm.usualDrop(it) } }
+    // The workout's day: its active kcal as just worked out when it's the day shown, else as stored.
+    val date = a?.let { Instant.ofEpochSecond(it.shownStart).atZone(ZoneId.systemDefault()).toLocalDate() }
+    val stored by remember(date, days) {
+        date?.let { d -> days.dailyCalories(d, d) } ?: flowOf(emptyMap())
+    }.collectAsStateWithLifecycle(emptyMap())
+    val dayActive = recovery?.takeIf { it.date == date }?.calories?.activeKcal ?: date?.let { stored[it]?.activeKcal }
+    GlowWorkoutDetailScreen(
+        a, summary, workouts, usualDrop, contentPadding, onBack,
+        onDelete = if (fromPhone) onDelete else ({ start?.let(workoutsVm::deleteStrapWorkout); onBack() }),
+        onTrim = { from, to -> start?.let { session.trim(it, from, to) } }, onUndoTrim = { start?.let(session::undoTrim) },
+        bmrPerMinute = bmrPerMinute, dayActiveKcal = dayActive, onOpenDay = date?.let { d -> { onOpenDay(d) } },
+    )
+}

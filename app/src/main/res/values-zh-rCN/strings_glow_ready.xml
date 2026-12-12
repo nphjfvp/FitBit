@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glow_choose_title">开始运动</string>
+    <string name="glow_choose_search_all">搜索所有运动</string>
+    <string name="glow_choose_recent">最近</string>
+    <string name="glow_choose_all_sports">全部运动</string>
+    <string name="glow_choose_your_usual">你平时</string>
+    <string name="glow_choose_start">开始</string>
+    <string name="glow_choose_outdoors">户外</string>
+    <string name="glow_choose_pick_title">选择运动</string>
+    <string name="glow_choose_search">搜索</string>
+    <string name="glow_choose_group_distance">距离类</string>
+    <string name="glow_choose_group_indoor">室内有氧</string>
+    <string name="glow_choose_group_strength">力量与间歇</string>
+    <string name="glow_choose_group_mind">身心</string>
+    <string name="glow_choose_group_games">球类与游戏</string>
+    <string name="glow_choose_group_other">其他</string>
+    <string name="glow_choose_group_distance_note">路线、距离和配速</string>
+    <string name="glow_choose_group_indoor_note">时间、心率和卡路里</string>
+    <string name="glow_choose_group_strength_note">组数、轮数和休息</string>
+    <string name="glow_choose_group_mind_note">平静心率和时间</string>
+    <string name="glow_choose_group_games_note">时间、心率和强度</string>
+    <string name="glow_choose_group_other_note">其他运动，记录时间和心率</string>
+    <string name="glow_choose_no_match">没有名为 %1$s 的运动</string>
+    <string name="glow_choose_clear">清除</string>
+    <plurals name="glow_choose_sports_count">
+        <item quantity="other">%d 项运动</item>
+    </plurals>
+    <string name="glow_ready_strap_disconnected">手环已断开，没有实时心率</string>
+    <string name="glow_ready_connect">连接手环</string>
+    <string name="glow_ready_hero_zone_range">%1$d 至 %2$d</string>
+    <string name="glow_ready_last_caption">上次，%1$s</string>
+    <string name="glow_ready_last_today">今天</string>
+    <string name="glow_ready_last_time">时间</string>
+    <string name="glow_ready_last_distance">距离</string>
+    <string name="glow_ready_last_pace">平均配速</string>
+    <string name="glow_ready_last_avg_bpm">平均心率</string>
+    <string name="glow_ready_last_peak_bpm">最高心率</string>
+    <string name="glow_ready_last_kcal">活动千卡</string>
+    <string name="glow_ready_last_load">负荷</string>
+    <string name="glow_ready_last_sets">组数</string>
+    <string name="glow_choose_change_title">更换运动</string>
+    <string name="glow_choose_now">当前</string>
+    <string name="glow_choose_now_note">目标合适时会保留</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glow_celebrate_settings">庆祝</string>
+    <string name="glow_celebrate_goal_met">本周目标达成</string>
+    <string name="glow_celebrate_title">庆祝</string>
+    <string name="glow_celebrate_goal_moment">目标时刻</string>
+    <string name="glow_celebrate_goal_moment_line">达成目标时显示全屏画面</string>
+    <string name="glow_celebrate_recap">你的一周</string>
+    <string name="glow_celebrate_recap_line">周一早晨发送一条通知</string>
+    <string name="glow_celebrate_history_title">来自你过往的运动</string>
+</resources>

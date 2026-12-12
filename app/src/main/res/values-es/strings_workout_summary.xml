@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="workout_sentences">%1$s %2$s</string>
+    <string name="workout_summary_drop_meaning">Lo que baja tu frecuencia cardíaca en el primer minuto después de parar. Una mayor caída suele indicar un corazón más en forma, y menos de 12 lpm se considera bajo. Solo es relevante tras un esfuerzo intenso.</string>
+    <string name="workout_summary_watching">Monitoreando la bajada de tu frecuencia cardíaca.</string>
+    <string name="workout_summary_no_drop_data">No hay frecuencia cardíaca al final, así que esta vez no hay bajada.</string>
+    <string name="workout_summary_no_drop">Sin descenso en el primer minuto.</string>
+    <string name="workout_summary_drop">Bajó %1$d en el primer minuto.</string>
+    <string name="workout_summary_drop_easy_finish">Bajó %1$d en el primer minuto, tras un final suave.</string>
+    <string name="workout_summary_drop_quick">Bajó %1$d en el primer minuto. Una bajada rápida para ti.</string>
+    <string name="workout_summary_drop_slow">Bajó %1$d en el primer minuto. Una bajada lenta para ti.</string>
+    <string name="workout_summary_drop_usual">Bajó %1$d en el primer minuto. Más o menos lo habitual para ti.</string>
+    <string name="workout_summary_load_title">De tu %1$s</string>
+    <string name="workout_summary_load_title_workout">De este entrenamiento</string>
+    <string name="workout_summary_time_to_recover">Tiempo de recuperación %1$s</string>
+    <string name="workout_summary_carried_over">%1$s de tu %2$s, %3$s en total con lo que queda de antes</string>
+    <string name="workout_summary_carried_over_workout">%1$s de este entrenamiento, %2$s en total con lo que queda de antes</string>
+    <string name="workout_summary_carried_over_nothing">nada de tu %1$s, %2$s que quedan de antes</string>
+    <string name="workout_summary_carried_over_nothing_workout">nada de este entrenamiento, %1$s que quedan de antes</string>
+    <string name="workout_summary_minutes">%1$d min</string>
+    <string name="workout_summary_hours">%1$d h</string>
+    <string name="workout_summary_line_distance_average">%1$s, promedio de %2$d lpm.</string>
+    <string name="workout_summary_line_distance">%1$s.</string>
+    <string name="workout_summary_line_average">Promedio %1$d lpm.</string>
+    <string name="workout_summary_line_paused">Pausa de %1$d min.</string>
+    <string name="workout_summary_target_reached_at">Objetivo %1$s kcal, alcanzado a los %2$s</string>
+    <string name="workout_summary_target_reached">Objetivo %1$s kcal, alcanzado</string>
+    <string name="workout_summary_target_short">Objetivo no alcanzado, %1$s de %2$s kcal</string>
+    <string name="workout_summary_target_not_reached">Objetivo %1$s kcal, no alcanzado</string>
+    <string name="workout_summary_lap_distance_average">%1$s, a una media de %2$d lpm</string>
+    <string name="workout_summary_lap_average">Promedio %1$d lpm</string>
+    <string name="workout_summary_trim_recorded">Registrado %1$s.</string>
+    <string name="workout_summary_trim_hint">Arrastra los controles hasta donde realmente empezó y terminó el entrenamiento. No se borra nada de lo registrado.</string>
+    <string name="workout_summary_split_km">km %1$d</string>
+    <string name="workout_summary_split_mile">Milla %1$d</string>
+    <string name="workout_summary_split_last">Último %1$s</string>
+    <string name="workout_summary_when_morning">Esta mañana, %1$s</string>
+    <string name="workout_summary_when_evening">Esta tarde, %1$s</string>
+    <string name="workout_summary_when_today">Hoy, %1$s</string>
+    <string name="workout_summary_when_yesterday">Ayer, %1$s</string>
+    <string name="workout_summary_when_day">%1$s, %2$s</string>
+    <string name="workout_summary_set_skipped">Omitida</string>
+    <string name="workout_summary_set_reps_kg">%1$d × %2$s kg</string>
+    <plurals name="workout_summary_set_reps">
+        <item quantity="one">%1$d repetición</item>
+        <item quantity="many">%1$d repeticiones</item>
+        <item quantity="other">%1$d repeticiones</item>
+    </plurals>
+    <string name="workout_summary_rest">Tu frecuencia cardíaca bajó de %1$d en %2$s de media.</string>
+    <string name="workout_summary_rest_faster">Tu frecuencia cardíaca bajó de %1$d en %2$s de media, %3$s más rápido que la última vez.</string>
+    <string name="workout_summary_rest_slower">Tu frecuencia cardíaca bajó de %1$d en %2$s de media, %3$s más lento que la última vez.</string>
+    <string name="workout_summary_rest_same">Tu frecuencia cardíaca bajó de %1$d en %2$s de media, casi igual que la última vez.</string>
+    <string name="workout_summary_rounds_recovered">La frecuencia cardíaca bajó %1$d lpm de media por cada %2$s descanso.</string>
+    <string name="workout_summary_rounds_recovered_each">La frecuencia cardíaca bajó %1$d lpm en cada descanso, de media.</string>
+    <string name="workout_summary_rounds_hardest" tools:ignore="PluralsCandidate">La ronda %1$d fue la más dura.</string>
+    <string name="workout_summary_settled">Tu corazón se calmó de %1$d a %2$d.</string>
+    <string name="workout_summary_held">Tu corazón se mantuvo cerca de %1$d.</string>
+    <string name="workout_summary_game_faded">Tu esfuerzo bajó un poco después de %1$d min.</string>
+    <string name="workout_summary_game_stronger">Terminaste con más fuerza de la que empezaste.</string>
+    <string name="workout_summary_game_kept_up">Mantuviste tu esfuerzo hasta el final.</string>
+    <plurals name="workout_summary_week_goal_met">
+        <item quantity="one">%1$d entrenamiento esta semana, meta cumplida.</item>
+        <item quantity="many">%1$d entrenamientos esta semana, meta cumplida.</item>
+        <item quantity="other">%1$d entrenamientos esta semana, meta cumplida.</item>
+    </plurals>
+    <plurals name="workout_summary_week_goal_more">
+        <item quantity="one">%1$d entrenamiento esta semana, %2$d más para tu meta.</item>
+        <item quantity="many">%1$d entrenamientos esta semana, %2$d más para tu meta.</item>
+        <item quantity="other">%1$d entrenamientos esta semana, %2$d más para tu meta.</item>
+    </plurals>
+    <string name="workout_summary_mostly_zone">Sobre todo zona %1$d</string>
+    <string name="workout_summary_versus_lower">Frecuencia cardíaca promedio %1$d lpm más baja que el %2$s, en un tiempo similar.</string>
+    <string name="workout_summary_versus_higher">Frecuencia cardíaca promedio %1$d lpm más alta que el %2$s, en un tiempo similar.</string>
+    <string name="workout_summary_versus_same">Casi la misma frecuencia cardíaca promedio que %1$s, durante un periodo de tiempo similar.</string>
+    <string name="workout_summary_load_label">Carga</string>
+</resources>
