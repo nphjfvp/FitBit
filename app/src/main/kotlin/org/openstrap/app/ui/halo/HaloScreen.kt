@@ -52,7 +52,7 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.protocol.services.Alarm
 
 /** Which sheet is open on the page. */
-private enum class HaloSheetKind { WakeTime, SleepLength, Days, Window, Latest, From, To, Threshold }
+internal enum class HaloSheetKind { WakeTime, SleepLength, Days, Window, Latest, From, To, Threshold }
 
 /** Halo's own settings, opened from the Strap page: the smart alarm, the time buzz and workouts. */
 @Composable
@@ -184,7 +184,7 @@ private fun TrainingGroup(
 // Every sheet reads and writes the same two settings, so they come in whole.
 @Suppress("LongParameterList")
 @Composable
-private fun HaloSheets(
+internal fun HaloSheets(
     kind: HaloSheetKind,
     alarm: SmartAlarmConfig,
     buzz: TimeBuzzConfig,
