@@ -57,7 +57,7 @@
     <string name="halo_tap_still">Band ruhig lassen, nicht tippen. Noch %1$d s</string>
     <string name="halo_tap_taps">Jetzt immer wieder fest vorn aufs Band tippen. Noch %1$d s</string>
     <string name="halo_tap_doubles">Jetzt doppelt tippen, immer zweimal schnell hintereinander. Noch %1$d s</string>
-    <string name="halo_tap_done">Fertig. Das Protokoll steht unter You, Strap log</string>
+    <string name="halo_tap_done">Fertig. Das Protokoll steht unter You (Symbol oben links), Diagnostics</string>
     <string name="halo_channel_find">Handy finden</string>
     <string name="halo_find_title">Hier ist dein Handy</string>
     <string name="halo_find_text">Du hast das Band zweimal ab- und angelegt</string>
