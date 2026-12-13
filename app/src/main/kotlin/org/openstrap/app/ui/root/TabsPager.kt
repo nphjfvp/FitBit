@@ -282,8 +282,10 @@ private fun TabRoot(
                 header = {
                     Column {
                         TabHeader(Tab.Today, header)
-                        val coach: CoachViewModel = viewModel(key = "coach", factory = ViewModelFactories.coach(container))
-                        TodayCoach(coach, onOpen = { onOpenPage(Page.Coach) })
+                        TodayCoach(
+                            viewModel<CoachViewModel>(key = "coach", factory = ViewModelFactories.coach(container)),
+                            onOpen = { onOpenPage(Page.Coach) },
+                        )
                     }
                 },
                 contentPadding = padding, moment = today.moment,

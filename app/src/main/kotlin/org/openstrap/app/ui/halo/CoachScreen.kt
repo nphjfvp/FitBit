@@ -166,6 +166,9 @@ private fun toolText(json: String): String {
         "logged" -> Strings.app.format(R.string.halo_coach_logged, what, time)
         "removed" -> Strings.app.format(R.string.halo_coach_removed, what, time)
         "noted" -> Strings.app.format(R.string.halo_coach_noted, o.optString("text"))
+        "logged_exercise" -> Strings.app.format(
+            R.string.halo_coach_logged_exercise, o.optString("name"), o.optInt("sets"), o.optString("date"),
+        )
         "logged_blood" -> Strings.app.format(
             R.string.halo_coach_logged_blood,
             o.optString("name"), bloodNumber(o.optDouble("value")), o.optString("unit"), o.optString("date"),

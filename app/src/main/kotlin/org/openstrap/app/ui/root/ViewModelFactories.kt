@@ -21,6 +21,8 @@ import org.openstrap.app.halo.CoachContext
 import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.ui.halo.CoachViewModel
 import org.openstrap.app.ui.halo.BloodViewModel
+import org.openstrap.app.ui.halo.LiftsData
+import org.openstrap.app.ui.halo.LiftsViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.halo.MedData
 import org.openstrap.app.ui.halo.MedViewModel
@@ -34,6 +36,7 @@ import org.openstrap.app.ui.workout.WorkoutsViewModel
  * How each of the app's view models is made from the container, in one place, so the app root and the pages that
  * share a view model with it can't build it two ways.
  */
+@Suppress("TooManyFunctions") // A factory a page, by design.
 internal object ViewModelFactories {
     /** The day shown, which moves on to the new day as soon as the phone's date, time or time zone changes. */
     fun day(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
@@ -103,6 +106,16 @@ internal object ViewModelFactories {
 
     fun blood(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { BloodViewModel(c.haloSettings, CoachAgent(c.haloSettings, tools(c)), Strings.app.get(R.string.halo_blood_prompt)) }
+    }
+
+    fun lifts(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            LiftsViewModel(c.haloSettings, CoachAgent(c.haloSettings, tools(c)), Strings.app.get(R.string.halo_lifts_prompt), load = {
+                val today = Today.on(java.time.Clock.systemDefaultZone())
+                val r = RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
+                LiftsData(CoachContext.slept(r, java.time.ZoneId.systemDefault()), r.readiness.score)
+            })
+        }
     }
 
     private fun tools(c: AppContainer) = c.app.resources.openRawResource(R.raw.coach_tools).bufferedReader().use { it.readText() }

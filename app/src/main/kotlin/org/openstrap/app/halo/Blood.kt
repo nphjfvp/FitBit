@@ -31,13 +31,17 @@ object Blood {
 
     /** The values in a model's answer: the JSON object in it, fenced or not. Its date when it has one, else [today]. */
     fun read(answer: String, today: LocalDate): List<Value> {
+        val o = objectIn(answer) ?: return emptyList()
+        val date = dateOf(o.optString("date"), today) ?: today
+        val a = o.optJSONArray("values") ?: JSONArray()
+        return (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { valueOf(it, date, today) } }
+    }
+
+    /** The JSON object in a model's answer, from its first brace to its last; null when there is none. */
+    internal fun objectIn(answer: String): JSONObject? {
         val start = answer.indexOf('{')
         val end = answer.lastIndexOf('}')
-        if (start < 0 || end <= start) return emptyList()
-        val o = runCatching { JSONObject(answer.substring(start, end + 1)) }.getOrNull() ?: return emptyList()
-        val date = dateOf(o.optString("date"), today) ?: today
-        val a = o.optJSONArray("values") ?: return emptyList()
-        return (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { valueOf(it, date, today) } }
+        return if (end > start && start >= 0) runCatching { JSONObject(answer.substring(start, end + 1)) }.getOrNull() else null
     }
 
     /** The value a log_blood call names, on its date (today when none); null without a name, a number or for a day to come. */
@@ -55,7 +59,7 @@ object Blood {
     }
 
     /** A number as a lab writes it: "45,5", "<0,5" or 4; null for "n.b." and the like. */
-    private fun number(v: Any?): Double? = when (v) {
+    internal fun number(v: Any?): Double? = when (v) {
         is Number -> v.toDouble()
         is String -> v.replace(',', '.').trim().trimStart('<', '>', '=', ' ').toDoubleOrNull()
         else -> null
@@ -63,7 +67,7 @@ object Blood {
 
     private val german = DateTimeFormatter.ofPattern("d.M.uuuu")
 
-    private fun dateOf(raw: String, today: LocalDate): LocalDate? {
+    internal fun dateOf(raw: String, today: LocalDate): LocalDate? {
         val d = runCatching { LocalDate.parse(raw.trim()) }.getOrNull() ?: runCatching { LocalDate.parse(raw.trim(), german) }.getOrNull()
         return d?.takeUnless { it.isAfter(today) }
     }

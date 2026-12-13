@@ -181,7 +181,7 @@ private fun rangeText(v: Blood.Value): String? {
 internal fun bloodNumber(v: Double): String = DecimalFormat("0.##", DecimalFormatSymbols(Locale.getDefault())).format(v)
 
 /** The photo at [uri] as a JPEG no longer than [MAX_EDGE] on its long side, enough to read a report's small print. */
-private fun shrink(resolver: ContentResolver, uri: Uri): ByteArray? = runCatching {
+internal fun shrink(resolver: ContentResolver, uri: Uri): ByteArray? = runCatching {
     val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
         val scale = MAX_EDGE.toFloat() / maxOf(info.size.width, info.size.height)
         if (scale < 1f) decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())

@@ -46,6 +46,7 @@ class HaloSettings(context: Context) {
     private val coachHistoryKey = stringPreferencesKey("coach_history")
     private val coachNotesKey = stringPreferencesKey("coach_notes")
     private val bloodKey = stringPreferencesKey("blood")
+    private val liftsKey = stringPreferencesKey("lifts")
 
     val coachProvider: Flow<Coach.Provider> =
         read { p -> Coach.Provider.entries.firstOrNull { it.name == p[coachProviderKey] } ?: Coach.Provider.Venice }
@@ -90,6 +91,19 @@ class HaloSettings(context: Context) {
         store.edit { p ->
             p[coachNotesKey] = (p[coachNotesKey].orEmpty().lines() + line.trim()).filter { it.isNotBlank() }.joinToString("\n")
         }
+    }
+
+    /** The gym log ([Lifts.Workout]), oldest first. */
+    // shortcut: the whole log is one JSON value rewritten on each set, fine for a few years of workouts; move to Room past that.
+    val lifts: Flow<List<Lifts.Workout>> = read { Lifts.parse(it[liftsKey]) }
+
+    /** Keeps [w], in place of a workout begun at the same second. */
+    suspend fun saveWorkout(w: Lifts.Workout) = editLifts { all -> (all.filter { it.start != w.start } + w).sortedBy { it.start } }
+
+    suspend fun removeWorkout(start: Long) = editLifts { all -> all.filter { it.start != start } }
+
+    private suspend fun editLifts(change: (List<Lifts.Workout>) -> List<Lifts.Workout>) {
+        store.edit { p -> p[liftsKey] = Lifts.format(change(Lifts.parse(p[liftsKey]))) }
     }
 
     /** Blood values from lab reports ([Blood.Value]), oldest first, all of them. */

@@ -62,5 +62,32 @@
         "required": ["name", "value"]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_exercise",
+      "description": "Trägt eine Übung mit ihren Sätzen ins Gym-Log ein, auch für ein vergangenes Datum. Sie kommt zum Training dieses Tages, gibt es keins, entsteht eins. Nimm den Namen so, wie er schon im Gym-Log steht.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "date": { "type": "string", "description": "Datum YYYY-MM-DD, fehlt es, heute" },
+          "sets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": { "type": "string", "enum": ["W", "N", "F"], "description": "W Aufwärmsatz, N normaler Satz, F bis zum Versagen" },
+                "kg": { "type": "number", "description": "0 bei Körpergewicht" },
+                "reps": { "type": "integer" }
+              },
+              "required": ["kg", "reps"]
+            }
+          }
+        },
+        "required": ["name", "sets"]
+      }
+    }
   }
 ]

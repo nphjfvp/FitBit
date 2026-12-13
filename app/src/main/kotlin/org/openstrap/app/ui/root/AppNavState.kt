@@ -60,6 +60,7 @@ enum class Page(
     Med(PageRowKeys.MED),
     Coach(PageRowKeys.COACH),
     Blood(PageRowKeys.BLOOD),
+    Lifts(PageRowKeys.LIFTS),
     PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),
     Firmware(PageRowKeys.FIRMWARE),

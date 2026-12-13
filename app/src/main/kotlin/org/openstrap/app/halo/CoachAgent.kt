@@ -15,8 +15,9 @@ import kotlin.math.abs
 
 /**
  * Talks to the coach's model and runs the tools it calls ([toolsJson], res/raw/coach_tools.json) on Halo's own data:
- * log or remove an intake (never past the daily maximum), log a blood value and add a line to the notepad.
+ * log or remove an intake (never past the daily maximum), log a blood value or an exercise and add a line to the notepad.
  */
+@Suppress("TooManyFunctions") // A tool a function, kept beside the loop that calls them.
 class CoachAgent(
     private val settings: HaloSettings,
     private val toolsJson: String,
@@ -90,6 +91,7 @@ class CoachAgent(
             "remove_intake" -> remove(args, now)
             "add_note" -> note(args.optString("text"))
             "log_blood" -> blood(args)
+            "log_exercise" -> exercise(args)
             else -> refused("unknown_tool")
         }
         return result.toString()
@@ -106,6 +108,19 @@ class CoachAgent(
         settings.addBlood(listOf(v))
         return JSONObject().put("action", "logged_blood").put("name", v.name).put("value", v.value).put("unit", v.unit)
             .put("date", v.date.toString())
+    }
+
+    /** Adds the exercise to that day's latest workout, or to a new one, finished, when there is none. */
+    private suspend fun exercise(args: JSONObject): JSONObject {
+        val e = Lifts.exerciseOf(args)
+        val now = Instant.now()
+        val today = now.atZone(zone).toLocalDate()
+        val date = args.optString("date").ifEmpty { null }.let { if (it == null) today else Blood.dateOf(it, today) }
+        if (e == null || date == null) return refused("bad_name_sets_or_date")
+        val start = if (date == today) now.epochSecond else date.atStartOfDay(zone).toEpochSecond()
+        val w = settings.lifts.first().lastOrNull { it.date == date } ?: Lifts.Workout(start, date, emptyList(), start)
+        settings.saveWorkout(w.copy(exercises = Lifts.add(w.exercises, e)))
+        return JSONObject().put("action", "logged_exercise").put("name", e.name).put("sets", e.lifts.size).put("date", date.toString())
     }
 
     private suspend fun log(args: JSONObject, now: Long): JSONObject {

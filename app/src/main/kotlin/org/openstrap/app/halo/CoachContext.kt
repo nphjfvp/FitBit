@@ -24,6 +24,9 @@ object CoachContext {
     private const val CAFFEINE_FROM_HOUR = 10
     private const val PERCENT = 100
     private const val BLOOD_SHOWN = 4
+    private const val GYM_SHOWN = 6
+    private const val GYM_DAYS = 60L
+    private const val MINUTES_AN_HOUR = 60.0
     private const val ONE_DECIMAL = 10f
     private val FALLBACK_BED: LocalTime = LocalTime.of(23, 0)
 
@@ -36,6 +39,7 @@ object CoachContext {
         r?.let { recovery(o, it, settings.healthMarks.first(), zone) }
         med(o, now, zone, settings.medLog.first(), settings.medDose.first(), settings.medMax.first(), r?.usualBedtime ?: FALLBACK_BED)
         o.put("blood_values", blood(settings.blood.first()))
+        o.put("gym", gym(settings.lifts.first(), r, now.toLocalDate(), zone))
         return o.toString(2)
     }
 
@@ -106,6 +110,37 @@ object CoachContext {
         if (now.hour >= CAFFEINE_FROM_HOUR && !has(today, MedPlan.Kind.Caffeine)) missing.put("caffeine_today")
         days.drop(1).filter { !has(it, MedPlan.Kind.Elvanse) }.forEach { missing.put("elvanse_$it") }
         o.put("not_logged_yet", missing)
+    }
+
+    /** Hours asleep each night, by the date of the morning it ended. */
+    fun slept(r: RecoveryResult?, zone: ZoneId): Map<LocalDate, Double> =
+        r?.nights.orEmpty().associate { n -> Instant.ofEpochSecond(n.day).atZone(zone).toLocalDate() to n.asleepMinutes / MINUTES_AN_HOUR }
+
+    /** The last workouts, set by set, and the next weight for each exercise done lately ([Lifts.advice]). */
+    private fun gym(log: List<Lifts.Workout>, r: RecoveryResult?, today: LocalDate, zone: ZoneId): JSONObject {
+        val slept = slept(r, zone)
+        val recent = log.filter { it.date >= today.minusDays(GYM_DAYS) }
+        val next = Lifts.names(recent).mapNotNull { name ->
+            Lifts.advice(log, name, slept, slept[today], r?.readiness?.score)?.let { a ->
+                JSONObject().put("exercise", name).put("move", a.move.name).put("kg", a.kg).put("reps", a.reps).put("why", a.why.name)
+            }
+        }
+        val workouts = log.takeLast(GYM_SHOWN).map { w ->
+            JSONObject().put("date", w.date.toString()).put(
+                "exercises",
+                JSONArray(w.exercises.map { e -> JSONObject().put("name", e.name).put("sets", e.lifts.joinToString { setText(it) }) }),
+            )
+        }
+        return JSONObject().put("last_workouts", JSONArray(workouts)).put("next_weights", JSONArray(next))
+    }
+
+    private fun setText(l: Lifts.Lift): String {
+        val mark = when (l.kind) {
+            Lifts.Kind.Warmup -> "W "
+            Lifts.Kind.Failure -> "F "
+            Lifts.Kind.Normal -> ""
+        }
+        return "$mark${l.kg}x${l.reps}"
     }
 
     /** Each blood value's last few readings, with its unit and the lab's range. */
