@@ -52,7 +52,7 @@ private val Kind.label get() = when (this) {
 /** A value of [kind] in its unit: HRV back from ln(RMSSD) to ms. */
 @Composable
 private fun shown(kind: Kind, v: Float?): String {
-    if (v == null) return "–"
+    if (v == null) return stringResource(R.string.halo_health_none)
     return when (kind) {
         Kind.RestingHr -> stringResource(R.string.halo_unit_bpm, v.roundToInt())
         Kind.Temperature -> stringResource(R.string.halo_unit_c, String.format(Locale.GERMANY, "%.1f", v))
