@@ -23,6 +23,7 @@ object CoachContext {
     private const val ASK_FROM_HOUR = 7
     private const val CAFFEINE_FROM_HOUR = 10
     private const val PERCENT = 100
+    private const val BLOOD_SHOWN = 4
     private const val ONE_DECIMAL = 10f
     private val FALLBACK_BED: LocalTime = LocalTime.of(23, 0)
 
@@ -34,6 +35,7 @@ object CoachContext {
         o.put("notepad", settings.coachNotes.first())
         r?.let { recovery(o, it, settings.healthMarks.first(), zone) }
         med(o, now, zone, settings.medLog.first(), settings.medDose.first(), settings.medMax.first(), r?.usualBedtime ?: FALLBACK_BED)
+        o.put("blood_values", blood(settings.blood.first()))
         return o.toString(2)
     }
 
@@ -105,6 +107,18 @@ object CoachContext {
         days.drop(1).filter { !has(it, MedPlan.Kind.Elvanse) }.forEach { missing.put("elvanse_$it") }
         o.put("not_logged_yet", missing)
     }
+
+    /** Each blood value's last few readings, with its unit and the lab's range. */
+    private fun blood(values: List<Blood.Value>) = JSONArray(
+        Blood.byName(values).map { g ->
+            val last = g.last()
+            JSONObject().put("name", last.name).put("unit", last.unit).put("ref_low", last.low ?: JSONObject.NULL)
+                .put("ref_high", last.high ?: JSONObject.NULL)
+                .put("readings", JSONArray(g.takeLast(BLOOD_SHOWN).map { r -> reading(r) }))
+        },
+    )
+
+    private fun reading(v: Blood.Value) = JSONObject().put("date", v.date.toString()).put("value", v.value)
 
     private fun clock(at: Long, zone: ZoneId) =
         Instant.ofEpochSecond(at).atZone(zone).toLocalTime().truncatedTo(ChronoUnit.MINUTES).toString()

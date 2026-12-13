@@ -43,5 +43,24 @@
         "required": ["text"]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_blood",
+      "description": "Trägt einen Blutwert ein, den der Nutzer nennt, auch für ein vergangenes Datum. Ein Wert mit gleichem Namen am gleichen Tag wird ersetzt. Nimm den Namen so, wie er schon in blood_values steht.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "type": "string" },
+          "date": { "type": "string", "description": "Datum der Blutabnahme YYYY-MM-DD, fehlt es, heute" },
+          "ref_low": { "type": "number", "description": "Untere Grenze des Referenzbereichs, falls bekannt" },
+          "ref_high": { "type": "number", "description": "Obere Grenze des Referenzbereichs, falls bekannt" }
+        },
+        "required": ["name", "value"]
+      }
+    }
   }
 ]

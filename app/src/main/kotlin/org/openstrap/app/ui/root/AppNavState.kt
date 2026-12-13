@@ -59,6 +59,7 @@ enum class Page(
     Halo(PageRowKeys.HALO),
     Med(PageRowKeys.MED),
     Coach(PageRowKeys.COACH),
+    Blood(PageRowKeys.BLOOD),
     PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),
     Firmware(PageRowKeys.FIRMWARE),

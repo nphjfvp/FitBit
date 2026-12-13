@@ -32,7 +32,20 @@ object Coach {
     fun body(provider: Provider, model: String, system: String, history: List<Msg>, toolsJson: String): String {
         val messages = JSONArray().put(JSONObject().put("role", "system").put("content", system))
         history.forEach { messages.put(json(it)) }
-        val o = JSONObject().put("model", model).put("messages", messages).put("tools", JSONArray(toolsJson))
+        return keepNothing(provider, JSONObject().put("model", model).put("messages", messages).put("tools", JSONArray(toolsJson)))
+    }
+
+    /** A request with [prompt] and the JPEG pictures in [images] (base64), no tools: the model reads what they show. */
+    fun lookBody(provider: Provider, model: String, prompt: String, images: List<String>): String {
+        val content = JSONArray().put(JSONObject().put("type", "text").put("text", prompt))
+        images.forEach {
+            content.put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$it")))
+        }
+        val messages = JSONArray().put(JSONObject().put("role", "user").put("content", content))
+        return keepNothing(provider, JSONObject().put("model", model).put("messages", messages))
+    }
+
+    private fun keepNothing(provider: Provider, o: JSONObject): String {
         when (provider) {
             Provider.Venice -> o.put("venice_parameters", JSONObject().put("include_venice_system_prompt", false))
             Provider.OpenRouter -> o.put("provider", JSONObject().put("zdr", true).put("data_collection", "deny"))

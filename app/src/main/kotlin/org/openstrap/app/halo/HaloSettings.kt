@@ -45,6 +45,7 @@ class HaloSettings(context: Context) {
     private val coachKeyKey = stringPreferencesKey("coach_key")
     private val coachHistoryKey = stringPreferencesKey("coach_history")
     private val coachNotesKey = stringPreferencesKey("coach_notes")
+    private val bloodKey = stringPreferencesKey("blood")
 
     val coachProvider: Flow<Coach.Provider> =
         read { p -> Coach.Provider.entries.firstOrNull { it.name == p[coachProviderKey] } ?: Coach.Provider.Venice }
@@ -89,6 +90,17 @@ class HaloSettings(context: Context) {
         store.edit { p ->
             p[coachNotesKey] = (p[coachNotesKey].orEmpty().lines() + line.trim()).filter { it.isNotBlank() }.joinToString("\n")
         }
+    }
+
+    /** Blood values from lab reports ([Blood.Value]), oldest first, all of them. */
+    val blood: Flow<List<Blood.Value>> = read { Blood.parse(it[bloodKey]) }
+
+    suspend fun addBlood(values: List<Blood.Value>) {
+        store.edit { p -> p[bloodKey] = Blood.format(Blood.merge(Blood.parse(p[bloodKey]), values)) }
+    }
+
+    suspend fun removeBlood(v: Blood.Value) {
+        store.edit { p -> p[bloodKey] = Blood.format(Blood.parse(p[bloodKey]) - v) }
     }
 
     /** What was taken ([MedPlan.Intake]), the last [MED_DAYS] days, oldest first. */

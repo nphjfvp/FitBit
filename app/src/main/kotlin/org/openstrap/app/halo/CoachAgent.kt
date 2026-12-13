@@ -10,11 +10,12 @@ import org.openstrap.app.net.Http
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Base64
 import kotlin.math.abs
 
 /**
  * Talks to the coach's model and runs the tools it calls ([toolsJson], res/raw/coach_tools.json) on Halo's own data:
- * log or remove an intake (never past the daily maximum) and add a line to the notepad.
+ * log or remove an intake (never past the daily maximum), log a blood value and add a line to the notepad.
  */
 class CoachAgent(
     private val settings: HaloSettings,
@@ -54,6 +55,16 @@ class CoachAgent(
         return added
     }
 
+    /** What the model reads in the JPEG [pictures] when asked [prompt]: its answer, or one carrying the error. */
+    suspend fun look(prompt: String, pictures: List<ByteArray>): Msg {
+        val provider = settings.coachProvider.first()
+        val model = settings.coachModel.first()
+        val key = settings.coachKey.first()
+        if (model == null || key == null) return Msg("assistant", null, error = Coach.SETUP)
+        val images = pictures.map { Base64.getEncoder().encodeToString(it) }
+        return Coach.reply(post(provider, key, Coach.lookBody(provider, model, prompt, images)))
+    }
+
     private suspend fun post(provider: Coach.Provider, key: String, body: String): String = withContext(io) {
         val conn = Http.open("${provider.base}/chat/completions", READ_MS)
         conn.setRequestProperty("Authorization", "Bearer $key")
@@ -78,6 +89,7 @@ class CoachAgent(
             "log_intake" -> log(args, now)
             "remove_intake" -> remove(args, now)
             "add_note" -> note(args.optString("text"))
+            "log_blood" -> blood(args)
             else -> refused("unknown_tool")
         }
         return result.toString()
@@ -87,6 +99,13 @@ class CoachAgent(
         if (text.isBlank()) return refused("empty_note")
         settings.addCoachNote(text)
         return JSONObject().put("action", "noted").put("text", text)
+    }
+
+    private suspend fun blood(args: JSONObject): JSONObject {
+        val v = Blood.valueOf(args, Instant.now().atZone(zone).toLocalDate()) ?: return refused("bad_name_value_or_date")
+        settings.addBlood(listOf(v))
+        return JSONObject().put("action", "logged_blood").put("name", v.name).put("value", v.value).put("unit", v.unit)
+            .put("date", v.date.toString())
     }
 
     private suspend fun log(args: JSONObject, now: Long): JSONObject {

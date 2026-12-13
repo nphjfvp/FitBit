@@ -20,6 +20,7 @@ import org.openstrap.app.halo.CoachAgent
 import org.openstrap.app.halo.CoachContext
 import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.ui.halo.CoachViewModel
+import org.openstrap.app.ui.halo.BloodViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.halo.MedData
 import org.openstrap.app.ui.halo.MedViewModel
@@ -88,9 +89,8 @@ internal object ViewModelFactories {
 
     fun coach(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer {
-            val tools = c.app.resources.openRawResource(R.raw.coach_tools).bufferedReader().use { it.readText() }
             CoachViewModel(
-                c.haloSettings, CoachAgent(c.haloSettings, tools), context = {
+                c.haloSettings, CoachAgent(c.haloSettings, tools(c)), context = {
                     CoachContext.load(c.haloSettings, {
                         val today = Today.on(java.time.Clock.systemDefaultZone())
                         RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
@@ -100,6 +100,12 @@ internal object ViewModelFactories {
             )
         }
     }
+
+    fun blood(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { BloodViewModel(c.haloSettings, CoachAgent(c.haloSettings, tools(c)), Strings.app.get(R.string.halo_blood_prompt)) }
+    }
+
+    private fun tools(c: AppContainer) = c.app.resources.openRawResource(R.raw.coach_tools).bufferedReader().use { it.readText() }
 
     fun med(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { MedViewModel(c.haloSettings, load = { from, to -> medData(c, from, to) }) }

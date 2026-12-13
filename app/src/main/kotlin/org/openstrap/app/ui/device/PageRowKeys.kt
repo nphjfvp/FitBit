@@ -20,6 +20,7 @@ internal object PageRowKeys {
     const val HALO = "Halo"
     const val MED = "Elvanse"
     const val COACH = "Coach"
+    const val BLOOD = "Blutwerte"
     const val PHONE_ALERTS = "Phone alerts"
     const val HEALTH_ALERTS = "Health alerts"
     const val FIRMWARE = "Firmware"

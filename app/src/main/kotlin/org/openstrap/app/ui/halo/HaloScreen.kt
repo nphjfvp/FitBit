@@ -59,6 +59,7 @@ internal fun HaloScreen(
     onBack: () -> Unit,
     onPlanner: () -> Unit = {},
     onCoach: () -> Unit = {},
+    onBlood: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val alarm by vm.smartAlarm.collectAsStateWithLifecycle()
@@ -94,6 +95,7 @@ internal fun HaloScreen(
                     onClick = onPlanner, divider = false,
                 )
                 NavRow(stringResource(R.string.halo_coach_title), stringResource(R.string.halo_coach_row_note), onClick = onCoach)
+                NavRow(stringResource(R.string.halo_blood_title), stringResource(R.string.halo_blood_row_note), onClick = onBlood)
             }
         }
         item { HealthGroup(health, vm::markHealth) }

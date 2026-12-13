@@ -3,6 +3,8 @@
 package org.openstrap.app.ui.halo
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -71,6 +73,42 @@ internal fun CoachScreen(vm: CoachViewModel, contentPadding: PaddingValues, onBa
     }
 }
 
+/** The coach on Today: its last answer, a line to ask, and the way into the whole chat. */
+@Composable
+internal fun TodayCoach(vm: CoachViewModel, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val history by vm.history.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val model by vm.model.collectAsStateWithLifecycle()
+    val hasKey by vm.hasKey.collectAsStateWithLifecycle()
+    var text by rememberSaveable { mutableStateOf("") }
+    PageGroup(modifier.padding(vertical = Space.S8), heading = stringResource(R.string.halo_coach_title)) {
+        if (!hasKey || model == null) {
+            ActionRow(stringResource(R.string.halo_coach_today_setup), onOpen, divider = false)
+            return@PageGroup
+        }
+        val last = history.lastOrNull { it.role == "assistant" && !it.text.isNullOrBlank() }?.text?.replace("**", "")
+        val shown = if (busy) stringResource(R.string.halo_coach_thinking) else last ?: stringResource(R.string.halo_coach_today_hint)
+        Text(
+            shown, color = if (last != null && !busy) Color.White else GlowType.noteColor, style = GlowType.body,
+            maxLines = TODAY_LINES, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = Space.S8),
+        )
+        PageField(text, { text = it }, label = null, placeholder = stringResource(R.string.halo_coach_input), enabled = !busy)
+        ActionRow(
+            stringResource(R.string.halo_coach_send),
+            {
+                vm.send(text)
+                text = ""
+                onOpen()
+            },
+            enabled = !busy && text.isNotBlank(), busy = busy,
+        )
+        ActionRow(stringResource(R.string.halo_coach_open), onOpen)
+    }
+}
+
+private const val TODAY_LINES = 4
+
 @Composable
 private fun ChatGroup(vm: CoachViewModel) {
     val history by vm.history.collectAsStateWithLifecycle()
@@ -128,6 +166,10 @@ private fun toolText(json: String): String {
         "logged" -> Strings.app.format(R.string.halo_coach_logged, what, time)
         "removed" -> Strings.app.format(R.string.halo_coach_removed, what, time)
         "noted" -> Strings.app.format(R.string.halo_coach_noted, o.optString("text"))
+        "logged_blood" -> Strings.app.format(
+            R.string.halo_coach_logged_blood,
+            o.optString("name"), bloodNumber(o.optDouble("value")), o.optString("unit"), o.optString("date"),
+        )
         else -> Strings.app.get(
             if (o.optString("reason") == "over_daily_max") R.string.halo_coach_refused_max else R.string.halo_coach_refused,
         )

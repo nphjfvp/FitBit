@@ -6,6 +6,7 @@ package org.openstrap.app.ui.root
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
@@ -64,6 +66,8 @@ import org.openstrap.app.ui.glow.AllMetricsSheet
 import org.openstrap.app.ui.glow.GlowActivityScreen
 import org.openstrap.app.ui.glow.GlowRecoveryScreen
 import org.openstrap.app.ui.glow.GlowSleepScreen
+import org.openstrap.app.ui.halo.CoachViewModel
+import org.openstrap.app.ui.halo.TodayCoach
 import org.openstrap.app.ui.glow.GlowTodayScreen
 import org.openstrap.app.ui.glow.HomeTab
 import org.openstrap.app.ui.glow.IndexTarget
@@ -274,7 +278,15 @@ private fun TabRoot(
             val edits by rootVm.todayEdits.collectAsStateWithLifecycle()
             val habitAgeSeen by rootVm.habitAgeSeenAsOf.collectAsStateWithLifecycle()
             GlowTodayScreen(
-                day, live.bpm, header = { TabHeader(Tab.Today, header) }, contentPadding = padding, moment = today.moment,
+                day, live.bpm,
+                header = {
+                    Column {
+                        TabHeader(Tab.Today, header)
+                        val coach: CoachViewModel = viewModel(key = "coach", factory = ViewModelFactories.coach(container))
+                        TodayCoach(coach, onOpen = { onOpenPage(Page.Coach) })
+                    }
+                },
+                contentPadding = padding, moment = today.moment,
                 onOpenMetric = { openStack(Tab.Today, Detail.OfMetric(it)) },
                 onOpen = { openStack(Tab.Today, it) }, usualSteps = usualSteps, activity = activity,
                 recovery = shown.recovery,
