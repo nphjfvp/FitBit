@@ -744,29 +744,10 @@ class StrapManager(
 
     override suspend fun findStrap() = buzzer.findStrap()
 
-    override suspend fun gestureTest(phases: List<String>, phaseSeconds: Int) = kotlinx.coroutines.coroutineScope {
-        val s = connections.session ?: throw StrapCommandException(Strings.app.get(R.string.system_command_not_connected))
-        val start = System.currentTimeMillis()
-        var phase = phases.firstOrNull() ?: return@coroutineScope
-        // The heart rate each second and the open-app keep-alive come whatever the arm does; everything else is logged.
-        val listening = launch {
-            launch { wearState.collect { log("gesture $phase: worn $it") } }
-            s.messages.collect { m ->
-                if (m.endpoint == Endpoints.HEART_RATE || m.endpoint == Endpoints.OPEN_APP) return@collect
-                val endpoint = String.format(java.util.Locale.ROOT, "%04x", m.endpoint)
-                log("gesture $phase +${(System.currentTimeMillis() - start) / MS_PER_S}s < $endpoint ${m.payload.toHex()}")
-            }
-        }
-        for (p in phases) {
-            phase = p
-            val steps = todaySteps.value?.steps
-            log("gesture $p: start")
-            delay(phaseSeconds * MS_PER_S)
-            log("gesture $p: steps +${todaySteps.value?.steps?.let { now -> steps?.let { now - it } }}")
-        }
-        listening.cancel()
-        log("gesture test: done")
-    }
+    override suspend fun gestureTest(phases: List<String>, phaseSeconds: Int) = logGestures(
+        connections.session ?: throw StrapCommandException(Strings.app.get(R.string.system_command_not_connected)),
+        phases, phaseSeconds, { log(it) },
+    )
 
     override suspend fun stopFindingStrap() = buzzer.stopBuzzing()
 
@@ -823,7 +804,6 @@ class StrapManager(
         const val BATTERY_RETRY_MS = 2_000L
         const val SENT_PROFILE = "profile_crc"
         const val SENT_CALORIE_GOAL = "calorie_goal"
-        const val MS_PER_S = 1000L
     }
 }
 
