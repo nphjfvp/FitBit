@@ -43,6 +43,9 @@ object SmartWake {
     private const val MIN_NIGHTS = 3
     private const val MINUTE = 60L
 
+    /** Minutes in a row that must all look light before waking, so one restless minute in deep sleep doesn't. */
+    private const val WAKE_MINUTES = 5
+
     /** Whether the strap wrote [m] as a sleeping minute. */
     fun asleep(m: ActivityMinute): Boolean = m.kind in SLEEP_KINDS
 
@@ -111,13 +114,13 @@ object SmartWake {
     }
 
     /**
-     * True when the last two minutes, back to back, both look lighter than deep sleep: an awake or REM kind, any
+     * True when the last [WAKE_MINUTES] minutes, back to back, all look lighter than deep sleep: an awake or REM kind, any
      * movement, or (with a [baseline]) a heart rate at or over the middle between deep and light.
      */
     // shortcut: intensity > 0 is taken as movement and sleepProbDeep is ignored (scale unverified, 02 §3.1); calibrate on the strap.
     fun shouldWake(recent: List<ActivityMinute>, baseline: Baseline?): Boolean {
-        val last = recent.sortedBy { it.timestamp }.takeLast(2)
-        if (last.size < 2 || last[1].timestamp - last[0].timestamp != MINUTE) return false
+        val last = recent.sortedBy { it.timestamp }.takeLast(WAKE_MINUTES)
+        if (last.size < WAKE_MINUTES || last.zipWithNext().any { (a, b) -> b.timestamp - a.timestamp != MINUTE }) return false
         return last.all { m ->
             m.kind in NOT_DEEP_KINDS || m.intensity > 0 ||
                 (baseline != null && m.heartRate != null && m.heartRate * 2 >= baseline.deepHr + baseline.lightHr)

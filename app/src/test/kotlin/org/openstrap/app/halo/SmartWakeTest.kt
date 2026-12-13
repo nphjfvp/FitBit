@@ -96,26 +96,32 @@ class SmartWakeTest {
 
     // Waking
 
-    @Test fun wakeOnMovementInLastTwoMinutes() {
-        assertTrue(SmartWake.shouldWake(minutes(at(6, 40), 3, kind = 5) + minutes(at(6, 43), 2, kind = 5, intensity = 12), null))
-        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 4, kind = 5) + minutes(at(6, 44), 1, kind = 5, intensity = 12), null))
-    }
+    @Test fun wakeOnMovementThroughLastFiveMinutes() =
+        assertTrue(SmartWake.shouldWake(minutes(at(6, 40), 3, kind = 5) + minutes(at(6, 43), 5, kind = 5, intensity = 12), null))
+
+    @Test fun briefMovementDoesNotWake() =
+        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 6, kind = 5) + minutes(at(6, 46), 2, kind = 5, intensity = 12), null))
 
     @Test fun wakeOnHeartRateAboveMidpoint() {
         val baseline = Baseline(deepHr = 52, lightHr = 60)
-        assertTrue(SmartWake.shouldWake(minutes(at(6, 40), 1, kind = 5, hr = 57) + minutes(at(6, 41), 1, kind = 5, hr = 58), baseline))
-        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 1, kind = 5, hr = 54) + minutes(at(6, 41), 1, kind = 5, hr = 55), baseline))
+        assertTrue(SmartWake.shouldWake(minutes(at(6, 40), 5, kind = 5, hr = 57), baseline))
+        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 5, kind = 5, hr = 55), baseline))
+    }
+
+    @Test fun oneDeepMinuteAtTheEndHoldsOff() {
+        val baseline = Baseline(deepHr = 52, lightHr = 60)
+        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 4, kind = 5, hr = 58) + minutes(at(6, 44), 1, kind = 5, hr = 53), baseline))
     }
 
     @Test fun stillNremWithoutBaselineIsDeepEnough() =
         assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 5, kind = 5), null))
 
-    @Test fun remIsLightEnough() = assertTrue(SmartWake.shouldWake(minutes(at(6, 40), 2, kind = 4), null))
+    @Test fun remIsLightEnough() = assertTrue(SmartWake.shouldWake(minutes(at(6, 40), 5, kind = 4), null))
 
-    @Test fun twoMinutesMustBeConsecutive() =
-        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 1, kind = 4) + minutes(at(6, 45), 1, kind = 4), null))
+    @Test fun fiveMinutesMustBeConsecutive() =
+        assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 3, kind = 4) + minutes(at(6, 45), 2, kind = 4), null))
 
-    @Test fun tooLittleDataNoWake() = assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 1, kind = 4), null))
+    @Test fun tooLittleDataNoWake() = assertFalse(SmartWake.shouldWake(minutes(at(6, 40), 4, kind = 4), null))
 
     // Next wake day (the test day is a Tuesday)
 
