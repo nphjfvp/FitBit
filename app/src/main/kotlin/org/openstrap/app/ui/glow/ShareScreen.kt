@@ -329,19 +329,16 @@ private suspend fun decodePhoto(context: Context, uri: Uri): ImageBitmap? = with
 
 /** Where a card's picture goes: the gallery, or a cached file another app can read for a moment. */
 internal object StoryFiles {
-    /** The gallery folder, under Pictures. */
-    const val FOLDER = "Halo"
-
     /** The FileProvider's authority after the package name, as in the manifest. */
     const val AUTHORITY_SUFFIX = ".share"
 
-    /** Writes [bitmap] as a PNG named [name] to Pictures/OpenStrap, and true once it's there. */
+    /** Writes [bitmap] as a PNG named [name] to Pictures/<app name>, and true once it's there. */
     fun saveToGallery(context: Context, bitmap: Bitmap, name: String): Boolean = runCatching {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + FOLDER)
+            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + context.getString(R.string.app_name))
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values) ?: return false
