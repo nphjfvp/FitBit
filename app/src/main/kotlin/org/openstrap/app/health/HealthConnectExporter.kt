@@ -85,12 +85,12 @@ class HealthConnectExporter(
      */
     private val writeLock = Mutex()
 
-    /** Every record of [type] in [range] that OpenStrap wrote, a page at a time. */
-    private suspend fun <T : Record> readAll(type: KClass<T>, range: TimeRangeFilter): List<T> {
+    /** Every record of [type] in [range] that the app [origin] (OpenStrap by default) wrote, a page at a time. */
+    private suspend fun <T : Record> readAll(type: KClass<T>, range: TimeRangeFilter, origin: String = context.packageName): List<T> {
         val out = mutableListOf<T>()
         var page: String? = null
         do {
-            val request = ReadRecordsRequest(type, range, setOf(DataOrigin(context.packageName)), pageSize = 1000, pageToken = page)
+            val request = ReadRecordsRequest(type, range, setOf(DataOrigin(origin)), pageSize = 1000, pageToken = page)
             val response = client.readRecords(request)
             out += response.records
             page = response.pageToken
@@ -546,11 +546,12 @@ class HealthConnectExporter(
      * already synced keeps its own, richer rows, and a sleep the user moved or deleted doesn't come back as another.
      * Returns the number of rows read. Without the history permission,
      * Health Connect only returns the last 30 days. Read a year at a time, so ten years are never in memory at once.
+     * [origin] reads another app's records instead, the same way: [ZEPP_PACKAGE] brings over the Zepp app's history.
      */
-    suspend fun import(now: Instant = Instant.now()): Int {
+    suspend fun import(now: Instant = Instant.now(), origin: String = context.packageName): Int {
         val granted = client.permissionController.getGrantedPermissions()
         suspend fun <T : Record> read(type: KClass<T>, range: TimeRangeFilter): List<T> =
-            if (HealthPermission.getReadPermission(type) !in granted) emptyList() else readAll(type, range)
+            if (HealthPermission.getReadPermission(type) !in granted) emptyList() else readAll(type, range, origin)
         var n = 0
         val start = now.minus(Duration.ofDays(IMPORT_YEARS * 365L))
         for (year in 0 until IMPORT_YEARS) {
@@ -650,11 +651,14 @@ class HealthConnectExporter(
         return n
     }
 
-    private companion object {
-        val SKIN_TEMPERATURE_PERMISSION = HealthPermission.getWritePermission(SkinTemperatureRecord::class)
+    companion object {
+        /** The Zepp app, which writes its history to Health Connect once linked there (Profile, 3rd party accounts). */
+        const val ZEPP_PACKAGE = "com.huami.watch.hmwatchmanager"
+
+        private val SKIN_TEMPERATURE_PERMISSION = HealthPermission.getWritePermission(SkinTemperatureRecord::class)
 
         /** How far back [import] reads, a year at a time. */
-        const val IMPORT_YEARS = 10
+        private const val IMPORT_YEARS = 10
     }
 }
 

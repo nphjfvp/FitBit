@@ -408,6 +408,7 @@ private fun HealthConnectPageHost(hooks: PageHooks, padding: PaddingValues, onBa
         caloriesMissing = hooks.healthConnect.caloriesMissing,
         onOfferCalories = hooks.healthConnect.offerCalories,
         offersSkinTemperature = hooks.healthConnect.offersSkinTemperature,
+        onZepp = hooks.healthConnect.importZepp,
     )
 }
 

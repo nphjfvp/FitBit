@@ -107,10 +107,11 @@ interface StrapController {
     val wearState: StateFlow<Boolean?>
 
     /**
-     * Logs everything the strap sends, on every endpoint it lists, for [seconds]: to find out whether it tells the phone
-     * about taps. Only listens. Throws [StrapCommandException] when not connected.
+     * Logs what the strap sends while the user tries one gesture after another, [phaseSeconds] each: to find one it
+     * reports. Each of [phases] opens with its name and ends with the steps counted in it. Only listens. Throws
+     * [StrapCommandException] when not connected.
      */
-    suspend fun tapTest(seconds: Int)
+    suspend fun gestureTest(phases: List<String>, phaseSeconds: Int)
 
     /** Versions and capabilities of the connected strap, or null before the first connect. */
     val info: StateFlow<StrapInfo?>

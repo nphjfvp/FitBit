@@ -58,6 +58,7 @@ fun HealthConnectPage(
     caloriesMissing: Boolean = false,
     onOfferCalories: () -> Unit = {},
     offersSkinTemperature: Boolean = false,
+    onZepp: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
@@ -82,6 +83,11 @@ fun HealthConnectPage(
             PageGroup(footnote = stringResource(R.string.you_hc_actions_note)) {
                 ActionRow(stringResource(R.string.you_hc_copy_now), onCopyNow, icon = AppIcons.Heartbeat, divider = false)
                 ActionRow(stringResource(R.string.you_action_restore), onRestore, icon = AppIcons.ArrowCounterClockwise)
+            }
+        }
+        item {
+            PageGroup(footnote = stringResource(R.string.halo_zepp_note)) {
+                ActionRow(stringResource(R.string.halo_zepp_import), onZepp, icon = AppIcons.DownloadSimple, divider = false)
             }
         }
         item {

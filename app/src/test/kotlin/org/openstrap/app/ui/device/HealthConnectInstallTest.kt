@@ -11,9 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.health.connect.client.HealthConnectClient
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -130,6 +133,19 @@ class HealthConnectInstallTest {
             rules.compose.waitForIdle()
             assertTrue(rules.compose.onAllNodesWithText("Install Health Connect").fetchSemanticsNodes().isEmpty())
         }
+    }
+
+    @Test fun `the page takes over the Zepp app's history`() {
+        var zepp = 0
+        rules.compose.setContent {
+            HealthConnectPage(
+                HealthConnectAuto(), HcAvailability.AVAILABLE, PaddingValues(),
+                onAuto = {}, onCopyNow = {}, onRestore = {}, onOpen = {}, onInstall = {}, onBack = {}, onZepp = { zepp++ },
+            )
+        }
+        rules.compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Aus Zepp übernehmen"))
+        rules.compose.onNodeWithText("Aus Zepp übernehmen").performClick()
+        assertEquals(1, zepp)
     }
 
     /** An installed activity that opens [intent]: in its own package when it names one, else a browser's. */

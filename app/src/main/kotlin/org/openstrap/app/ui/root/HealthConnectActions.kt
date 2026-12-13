@@ -48,6 +48,8 @@ internal fun DeviceMessages(deviceVm: DeviceViewModel) {
 internal class HealthConnectActions(
     /** Restore from Health Connect. */
     val import: () -> Unit,
+    /** Take over the Zepp app's history from Health Connect. */
+    val importZepp: () -> Unit,
     /** The manual copy. */
     val export: () -> Unit,
     /** Auto sync on or off. */
@@ -116,17 +118,22 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
     val hcCalorieLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         refreshCalories()
     }
+    // Which import asked for the read permissions, kept like hcForAuto.
+    var hcForZepp by rememberSaveable { mutableStateOf(false) }
     val hcReadLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (rootVm.healthConnectReadGranted(granted)) deviceVm.importHealthConnect()
+        if (rootVm.healthConnectReadGranted(granted)) deviceVm.importHealthConnect(hcForZepp)
         else Toast.makeText(context, HC_NOT_GRANTED, Toast.LENGTH_LONG).show()
     }
-    val import: () -> Unit = {
+    val import: (Boolean) -> Unit = { fromZepp ->
         scope.launch {
             when (val hc = rootVm.healthConnectRead()) {
                 HcState.Unavailable -> Toast.makeText(context, HC_UNAVAILABLE, Toast.LENGTH_LONG).show()
                 HcState.Installable -> Toast.makeText(context, HC_INSTALL_FIRST, Toast.LENGTH_LONG).show()
-                HcState.Granted -> deviceVm.importHealthConnect()
-                is HcState.Needs -> hcReadLauncher.launch(hc.permissions)
+                HcState.Granted -> deviceVm.importHealthConnect(fromZepp)
+                is HcState.Needs -> {
+                    hcForZepp = fromZepp
+                    hcReadLauncher.launch(hc.permissions)
+                }
             }
         }
     }
@@ -146,7 +153,8 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
         }
     }
     return HealthConnectActions(
-        import = import,
+        import = { import(false) },
+        importZepp = { import(true) },
         export = { write(false) },
         auto = { on -> if (on) write(true) else deviceVm.setAutoHealthConnect(false) },
         caloriesMissing = caloriesMissing,

@@ -262,11 +262,13 @@ class DeviceViewModel(
         }
     }
 
-    /** Brings back what OpenStrap exported to Health Connect, filling gaps only. */
-    fun importHealthConnect() = viewModelScope.launch {
+    /** Brings back what OpenStrap exported to Health Connect, or with [fromZepp] the Zepp app's history, filling gaps only. */
+    fun importHealthConnect(fromZepp: Boolean = false) = viewModelScope.launch {
         _message.value = catching {
-            val n = withContext(Dispatchers.IO) { healthConnect.import() }
-            if (n == 0) strings.get(R.string.you_hc_restored_none)
+            val n = withContext(Dispatchers.IO) {
+                if (fromZepp) healthConnect.import(origin = HealthConnectExporter.ZEPP_PACKAGE) else healthConnect.import()
+            }
+            if (n == 0) strings.get(if (fromZepp) R.string.halo_zepp_none else R.string.you_hc_restored_none)
             else strings.plural(R.plurals.you_hc_restored, n, Units.count(n.toLong()))
         }.getOrElse { failed("health connect import", it, ErrorCopy.healthConnect(strings.get(R.string.you_hc_restore_failed), it)) }
     }

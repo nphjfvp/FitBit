@@ -8,16 +8,18 @@ import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.SwitchRow
 
-/** Where the tap test is: its phase ([TapPhase]) and the seconds left in it. */
-data class TapTestState(val phase: TapPhase, val secondsLeft: Int)
+/** Where the gesture test is: its phase ([GesturePhase]) and the seconds left in it. */
+data class GestureTestState(val phase: GesturePhase, val secondsLeft: Int)
 
-/** The tap test's steps, 30 s each: still, taps, still, double taps, then done. */
-enum class TapPhase(val text: Int) {
-    Still(R.string.halo_tap_still),
-    Taps(R.string.halo_tap_taps),
-    StillAgain(R.string.halo_tap_still),
-    Doubles(R.string.halo_tap_doubles),
-    Done(R.string.halo_tap_done),
+/** The gesture test's steps, 20 s each, then done. The strap log names each by its enum name. */
+enum class GesturePhase(val text: Int) {
+    Still(R.string.halo_gesture_still),
+    Biceps(R.string.halo_gesture_biceps),
+    Shake(R.string.halo_gesture_shake),
+    Turn(R.string.halo_gesture_turn),
+    Press(R.string.halo_gesture_press),
+    Lift(R.string.halo_gesture_lift),
+    Done(R.string.halo_gesture_done),
 }
 
 // The group's rows, one parameter each.
@@ -26,17 +28,17 @@ enum class TapPhase(val text: Int) {
 internal fun ExtrasGroup(
     move: Boolean,
     findPhone: Boolean,
-    tap: TapTestState?,
+    gesture: GestureTestState?,
     onMove: (Boolean) -> Unit,
     onFindPhone: (Boolean) -> Unit,
-    onTapTest: () -> Unit,
+    onGestureTest: () -> Unit,
 ) {
     PageGroup(heading = stringResource(R.string.halo_extras_group), footnote = stringResource(R.string.halo_extras_note)) {
         SwitchRow(stringResource(R.string.halo_move_on), stringResource(R.string.halo_move_note), move, onMove, divider = false)
         SwitchRow(stringResource(R.string.halo_find_on), stringResource(R.string.halo_find_note), findPhone, onFindPhone)
-        if (tap == null || tap.phase == TapPhase.Done) ActionRow(stringResource(R.string.halo_tap_start), onTapTest)
-        tap?.let { t ->
-            HaloNote(if (t.phase == TapPhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
+        if (gesture == null || gesture.phase == GesturePhase.Done) ActionRow(stringResource(R.string.halo_gesture_start), onGestureTest)
+        gesture?.let { t ->
+            HaloNote(if (t.phase == GesturePhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
         }
     }
 }

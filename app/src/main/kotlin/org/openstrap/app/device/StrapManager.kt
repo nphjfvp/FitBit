@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ble.GattClient
@@ -745,17 +744,28 @@ class StrapManager(
 
     override suspend fun findStrap() = buzzer.findStrap()
 
-    override suspend fun tapTest(seconds: Int) {
+    override suspend fun gestureTest(phases: List<String>, phaseSeconds: Int) = kotlinx.coroutines.coroutineScope {
         val s = connections.session ?: throw StrapCommandException(Strings.app.get(R.string.system_command_not_connected))
         val start = System.currentTimeMillis()
-        log("tap test: listening ${seconds}s")
-        withTimeoutOrNull(seconds * MS_PER_S) {
+        var phase = phases.firstOrNull() ?: return@coroutineScope
+        // The heart rate each second and the open-app keep-alive come whatever the arm does; everything else is logged.
+        val listening = launch {
+            launch { wearState.collect { log("gesture $phase: worn $it") } }
             s.messages.collect { m ->
+                if (m.endpoint == Endpoints.HEART_RATE || m.endpoint == Endpoints.OPEN_APP) return@collect
                 val endpoint = String.format(java.util.Locale.ROOT, "%04x", m.endpoint)
-                log("tap test +${(System.currentTimeMillis() - start) / MS_PER_S}s < $endpoint ${m.payload.toHex()}")
+                log("gesture $phase +${(System.currentTimeMillis() - start) / MS_PER_S}s < $endpoint ${m.payload.toHex()}")
             }
         }
-        log("tap test: done")
+        for (p in phases) {
+            phase = p
+            val steps = todaySteps.value?.steps
+            log("gesture $p: start")
+            delay(phaseSeconds * MS_PER_S)
+            log("gesture $p: steps +${todaySteps.value?.steps?.let { now -> steps?.let { now - it } }}")
+        }
+        listening.cancel()
+        log("gesture test: done")
     }
 
     override suspend fun stopFindingStrap() = buzzer.stopBuzzing()

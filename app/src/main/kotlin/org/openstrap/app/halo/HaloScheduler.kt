@@ -88,8 +88,8 @@ class HaloScheduler(
         }
     }
 
-    /** The settings page's tap test ([StrapController.tapTest]). */
-    suspend fun tapTest() = strap.tapTest(TAP_TEST_S)
+    /** The settings page's gesture test ([StrapController.gestureTest]). */
+    suspend fun gestureTest(phases: List<String>, phaseSeconds: Int) = strap.gestureTest(phases, phaseSeconds)
 
     /** "Test now" on the settings page. */
     suspend fun buzzTimeNow() = strap.buzz(TimeBuzz.pattern(LocalTime.now()))
@@ -383,7 +383,6 @@ class HaloScheduler(
         private const val ONSET_HOUR = 4
         private const val EVENING_HOUR = 20
         private const val BASELINE_DAYS = 14
-        private const val TAP_TEST_S = 120
     }
 }
 

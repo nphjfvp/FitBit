@@ -31,10 +31,10 @@ class HaloViewModel(
     val moveReminder: StateFlow<Boolean> = settings.moveReminder.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val findPhone: StateFlow<Boolean> = settings.findPhone.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    private val _tap = MutableStateFlow<TapTestState?>(null)
+    private val _gesture = MutableStateFlow<GestureTestState?>(null)
 
-    /** The tap test's phase while it runs, Done after it, null before. */
-    val tap: StateFlow<TapTestState?> = _tap.asStateFlow()
+    /** The gesture test's phase while it runs, Done after it, null before. */
+    val gesture: StateFlow<GestureTestState?> = _gesture.asStateFlow()
 
     private val _error = MutableStateFlow<Int?>(null)
 
@@ -59,26 +59,29 @@ class HaloViewModel(
 
     fun setFindPhone(on: Boolean) = launch { settings.setFindPhone(on) }
 
-    /** Listens on the strap for two minutes while the page says when to tap, 30 s a phase ([TapPhase]). */
-    fun tapTest() {
-        if (_tap.value.let { it != null && it.phase != TapPhase.Done }) return
+    /** Listens on the strap while the page says which gesture to try, [PHASE_S] a phase ([GesturePhase]). */
+    fun gestureTest() {
+        if (_gesture.value.let { it != null && it.phase != GesturePhase.Done }) return
         _error.value = null
+        val phases = GesturePhase.entries - GesturePhase.Done
         viewModelScope.launch {
-            val listening = launch { catching { scheduler.tapTest() }.onFailure { _error.value = R.string.halo_error_buzz } }
-            phases@ for (phase in TapPhase.entries - TapPhase.Done) {
+            val listening = launch {
+                catching { scheduler.gestureTest(phases.map { it.name }, PHASE_S) }.onFailure { _error.value = R.string.halo_error_buzz }
+            }
+            phases@ for (phase in phases) {
                 for (left in PHASE_S downTo 1) {
                     if (!listening.isActive) break@phases
-                    _tap.value = TapTestState(phase, left)
+                    _gesture.value = GestureTestState(phase, left)
                     delay(SECOND_MS)
                 }
             }
             listening.join()
-            _tap.value = if (_error.value == null) TapTestState(TapPhase.Done, 0) else null
+            _gesture.value = if (_error.value == null) GestureTestState(GesturePhase.Done, 0) else null
         }
     }
 
     private companion object {
-        const val PHASE_S = 30
+        const val PHASE_S = 20
         const val SECOND_MS = 1000L
     }
 
