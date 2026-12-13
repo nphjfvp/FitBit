@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.catching
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -28,7 +29,7 @@ object CoachContext {
     /** The JSON for now, from Halo's [settings] and today's [recovery] model (null when it couldn't be worked out). */
     suspend fun load(settings: HaloSettings, recovery: suspend () -> RecoveryResult?, zone: ZoneId = ZoneId.systemDefault()): String {
         val now = LocalDateTime.now(zone)
-        val r = runCatching { recovery() }.getOrNull()
+        val r = catching { recovery() }.getOrNull()
         val o = JSONObject().put("now", now.truncatedTo(ChronoUnit.MINUTES).toString()).put("weekday", now.dayOfWeek.name)
         o.put("notepad", settings.coachNotes.first())
         r?.let { recovery(o, it, settings.healthMarks.first(), zone) }
