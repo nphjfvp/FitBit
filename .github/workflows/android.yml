@@ -1,6 +1,6 @@
 # Pull requests and pushes to main: the tests, lint and the German-locale tests as three jobs at once, and a debug APK.
 # Other branches are checked by their pull requests, so a branch with a PR open doesn't run everything twice.
-# A tag like v1.2.3: the same checks, then the signed release APK, published as a GitHub release.
+# A tag like v1.2.3, or a push to Halo's branch: the same checks, then the signed release APK, published as a GitHub release.
 name: Android
 
 on:
@@ -87,13 +87,24 @@ jobs:
           name: test-reports-de
           path: app/build/reports/tests/
 
+  # A tag, or a green push to Halo's branch: that becomes the next patch version (v3.1.0 -> v3.1.1) on its own.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/claude/great-wright-pd9w5c'
     needs: [test, lint, locale-test]
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
+
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.ref_type }}" = tag ]; then echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"; exit 0; fi
+          last=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name)
+          IFS=. read -r major minor patch <<< "${last#v}"
+          echo "tag=v$major.$minor.$((patch + 1))" >> "$GITHUB_OUTPUT"
 
       - name: Build signed release APK
         env:
@@ -106,9 +117,9 @@ jobs:
           if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::Release signing secrets are not set"; exit 1; fi
           export OPENSTRAP_KEYSTORE="$RUNNER_TEMP/release.jks"
           echo "$KEYSTORE_BASE64" | base64 --decode > "$OPENSTRAP_KEYSTORE"
-          ./gradlew :app:assembleRelease -PappVersion=${{ github.ref_name }}
+          ./gradlew :app:assembleRelease -PappVersion=${{ steps.version.outputs.tag }}
           mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/halo-${{ github.ref_name }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/halo-${{ steps.version.outputs.tag }}.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Publish GitHub release
@@ -117,11 +128,13 @@ jobs:
         # Hand-written notes in docs/releases/<tag>.md when there are some, else GitHub's list of merged PRs. A release
         # made on GitHub's page (which is how its tag was made) just gets the APK added.
         run: |
-          tag="${{ github.ref_name }}"
+          tag="${{ steps.version.outputs.tag }}"
           if gh release view "$tag" >/dev/null 2>&1; then gh release upload "$tag" dist/* --clobber; exit 0; fi
           notes="docs/releases/$tag.md"
-          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
-          gh release create "$tag" dist/* --title "Halo $tag" "$@" --verify-tag
+          # docs/releases holds unstrap's notes from before Halo, so a branch push gets GitHub's generated notes instead.
+          if [ "${{ github.ref_type }}" = tag ] && [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          # A branch push has no tag yet: the release makes it on this commit (a tag made with this token starts no new run).
+          gh release create "$tag" dist/* --title "Halo $tag" "$@" --target "$GITHUB_SHA"
 
 permissions:
   contents: write
