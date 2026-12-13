@@ -69,9 +69,9 @@ internal object ViewModelFactories {
     fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { AlarmsViewModel(c.strap) } }
     fun halo(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer {
-            HaloViewModel(c.haloSettings, c.halo, c.gym) {
+            HaloViewModel(c.haloSettings, c.halo, c.gym, loadRecovery = {
                 org.openstrap.app.data.RecoveryEngine(c.database.healthDao()).compute(Today.on(java.time.Clock.systemDefaultZone()), c.settings.profile.first())
-            }
+            })
         }
     }
 }
