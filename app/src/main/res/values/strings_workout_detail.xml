@@ -152,7 +152,7 @@
     <!-- The Where row for a phone workout whose figures are the strap's own. -->
     <string name="workout_detail_where_strap_too">From the strap, which recorded this workout alongside the phone and worked these out itself.</string>
     <!-- The Where row for a phone workout the app calculated. -->
-    <string name="workout_detail_where_phone">Calculated by unstrap from your heart rate, on the strap\'s own scales.</string>
+    <string name="workout_detail_where_phone">Calculated by Halo from your heart rate, on the strap\'s own scales.</string>
     <!-- The Where row for a workout the strap recorded. -->
     <string name="workout_detail_where_strap">From the strap, calculated during the workout.</string>
     <!-- After the Where row: the strap kept its own record of this phone workout. The figures are "aerobic 3.0, anaerobic 0.8, Load 80, time to recover 12 h". -->

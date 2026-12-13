@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="system_connect_permission">unstrap no tiene permiso para usar Bluetooth. Permite el acceso a dispositivos cercanos en la configuración de la app y toca Conectar.</string>
+    <string name="system_connect_permission">Halo no tiene permiso para usar Bluetooth. Permite el acceso a dispositivos cercanos en la configuración de la app y toca Conectar.</string>
     <string name="system_connect_bad_address">La dirección guardada de la banda no es válida. Olvida la banda y vuelve a vincularla.</string>
     <string name="system_connect_timeout">La banda dejó de responder.</string>
     <string name="system_connect_link_dropped">Se interrumpió la conexión Bluetooth con la banda.</string>
-    <string name="system_connect_protocol">La banda respondió de una forma que unstrap no entiende.</string>
+    <string name="system_connect_protocol">La banda respondió de una forma que Halo no entiende.</string>
     <string name="system_connect_failed">No se pudo conectar a la banda.</string>
     <string name="system_pairing_wrong_key">La banda rechazó esta clave de autenticación. Usa la clave de la última vez que la vinculaste en Zepp. Cada nueva vinculación genera una clave nueva y las claves de otros dispositivos no funcionarán.</string>
     <string name="system_pairing_no_key">La banda no tiene clave, por lo que se desvinculó de Zepp o se restableció. Vuelve a vincularla en la app Zepp, obtén la nueva clave y no la desvincules después.</string>
@@ -18,7 +18,7 @@
     <string name="system_firmware_already_running">Ya hay una actualización en curso.</string>
     <string name="system_firmware_wait_for_sync">Espera primero a que termine la sincronización.</string>
     <string name="system_firmware_fast_charge">Desactiva primero el modo de carga rápida en la banda.</string>
-    <string name="system_firmware_no_service">Esta banda no puede recibir actualizaciones de firmware de unstrap.</string>
+    <string name="system_firmware_no_service">Esta banda no puede recibir actualizaciones de firmware de Halo.</string>
     <string name="system_command_not_connected">La banda no está conectada.</string>
     <string name="system_command_firmware_updating">Espera a que termine la actualización de firmware.</string>
     <string name="system_command_no_answer">La banda no respondió.</string>

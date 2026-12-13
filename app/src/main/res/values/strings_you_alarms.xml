@@ -92,7 +92,7 @@
     <!-- Under the blood oxygen alert while Auto blood oxygen is off. -->
     <string name="you_health_oxygen_note">Needs Auto blood oxygen on.</string>
     <!-- The blood oxygen alert's value, in percent. -->
-    <string name="you_health_note">The strap buzzes when an alert goes off. unstrap isn\'t a medical device.</string>
+    <string name="you_health_note">The strap buzzes when an alert goes off. Halo isn\'t a medical device.</string>
 
     <!-- The Strap page's Phone alerts row. -->
     <string name="you_phone_summary_both">Calls and notifications</string>
@@ -126,7 +126,7 @@
     <string name="you_phone_quiet_to">To</string>
     <string name="you_phone_quiet_calls">Calls too</string>
     <string name="you_phone_quiet_calls_note">When off, the strap still buzzes for calls.</string>
-    <string name="you_phone_note">unstrap follows Do Not Disturb and silent apps. It never reads what a notification says.</string>
+    <string name="you_phone_note">Halo follows Do Not Disturb and silent apps. It never reads what a notification says.</string>
     <!-- The time sheet's title for each end of quiet hours. -->
     <string name="you_phone_quiet_from_title">Quiet from</string>
     <string name="you_phone_quiet_until_title">Quiet until</string>

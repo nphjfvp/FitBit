@@ -20,8 +20,8 @@
     <string name="glow_workout_add_hint">Arrastra los controles hasta donde empezó y terminó el entrenamiento. Su frecuencia cardíaca proviene de los registros por minuto de la banda.</string>
     <string name="glow_workout_delete">Eliminar este entrenamiento</string>
     <string name="glow_workout_delete_confirm">¿Eliminar este entrenamiento?</string>
-    <string name="glow_workout_delete_phone">Su frecuencia cardíaca y sus horas se eliminarán de unstrap. Se conservará el historial propio de la banda.</string>
-    <string name="glow_workout_delete_strap">Su frecuencia cardíaca y sus horas se eliminarán de unstrap, y la próxima sincronización no los recuperará. Se conservará el historial propio de la banda.</string>
+    <string name="glow_workout_delete_phone">Su frecuencia cardíaca y sus horas se eliminarán de Halo. Se conservará el historial propio de la banda.</string>
+    <string name="glow_workout_delete_strap">Su frecuencia cardíaca y sus horas se eliminarán de Halo, y la próxima sincronización no los recuperará. Se conservará el historial propio de la banda.</string>
     <string name="glow_workout_trim_title">Recortar inicio y fin</string>
     <string name="glow_workout_undo">Deshacer</string>
     <string name="glow_workout_trim_start">Recortado para empezar a las %1$s. No se elimina nada.</string>

@@ -123,7 +123,7 @@ internal fun WorkoutShareScreen(
         storyCard(FamilySummary.familyOf(a.workout.sportType, summary.structure), summary, hero, earned)
     }
     val route = remember(summary, liveRoute) { summary.route.ifEmpty { liveRoute.filter { it.t in a.shownStart..a.end } } }
-    ShareScreen(card, route, "unstrap_${a.workout.start}.png", contentPadding, onClose)
+    ShareScreen(card, route, "Halo_${a.workout.start}.png", contentPadding, onClose)
 }
 
 /**
@@ -330,7 +330,7 @@ private suspend fun decodePhoto(context: Context, uri: Uri): ImageBitmap? = with
 /** Where a card's picture goes: the gallery, or a cached file another app can read for a moment. */
 internal object StoryFiles {
     /** The gallery folder, under Pictures. */
-    const val FOLDER = "unstrap"
+    const val FOLDER = "Halo"
 
     /** The FileProvider's authority after the package name, as in the manifest. */
     const val AUTHORITY_SUFFIX = ".share"

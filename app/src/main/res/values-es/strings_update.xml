@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="update_summary_ready">unstrap %1$s está listo para instalar</string>
+    <string name="update_summary_ready">Halo %1$s está listo para instalar</string>
     <string name="update_summary_checking">Comprobando</string>
     <string name="update_summary_version">Versión %1$s</string>
     <string name="update_summary_up_to_date">Al día, comprobado %1$s</string>
@@ -12,7 +12,7 @@
     <string name="update_install_downloading_percent">Descargando, %1$d%%</string>
     <string name="update_install_downloading_size">Descargando, %1$s</string>
     <string name="update_install_installing">Instalando, se cierra al terminar</string>
-    <string name="update_install_not_allowed">unstrap no tiene permiso para instalar apps, así que no se actualizó.</string>
+    <string name="update_install_not_allowed">Halo no tiene permiso para instalar apps, así que no se actualizó.</string>
     <string name="update_install_no_apk">Esta versión no incluye archivo de app</string>
     <string name="update_install_after_workout">Espera a que termine tu entrenamiento</string>
     <string name="update_install_download">Descargar e instalar, %1$s</string>
@@ -24,9 +24,9 @@
     <string name="update_failure_signature">Firmada con otra clave, usa GitHub</string>
     <string name="update_failure_storage">No hay espacio suficiente para instalar</string>
     <string name="update_failure_android">Android no pudo instalarla</string>
-    <string name="update_available_title">unstrap %1$s ya está disponible</string>
+    <string name="update_available_title">Halo %1$s ya está disponible</string>
     <string name="update_available_text">Abre Actualizaciones para ver las novedades</string>
-    <string name="update_installed_title">Actualizado a unstrap %1$s</string>
+    <string name="update_installed_title">Actualizado a Halo %1$s</string>
     <string name="update_installed_text">Ver las novedades</string>
     <string name="update_channel_name">Actualizaciones de la app</string>
 </resources>

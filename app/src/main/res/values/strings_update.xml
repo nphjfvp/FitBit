@@ -5,7 +5,7 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- The You page's Updates row, under its title, when a newer version can be installed. One line. -->
-    <string name="update_summary_ready">unstrap <xliff:g id="version" example="2.2.0">%1$s</xliff:g> is ready to install</string>
+    <string name="update_summary_ready">Halo <xliff:g id="version" example="2.2.0">%1$s</xliff:g> is ready to install</string>
     <!-- The You page's Updates row while it asks GitHub for new versions. -->
     <string name="update_summary_checking">Checking</string>
     <!-- The You page's Updates row before it has ever checked: the version running. -->
@@ -31,7 +31,7 @@
     <!-- The install row once Android has the new version. unstrap closes itself to update. -->
     <string name="update_install_installing">Installing, closes when done</string>
     <!-- Shown when Android's "Install unknown apps" switch stayed off after the user was sent to it. -->
-    <string name="update_install_not_allowed">unstrap isn\'t allowed to install apps, so it wasn\'t updated.</string>
+    <string name="update_install_not_allowed">Halo isn\'t allowed to install apps, so it wasn\'t updated.</string>
     <!-- The install row when the release on GitHub has no app file (APK) to install. -->
     <string name="update_install_no_apk">No app file in this release</string>
     <!-- The install row while a workout records, and why an install waited for one: installing closes the app. -->
@@ -57,11 +57,11 @@
     <string name="update_failure_android">Android couldn\'t install it</string>
 
     <!-- The notification's title when a new version is out. -->
-    <string name="update_available_title">unstrap <xliff:g id="version" example="2.2.0">%1$s</xliff:g> is out</string>
+    <string name="update_available_title">Halo <xliff:g id="version" example="2.2.0">%1$s</xliff:g> is out</string>
     <!-- The notification's text when the release notes have nothing short to show. -->
     <string name="update_available_text">Open Updates to see what\'s new</string>
     <!-- The notification's title after unstrap updated itself. -->
-    <string name="update_installed_title">Updated to unstrap <xliff:g id="version" example="2.2.0">%1$s</xliff:g></string>
+    <string name="update_installed_title">Updated to Halo <xliff:g id="version" example="2.2.0">%1$s</xliff:g></string>
     <!-- The notification's text after unstrap updated itself. A tap opens the release notes. -->
     <string name="update_installed_text">See what\'s new</string>
     <!-- The notification channel's name in Android's notification settings for unstrap. -->

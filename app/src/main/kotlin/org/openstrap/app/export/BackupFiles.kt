@@ -13,19 +13,19 @@ object BackupFiles {
     /** How many dated backups are kept; older ones are deleted after each new one. */
     const val KEEP = 7
 
-    // Before the app was renamed unstrap its backups were "OpenStrap-backup-<date>". Both stay ours, so old backups are
-    // still found, kept in the count and deleted in turn.
-    private val BACKUP = Regex("""^(?:unstrap|OpenStrap)-backup-(\d{4}-\d{2}-\d{2})\.zip$""")
-    private val TEMP = Regex("""^(?:unstrap|OpenStrap)-backup-\d{4}-\d{2}-\d{2}(?:-previous)?\.part$""")
+    // Before Halo the backups were "unstrap-backup-<date>", and before that "OpenStrap-backup-<date>". All stay ours, so
+    // old backups are still found, kept in the count and deleted in turn.
+    private val BACKUP = Regex("""^(?:Halo|unstrap|OpenStrap)-backup-(\d{4}-\d{2}-\d{2})\.zip$""")
+    private val TEMP = Regex("""^(?:Halo|unstrap|OpenStrap)-backup-\d{4}-\d{2}-\d{2}(?:-previous)?\.part$""")
 
-    /** "unstrap-backup-2026-10-29.zip". */
-    fun name(date: LocalDate): String = "unstrap-backup-$date.zip"
+    /** "Halo-backup-2026-10-29.zip". */
+    fun name(date: LocalDate): String = "Halo-backup-$date.zip"
 
     /** The name a backup is written under until it is complete. Not .zip, so no provider adds an extension to it. */
-    fun tempName(date: LocalDate): String = "unstrap-backup-$date.part"
+    fun tempName(date: LocalDate): String = "Halo-backup-$date.part"
 
     /** The name the earlier backup of the same day waits under while its replacement is put in place. Counts as a temp. */
-    fun asideName(date: LocalDate): String = "unstrap-backup-$date-previous.part"
+    fun asideName(date: LocalDate): String = "Halo-backup-$date-previous.part"
 
     /** The day a backup file was made, or null when [name] isn't one of ours. */
     fun dateOf(name: String): LocalDate? =

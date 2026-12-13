@@ -22,7 +22,7 @@
     <string name="system_alert_irregular_rhythm_title">Ritmo cardíaco irregular</string>
     <string name="system_alert_irregular_rhythm_text">Ritmo irregular a las %1$s</string>
     <string name="system_keep_recording_title">Sigue grabando tu %1$s</string>
-    <string name="system_keep_recording_text">Abre unstrap para que Android no lo detenga</string>
+    <string name="system_keep_recording_text">Abre Halo para que Android no lo detenga</string>
     <string name="system_strap_title_both">Recuperación %1$d, Energía %2$d</string>
     <string name="system_strap_title_recovery">Recuperación %1$d</string>
     <string name="system_strap_title_energy">Energía %1$d</string>

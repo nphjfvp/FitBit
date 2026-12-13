@@ -26,7 +26,7 @@
     <!-- The privacy panel: its title, then three points, a short title and one sentence each. -->
     <string name="you_firmware_privacy">Privacy and safety</string>
     <string name="you_firmware_privacy_sign_in">Sign-in</string>
-    <string name="you_firmware_privacy_sign_in_text">Happens on Zepp\'s own page. unstrap keeps only the app token and user ID, and fetches your device list once.</string>
+    <string name="you_firmware_privacy_sign_in_text">Happens on Zepp\'s own page. Halo keeps only the app token and user ID, and fetches your device list once.</string>
     <string name="you_firmware_privacy_check">Update check</string>
     <string name="you_firmware_privacy_check_text">Sends the update server your token, user ID and the strap\'s firmware, hardware and serial number. Nothing else.</string>
     <string name="you_firmware_privacy_install">Safe install</string>
@@ -52,7 +52,7 @@
     <string name="you_firmware_install">Install</string>
     <string name="you_firmware_installing_note">Keep the strap close and this screen open. This can take several minutes.</string>
     <string name="you_firmware_installed">Installed</string>
-    <string name="you_firmware_installed_text">The strap is restarting. unstrap reconnects by itself. Check again afterwards in case there are more parts to install.</string>
+    <string name="you_firmware_installed_text">The strap is restarting. Halo reconnects by itself. Check again afterwards in case there are more parts to install.</string>
     <string name="you_firmware_done">Done</string>
     <string name="you_firmware_failed">Something went wrong</string>
     <string name="you_firmware_up_to_date">Up to date</string>
@@ -68,7 +68,7 @@
     <string name="you_firmware_download">Download</string>
     <!-- Asked before installing. A sheet title, 28 characters at most, so the part's name goes in the text below. -->
     <string name="you_firmware_confirm_title">Install update?</string>
-    <string name="you_firmware_confirm_text">Installing %1$s. The strap will check it, install it and restart. Keep it near the phone and don\'t close unstrap until it\'s done.</string>
+    <string name="you_firmware_confirm_text">Installing %1$s. The strap will check it, install it and restart. Keep it near the phone and don\'t close Halo until it\'s done.</string>
     <!-- A switch under the warnings, which allows the install. -->
     <string name="you_firmware_confirm_anyway">I understand and want to install it anyway</string>
 
@@ -77,7 +77,7 @@
     <string name="you_firmware_no_version">Connect the strap first so its firmware version is known.</string>
     <string name="you_firmware_check_failed">Update check failed</string>
     <!-- A part of a kind unstrap doesn't know, by its code. -->
-    <string name="you_firmware_unknown_part">unstrap can\'t install this kind of part (<xliff:g id="code" example="xyz">%1$s</xliff:g>)</string>
+    <string name="you_firmware_unknown_part">Halo can\'t install this kind of part (<xliff:g id="code" example="xyz">%1$s</xliff:g>)</string>
     <string name="you_firmware_download_failed">Download failed</string>
     <string name="you_firmware_install_failed">Install failed</string>
     <plurals name="you_firmware_file_size">
@@ -139,7 +139,7 @@
     <string name="you_zepp_sign_in_title">Sign in with Zepp</string>
     <string name="you_zepp_reset">Reset</string>
     <string name="you_zepp_sign_in_text">Use the email and password of the Zepp account your strap is linked to. Google, Apple, Facebook and Xiaomi sign-in don\'t work here.</string>
-    <string name="you_zepp_sign_in_note">This is Zepp\'s own page, so unstrap never sees your password. It reads only the app token and user ID.</string>
+    <string name="you_zepp_sign_in_note">This is Zepp\'s own page, so Halo never sees your password. It reads only the app token and user ID.</string>
     <!-- The provider is a sign-in the user picked, "Google" or "Apple", named twice. "sign-in in" is meant, not a typo. -->
     <string name="you_zepp_third_party" tools:ignore="Typos">%1$s sign-in doesn\'t work here, because %1$s blocks sign-in in embedded pages.
 

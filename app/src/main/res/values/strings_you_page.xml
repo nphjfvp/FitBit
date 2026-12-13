@@ -111,7 +111,7 @@
     <string name="you_profile_height">Height</string>
     <string name="you_profile_unit_cm">cm</string>
     <!-- Over five numbered segments, 1 to 5. -->
-    <string name="you_profile_activity_note">unstrap uses this for the VO2 max estimate.</string>
+    <string name="you_profile_activity_note">Halo uses this for the VO2 max estimate.</string>
     <!-- Under the activity segments while none is picked. -->
     <!-- Switch rows. -->
     <string name="you_profile_beta_blockers">Taking beta-blockers</string>
@@ -185,7 +185,7 @@
     <!-- A short button that copies the whole log. -->
     <string name="you_diagnostics_copy">Copy log</string>
     <!-- The clipboard's label for the copied log, which some phones show. -->
-    <string name="you_diagnostics_clip_label">unstrap log</string>
+    <string name="you_diagnostics_clip_label">Halo log</string>
     <string name="you_diagnostics_log">Strap log</string>
     <!-- Beside the log's title. -->
     <plurals name="you_diagnostics_lines">
@@ -218,10 +218,10 @@
     <string name="you_section_about_you">About you</string>
     <string name="you_section_about">About</string>
     <string name="you_row_version">Version</string>
-    <string name="you_version_value">unstrap <xliff:g id="version" example="3.0.7">%1$s</xliff:g></string>
-    <string name="you_data_footnote">Your data stays on this phone. unstrap has no account and no tracking. It goes online only to check GitHub for a new release, to load maps and road data from OpenFreeMap when you open a route, and to reach Zepp when you sign in or check firmware.</string>
+    <string name="you_version_value">Halo <xliff:g id="version" example="3.0.7">%1$s</xliff:g></string>
+    <string name="you_data_footnote">Your data stays on this phone. Halo has no account and no tracking. It goes online only to check GitHub for a new release, to load maps and road data from OpenFreeMap when you open a route, and to reach Zepp when you sign in or check firmware.</string>
     <!-- Updates page banner (Halo). -->
-    <string name="you_updates_ready">unstrap <xliff:g id="version" example="3.0.8">%1$s</xliff:g> is ready</string>
+    <string name="you_updates_ready">Halo <xliff:g id="version" example="3.0.8">%1$s</xliff:g> is ready</string>
     <string name="you_updates_install">Install</string>
     <!-- Strap page (Halo): group headings and footnotes, the card for a strap not paired, the pairing sheet's key hint. -->
     <string name="you_strap_group_on_strap">On the strap</string>
@@ -243,8 +243,8 @@
     <string name="you_profile_activity_short_low">Low aerobic</string>
     <string name="you_profile_activity_short_mid">Mid aerobic</string>
     <string name="you_profile_activity_short_high">High aerobic</string>
-    <string name="you_updates_footnote">%1$s. You have unstrap %2$s.</string>
-    <string name="you_updates_footnote_ahead">%1$s. You have unstrap %2$s, which is newer than the latest release, %3$s.</string>
+    <string name="you_updates_footnote">%1$s. You have Halo %2$s.</string>
+    <string name="you_updates_footnote_ahead">%1$s. You have Halo %2$s, which is newer than the latest release, %3$s.</string>
     <string name="you_stamp_yesterday">Yesterday %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="you_firmware_from_file">Instalar desde un archivo</string>
     <string name="you_firmware_privacy">Privacidad y seguridad</string>
     <string name="you_firmware_privacy_sign_in">Iniciar sesión</string>
-    <string name="you_firmware_privacy_sign_in_text">Ocurre en la propia página de Zepp. unstrap solo conserva el token de la aplicación y el ID de usuario, y obtiene tu lista de dispositivos una vez.</string>
+    <string name="you_firmware_privacy_sign_in_text">Ocurre en la propia página de Zepp. Halo solo conserva el token de la aplicación y el ID de usuario, y obtiene tu lista de dispositivos una vez.</string>
     <string name="you_firmware_privacy_check">Comprobación de actualización</string>
     <string name="you_firmware_privacy_check_text">Envía al servidor de actualización tu token, ID de usuario y el firmware, hardware y número de serie de la banda. Nada más.</string>
     <string name="you_firmware_privacy_install">Instalación segura</string>
@@ -33,7 +33,7 @@
     <string name="you_firmware_install">Instalar</string>
     <string name="you_firmware_installing_note">Mantén la banda cerca y esta pantalla abierta. Esto puede tardar varios minutos.</string>
     <string name="you_firmware_installed">Instalado</string>
-    <string name="you_firmware_installed_text">La banda se está reiniciando. unstrap se reconectará automáticamente. Comprueba de nuevo más tarde por si hay más partes que instalar.</string>
+    <string name="you_firmware_installed_text">La banda se está reiniciando. Halo se reconectará automáticamente. Comprueba de nuevo más tarde por si hay más partes que instalar.</string>
     <string name="you_firmware_done">Listo</string>
     <string name="you_firmware_failed">Algo salió mal</string>
     <string name="you_firmware_up_to_date">Actualizado</string>
@@ -46,12 +46,12 @@
     <string name="you_firmware_unsupported">No se puede instalar</string>
     <string name="you_firmware_download">Descargar</string>
     <string name="you_firmware_confirm_title">¿Instalar actualización?</string>
-    <string name="you_firmware_confirm_text">Instalando %1$s. La banda lo comprobará, lo instalará y se reiniciará. Mantenla cerca del teléfono y no cierres unstrap hasta que termine.</string>
+    <string name="you_firmware_confirm_text">Instalando %1$s. La banda lo comprobará, lo instalará y se reiniciará. Mantenla cerca del teléfono y no cierres Halo hasta que termine.</string>
     <string name="you_firmware_confirm_anyway">Entiendo y quiero instalarlo de todos modos</string>
     <string name="you_firmware_no_account">Inicia sesión en Zepp primero.</string>
     <string name="you_firmware_no_version">Conecta la banda primero para conocer su versión de firmware.</string>
     <string name="you_firmware_check_failed">Error al comprobar la actualización</string>
-    <string name="you_firmware_unknown_part">unstrap no puede instalar este tipo de pieza (%1$s)</string>
+    <string name="you_firmware_unknown_part">Halo no puede instalar este tipo de pieza (%1$s)</string>
     <string name="you_firmware_download_failed">Error al descargar</string>
     <string name="you_firmware_install_failed">Error al instalar</string>
     <plurals name="you_firmware_file_size">
@@ -102,7 +102,7 @@
     <string name="you_zepp_sign_in_title">Iniciar sesión con Zepp</string>
     <string name="you_zepp_reset">Restablecer</string>
     <string name="you_zepp_sign_in_text">Usa el correo electrónico y la contraseña de la cuenta de Zepp a la que está vinculada tu banda. Los inicios de sesión de Google, Apple, Facebook y Xiaomi no funcionan aquí.</string>
-    <string name="you_zepp_sign_in_note">Esta es la propia página de Zepp, así que unstrap nunca ve tu contraseña. Solo lee el token de aplicación y el ID de usuario.</string>
+    <string name="you_zepp_sign_in_note">Esta es la propia página de Zepp, así que Halo nunca ve tu contraseña. Solo lee el token de aplicación y el ID de usuario.</string>
     <string name="you_zepp_third_party" tools:ignore="Typos">El inicio de sesión con %1$s no funciona aquí, porque %1$s bloquea el inicio de sesión en páginas incrustadas.
     
     Añade un correo y una contraseña a tu cuenta en la app de Zepp y luego inicia sesión aquí con ese correo. O consigue la clave de autenticación en un ordenador.</string>

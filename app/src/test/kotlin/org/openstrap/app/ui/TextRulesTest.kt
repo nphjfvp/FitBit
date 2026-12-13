@@ -49,7 +49,7 @@ class TextRulesTest {
         val found = STATUS_FILES.flatMap { file ->
             names(file).mapNotNull { n -> values.strings[n]?.takeIf { APP_NAME.containsMatchIn(it) }?.let { "$file: $n  $it" } }
         }
-        failIfAny("T6: no \"unstrap\" in a status, note or score line", found)
+        failIfAny("T6: no app name in a status, note or score line", found)
     }
 
     @Test fun `figure labels fit a third of a row and end with nothing`() {
@@ -69,7 +69,7 @@ class TextRulesTest {
     private companion object {
         val DOUBLE_STOP = Regex("""(?<!\.)\.\.(?!\.)""")
         val SLASH_COUNT = Regex("""\d\s*/\s*\d""")
-        val APP_NAME = Regex("""\bunstrap\b""", RegexOption.IGNORE_CASE)
+        val APP_NAME = Regex("""\b(?:unstrap|Halo)\b""", RegexOption.IGNORE_CASE)
         /** The labels under a live figure, from workout-rules.md's list. */
         val FIGURE_LABEL = Regex("""^workout_live_figure_""")
         val NAME = Regex("""<(?:string|plurals) name="([^"]+)"""")

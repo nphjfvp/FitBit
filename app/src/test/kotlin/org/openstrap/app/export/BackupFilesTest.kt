@@ -14,7 +14,7 @@ class BackupFilesTest {
     private val day = LocalDate.of(2026, 10, 29)
 
     @Test fun `a backup is named by its day, and its temp name is never one`() {
-        assertEquals("unstrap-backup-2026-10-29.zip", BackupFiles.name(day))
+        assertEquals("Halo-backup-2026-10-29.zip", BackupFiles.name(day))
         assertEquals(day, BackupFiles.dateOf(BackupFiles.name(day)))
         assertNull(BackupFiles.dateOf(BackupFiles.tempName(day)))
         assertTrue(BackupFiles.isTemp(BackupFiles.tempName(day)))
@@ -33,6 +33,11 @@ class BackupFilesTest {
             "unstrap-backup-2026-13-40.zip", "OpenStrap-backup-2026-10-29 (1).zip", "openstrap-backup-2026-10-29.zip",
             "OpenStrap-backup-2026-10-29.zip.bak", "OpenStrap-backup-2026-13-40.zip", "openstrap-export.zip", "notes.txt", "",
         )) assertNull(name, BackupFiles.dateOf(name))
+    }
+
+    @Test fun `unstrap's backups from before Halo are still ours`() {
+        assertEquals(day, BackupFiles.dateOf("unstrap-backup-2026-10-29.zip"))
+        assertTrue(BackupFiles.isTemp("unstrap-backup-2026-10-29.part"))
     }
 
     @Test fun `backups from before the rename are still ours`() {

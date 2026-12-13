@@ -30,7 +30,7 @@
     <string name="day_info_heart_rate_off">手环佩戴偏松、手部冰凉或手臂频繁活动都可能导致读数跳动。实时测量频率更高，因此开启时曲线看起来波动更频繁。</string>
     <string name="day_info_resting_hr_name">静息心率</string>
     <string name="day_info_resting_hr_meaning">你在最平静时的心率。数值越低，通常代表体能越好、心脏休息越充分。</string>
-    <string name="day_info_resting_hr_how">通常采用手环当天提供的数值，取自你最平静的一段时间（通常在睡眠中）。若手环当天没有提供，unstrap 会根据全天最平静的半小时进行估算，并会注明。当过去 30 天中有 7 天具有有效数据时，其居中水平加减常规波动范围即为你的常态。</string>
+    <string name="day_info_resting_hr_how">通常采用手环当天提供的数值，取自你最平静的一段时间（通常在睡眠中）。若手环当天没有提供，Halo 会根据全天最平静的半小时进行估算，并会注明。当过去 30 天中有 7 天具有有效数据时，其居中水平加减常规波动范围即为你的常态。</string>
     <string name="day_info_resting_hr_moves">在高强度训练、深夜进食、饮酒、睡眠不佳或身体在抵抗不适时，它会上升。随着体能提升，它会逐渐下降。</string>
     <string name="day_info_resting_hr_off">夜间手环佩戴偏松或未佩戴会导致参考数据不足。单日的偏高并不能说明太多问题，连续数天的趋势更有参考价值。</string>
     <string name="day_info_hrv_name">HRV</string>
@@ -50,7 +50,7 @@
     <string name="day_info_stress_off">情绪激动、燥热环境以及生病在手环看来都类似压力。久坐时的微小动作也可能推高读数。</string>
     <string name="day_info_skin_temp_name">皮肤温度</string>
     <string name="day_info_skin_temp_meaning">手环下方皮肤的温度。更值得关注的是相对于你常态的变化，而不是数值本身。</string>
-    <string name="day_info_skin_temp_how">手环紧贴皮肤进行测量。显示的数值是整个睡眠期间的平均值。绝对温度受佩戴松紧和室温影响，因此 unstrap 会同时显示相对于过去 30 天常态的变化量。</string>
+    <string name="day_info_skin_temp_how">手环紧贴皮肤进行测量。显示的数值是整个睡眠期间的平均值。绝对温度受佩戴松紧和室温影响，因此 Halo 会同时显示相对于过去 30 天常态的变化量。</string>
     <string name="day_info_skin_temp_moves">它会随饮酒、室内偏暖、高强度训练、生理周期或身体抵抗不适而产生波动。</string>
     <string name="day_info_skin_temp_off">温暖的被窝、厚重的被子或手环佩戴偏松，都可能在身体本身并无变化的情况下改变读数。</string>
     <string name="day_info_breathing_name">呼吸频率</string>
@@ -64,7 +64,7 @@
     <string name="day_info_steps_moves">分散在一天中的短暂步行积少成多。大多数人以 7,000 至 10,000 步为目标。</string>
     <string name="day_info_steps_off">推婴儿车、推手推车或扶着扶手会导致漏记步数。大幅挥动手臂则可能误增几步。</string>
     <string name="day_info_recovery_meaning">你今天应对活动的身体准备程度，分值从 0 到 100，每天早晨根据夜间数据计算得出。</string>
-    <string name="day_info_recovery_how">每天早晨，unstrap 会将你的夜间数据与你自己的常态进行对比，而非与他人对比：包括心率变异性（HRV）、静息心率、皮肤温度、呼吸频率和血氧，昨晚及过去几晚的睡眠，以及昨天的活动强度。约一半的分数来自 HRV 和静息心率，约四分之一来自睡眠。只要有一项指标严重偏离你的常态就会限制整体分数，因此仅靠睡个好觉无法完全弥补。所有数据均在此手机上根据手环数据计算。</string>
+    <string name="day_info_recovery_how">每天早晨，Halo 会将你的夜间数据与你自己的常态进行对比，而非与他人对比：包括心率变异性（HRV）、静息心率、皮肤温度、呼吸频率和血氧，昨晚及过去几晚的睡眠，以及昨天的活动强度。约一半的分数来自 HRV 和静息心率，约四分之一来自睡眠。只要有一项指标严重偏离你的常态就会限制整体分数，因此仅靠睡个好觉无法完全弥补。所有数据均在此手机上根据手环数据计算。</string>
     <string name="day_info_recovery_moves">优质睡眠、轻松的日常和没有饮酒的夜晚能提升它。高强度训练、睡眠不足、深夜进食、压力和生病则会压低它。</string>
     <plurals name="day_info_recovery_off">
         <item quantity="other">它需要 %1$d 个良好记录的夜晚开始计算，并在 %2$d 个夜晚后趋于稳定。夜间手环佩戴过松或未佩戴，或者有效 HRV 读数太少，都会使参考依据不足，此时可能会由手环自身的读数替代。</item>
@@ -78,7 +78,7 @@
     <string name="day_info_sleep_moves">规律作息、昏暗凉爽的房间，以及午后减少咖啡因和酒精摄入会有所帮助。熬夜、辗转不安的夜晚和过早醒来则会拉低分数。</string>
     <string name="day_info_sleep_off">醒着静卧可能会被误记为睡眠，而且通过皮肤很难精确区分浅睡和深睡。夜间未佩戴手环或佩戴偏松可能会导致睡眠漏记或记录不完整。</string>
     <string name="day_info_regularity_meaning">你每天入睡与醒来时间的一致程度。100 分代表每天完全一致。</string>
-    <string name="day_info_regularity_how">unstrap 计算的是睡眠规律指数（SRI）。它标记全天每一分钟是处于睡眠还是清醒状态，并统计过去 7 天内每一分钟与前一天同一分钟的一致频率。它需要对比至少 %1$d 小时的佩戴数据（大约需要 5 天全天候佩戴），在此之前会显示你睡眠中点的时间偏移幅度。参考区间遵循英国生物样本库（UK Biobank）成年人的评分分布，其中半数人群在 74 到 86 之间。你平时的时间是过去 7 个夜晚的平均值。</string>
+    <string name="day_info_regularity_how">Halo 计算的是睡眠规律指数（SRI）。它标记全天每一分钟是处于睡眠还是清醒状态，并统计过去 7 天内每一分钟与前一天同一分钟的一致频率。它需要对比至少 %1$d 小时的佩戴数据（大约需要 5 天全天候佩戴），在此之前会显示你睡眠中点的时间偏移幅度。参考区间遵循英国生物样本库（UK Biobank）成年人的评分分布，其中半数人群在 74 到 86 之间。你平时的时间是过去 7 个夜晚的平均值。</string>
     <string name="day_info_regularity_moves">每天（包括周末）在相同时间就寝和起床能提升规律性。熬夜、赖床以及长时间小睡则会拉低它。</string>
     <string name="day_info_regularity_off">未佩戴手环的分钟数不会纳入对比，因此佩戴时间较少的一周参考天数也较少。醒着躺在床上可能会被误记为睡眠。</string>
     <string name="day_info_naps_meaning">白天的睡眠，手环会将其与夜间睡眠分开记录。</string>
@@ -86,7 +86,7 @@
     <string name="day_info_naps_moves">午后较早进行短暂小睡能提振精力，且基本不影响夜间睡眠。时间过长或过晚的小睡可能会导致夜间难以入睡。</string>
     <string name="day_info_naps_off">醒着静卧可能会被误认为短暂小睡，而短暂小睡可能不显示睡眠阶段。</string>
     <string name="day_info_heart_points_meaning">过去 7 天中心率提升时段所获得的积分，运动强度越大积分越多。目标为 %1$d 分。</string>
-    <string name="day_info_heart_points_how">心率积分即手环的 PAI（Personal Activity Intelligence，个人运动机能指数）。手环根据心率高出静息水平的幅度，结合你的年龄和性别自行计算，unstrap 会如实呈现。每天获得的积分有效期为 7 天，随后逐日扣除，因此总分始终代表过去一周的累计情况。</string>
+    <string name="day_info_heart_points_how">心率积分即手环的 PAI（Personal Activity Intelligence，个人运动机能指数）。手环根据心率高出静息水平的幅度，结合你的年龄和性别自行计算，Halo 会如实呈现。每天获得的积分有效期为 7 天，随后逐日扣除，因此总分始终代表过去一周的累计情况。</string>
     <string name="day_info_heart_points_moves">任何让你喘不过气来的剧烈运动贡献最多。快走会增加少量积分。每周进行几次高强度锻炼可让总积分保持在 %1$d 分或以上。</string>
     <string name="day_info_heart_points_off">总积分在手环同步时更新，因此可能滞后于今天的实际运动。运动时手环佩戴偏松可能会漏记升高的心率。</string>
     <string name="day_info_active_minutes_meaning">过去 7 天内快走或更高强度的运动分钟数，参考健康指南建议的每周 %1$d 分钟目标。</string>
@@ -98,15 +98,15 @@
     <string name="day_info_load_moves">运动贡献的负荷最多，时间越长、强度越大，累积越多。一天的走动会增加少量负荷。休息日则会拉低整周的平均水平。</string>
     <string name="day_info_load_off">大部分时间未佩戴手环的天数不会计入你的常态。偏低的最大心率设定会让每分钟折算的负荷更高。运动记录中还包含手环测得的 EPOC（衡量单次运动消耗的指标），其数值体系与负荷不同。</string>
     <string name="day_info_vo2max_meaning">你在剧烈运动时身体能利用的最高氧气量，是衡量体能的指标。数值越高代表体能越好。</string>
-    <string name="day_info_vo2max_how">其测量单位为每公斤体重每分钟毫升氧气量（ml/kg/min）。在手环能够测量的运动之后，该数值为手环根据心率和配速得出的估算值。其他情况下，unstrap 会根据你的年龄、性别、体重指数（BMI）、睡眠静息心率以及你填写的活动程度进行估算（Jurca 等人，2005 年），每周更新，并以区间形式显示。同年龄和性别的排位基准来自数千名成年人的跑步机测试数据（FRIEND，2022 年）。</string>
+    <string name="day_info_vo2max_how">其测量单位为每公斤体重每分钟毫升氧气量（ml/kg/min）。在手环能够测量的运动之后，该数值为手环根据心率和配速得出的估算值。其他情况下，Halo 会根据你的年龄、性别、体重指数（BMI）、睡眠静息心率以及你填写的活动程度进行估算（Jurca 等人，2005 年），每周更新，并以区间形式显示。同年龄和性别的排位基准来自数千名成年人的跑步机测试数据（FRIEND，2022 年）。</string>
     <string name="day_info_vo2max_moves">经过数周规律的高强度锻炼能提升该数值。体重增加、年龄增长以及长期停止训练则会使其降低。</string>
     <string name="day_info_vo2max_off">基于个人资料估算的误差通常在上下 5 ml/kg/min 左右。睡眠不足或生病导致的静息心率异常也会影响估算结果。</string>
     <string name="day_info_recover_meaning">上次运动后，身体需要多长时间才能准备好进行下一次高强度训练。</string>
-    <string name="day_info_recover_how">这是根据运动强度得出的估算恢复时间（来自手环，或由手机记录运动时 unstrap 自行估算）：基于 EPOC（运动后过量氧耗，即身体恢复所需的额外氧气量）。相同的 EPOC 还会为每次运动评定 0 到 5 的训练效果，以衡量其对体能的提升程度。</string>
+    <string name="day_info_recover_how">这是根据运动强度得出的估算恢复时间（来自手环，或由手机记录运动时 Halo 自行估算）：基于 EPOC（运动后过量氧耗，即身体恢复所需的额外氧气量）。相同的 EPOC 还会为每次运动评定 0 到 5 的训练效果，以衡量其对体能的提升程度。</string>
     <string name="day_info_recover_moves">时长更长、强度更高的运动需要更长的恢复时间。轻松的锻炼只需很少时间。</string>
     <string name="day_info_recover_off">它仅考虑运动本身，未结合你的睡眠、压力或一天的其他活动。此处的“恢复”是指所需时间，而非早晨的“恢复分数”。</string>
     <string name="day_info_calories_meaning">活动千卡是指在身体静息消耗的基础上，活动额外消耗的热量。总千卡则包含这部分静息消耗。两项数值均为估算值，单位为千卡（kcal）。</string>
-    <string name="day_info_calories_how">身体静息消耗根据你的体重、身高、年龄和性别计算得出（Mifflin-St Jeor 公式）。在此基础上，系统会结合每分钟的步数，以及无步数运动时的心率来计算消耗。在 unstrap 中记录的运动会根据心率和步数计算其用时，数值与运动详情页一致。手环记录的运动则直接使用手环自带的千卡数据。睡眠期间的消耗略低于静息水平。活动千卡等于佩戴期间每分钟的总消耗减去静息消耗，最低不小于零，因此睡眠不会扣减活动千卡。你的目标与手环一致，均以活动千卡为准。</string>
+    <string name="day_info_calories_how">身体静息消耗根据你的体重、身高、年龄和性别计算得出（Mifflin-St Jeor 公式）。在此基础上，系统会结合每分钟的步数，以及无步数运动时的心率来计算消耗。在 Halo 中记录的运动会根据心率和步数计算其用时，数值与运动详情页一致。手环记录的运动则直接使用手环自带的千卡数据。睡眠期间的消耗略低于静息水平。活动千卡等于佩戴期间每分钟的总消耗减去静息消耗，最低不小于零，因此睡眠不会扣减活动千卡。你的目标与手环一致，均以活动千卡为准。</string>
     <string name="day_info_calories_moves">多活动能增加消耗，其中运动贡献最多。体重较重的人在静息和活动时消耗的能量都更多。</string>
     <string name="day_info_calories_off">数据未包含食物消化消耗。计算仅涵盖佩戴手环的时间，因此脱下数小时会导致当日数值偏低。个人资料未及时更新也会影响静息消耗的准确度。</string>
     <string name="day_info_distance_meaning">今天步行和跑步的距离，根据步数估算得出。</string>
@@ -156,7 +156,7 @@
     <string name="day_info_regularity_note_needs">佩戴时间暂不足以进行完整评估：已记录 %1$d 小时，共需 %2$d 小时。</string>
     <string name="day_info_regularity_note_midpoint">与此同时，本周你睡眠中间点的波动幅度约为 %1$s。</string>
     <string name="day_info_sleep_note_need">此处你的睡眠需求为 %1$s，根据你的年龄推算或由你自行设定。</string>
-    <string name="day_info_recovery_note_strap">手环自身的今日评分为 %1$d。由于它不计入睡眠时长，因此在睡眠较短后其读数通常高于 unstrap。该数值仅供对比参考，绝不计入 unstrap 的评分。</string>
+    <string name="day_info_recovery_note_strap">手环自身的今日评分为 %1$d。由于它不计入睡眠时长，因此在睡眠较短后其读数通常高于 Halo。该数值仅供对比参考，绝不计入 Halo 的评分。</string>
     <string name="day_info_recovery_note_capped">今天有一项身体指标严重偏离你的常态，因此分数受到了限制。</string>
     <string name="day_info_recovery_note_hrv">昨晚自身的 HRV 数据不够纯净，因此采用手环记录的 %1$d ms 代替。</string>
     <string name="day_info_recovery_note_resting_hr">昨晚自身的静息心率数据不够纯净，因此采用手环记录的 %1$d bpm 代替。</string>

@@ -6,11 +6,11 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Why connecting failed. Nearby devices is Android's name for the Bluetooth permission, in the app's settings. -->
-    <string name="system_connect_permission">unstrap isn\'t allowed to use Bluetooth. Allow Nearby devices in the app\'s settings, then tap Connect.</string>
+    <string name="system_connect_permission">Halo isn\'t allowed to use Bluetooth. Allow Nearby devices in the app\'s settings, then tap Connect.</string>
     <string name="system_connect_bad_address">The saved strap address isn\'t valid. Forget the strap and pair it again.</string>
     <string name="system_connect_timeout">The strap stopped answering.</string>
     <string name="system_connect_link_dropped">The Bluetooth connection to the strap dropped.</string>
-    <string name="system_connect_protocol">The strap answered in a way unstrap doesn\'t understand.</string>
+    <string name="system_connect_protocol">The strap answered in a way Halo doesn\'t understand.</string>
     <string name="system_connect_failed">Couldn\'t connect to the strap.</string>
 
     <!-- Why pairing failed. The auth key is the strap's secret, made when it was linked in the Zepp app. -->
@@ -36,7 +36,7 @@
     <!-- Fast-charge mode is a strap mode where it only charges. -->
     <string name="system_firmware_fast_charge">Turn off fast-charge mode on the strap first.</string>
     <!-- Why an update can't start, on the Firmware page and as the install's failure. -->
-    <string name="system_firmware_no_service">This strap can\'t take firmware updates from unstrap.</string>
+    <string name="system_firmware_no_service">This strap can\'t take firmware updates from Halo.</string>
 
     <!-- Why a command to the strap failed: an alarm, a setting, a restart, find my strap, a workout. -->
     <string name="system_command_not_connected">The strap isn\'t connected.</string>

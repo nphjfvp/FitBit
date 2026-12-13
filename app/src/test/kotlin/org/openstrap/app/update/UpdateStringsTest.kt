@@ -40,7 +40,7 @@ class UpdateStringsTest {
         val manager = context.getSystemService(NotificationManager::class.java)
         assertEquals("App updates", manager.getNotificationChannel("app_updates").name)
         val posted = shadowOf(manager).allNotifications.single()
-        assertEquals("unstrap 2.2.0 is out", posted.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("Halo 2.2.0 is out", posted.extras.getString(Notification.EXTRA_TITLE))
         assertEquals("Open Updates to see what's new", posted.extras.getString(Notification.EXTRA_TEXT))
     }
 }

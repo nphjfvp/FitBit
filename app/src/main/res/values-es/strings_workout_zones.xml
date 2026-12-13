@@ -9,7 +9,7 @@
     <string name="workout_zones_you_line">Las mismas zonas para todos los deportes</string>
     <string name="workout_zones_max_row">Frecuencia cardíaca máxima</string>
     <string name="workout_zones_profile_set">%1$d lpm, fijada por ti</string>
-    <string name="workout_zones_profile_worked_out">Calculada por unstrap</string>
+    <string name="workout_zones_profile_worked_out">Calculada por Halo</string>
     <string name="workout_zones_source_set">Configurada por ti</string>
     <string name="workout_zones_source_learned_on">Esfuerzos intensos, %1$s</string>
     <string name="workout_zones_source_learned">Tus esfuerzos más intensos</string>

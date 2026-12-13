@@ -107,7 +107,7 @@
     <string name="you_updates_no_notes">此版本暂无更新说明。</string>
     <string name="you_diagnostics_title">诊断</string>
     <string name="you_diagnostics_copy">复制日志</string>
-    <string name="you_diagnostics_clip_label">unstrap 日志</string>
+    <string name="you_diagnostics_clip_label">Halo 日志</string>
     <string name="you_diagnostics_log">手环日志</string>
     <plurals name="you_diagnostics_lines">
         <item quantity="other">%1$d 行</item>
@@ -133,9 +133,9 @@
     <string name="you_section_about_you">关于你</string>
     <string name="you_section_about">关于</string>
     <string name="you_row_version">版本</string>
-    <string name="you_version_value">unstrap %1$s</string>
-    <string name="you_data_footnote">你的数据留在本手机上。unstrap 没有账号，也不跟踪你。它只会在这几种情况下联网：向 GitHub 检查新版本，打开路线时从 OpenFreeMap 加载地图和道路数据，以及登录 Zepp 或检查固件时连接 Zepp。</string>
-    <string name="you_updates_ready">unstrap %1$s 已可安装</string>
+    <string name="you_version_value">Halo %1$s</string>
+    <string name="you_data_footnote">你的数据留在本手机上。Halo 没有账号，也不跟踪你。它只会在这几种情况下联网：向 GitHub 检查新版本，打开路线时从 OpenFreeMap 加载地图和道路数据，以及登录 Zepp 或检查固件时连接 Zepp。</string>
+    <string name="you_updates_ready">Halo %1$s 已可安装</string>
     <string name="you_updates_install">安装</string>
     <string name="you_strap_group_on_strap">手环上</string>
     <string name="you_strap_group_software">更新和账号</string>
@@ -156,8 +156,8 @@
     <string name="you_profile_activity_short_low">低强度有氧</string>
     <string name="you_profile_activity_short_mid">中等有氧</string>
     <string name="you_profile_activity_short_high">高强度有氧</string>
-    <string name="you_updates_footnote">%1$s。当前版本 unstrap %2$s。</string>
-    <string name="you_updates_footnote_ahead">%1$s。你使用的 unstrap %2$s 比最新发布版 %3$s 更新。</string>
+    <string name="you_updates_footnote">%1$s。当前版本 Halo %2$s。</string>
+    <string name="you_updates_footnote_ahead">%1$s。你使用的 Halo %2$s 比最新发布版 %3$s 更新。</string>
     <string name="you_stamp_yesterday">昨天 %1$s</string>
     <string name="you_stamp_dated">%1$s %2$s</string>
 </resources>

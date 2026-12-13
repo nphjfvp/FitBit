@@ -96,7 +96,7 @@ class DeviceViewModelTest {
         val uri = Uri.parse("content://test/backup.zip")
         backups.next = BackupResult.Saved
         vm.exportCsv(uri).join()
-        assertEquals("unstrap saved a copy.", vm.message.value)
+        assertEquals("Halo saved a copy.", vm.message.value)
 
         backups.next = BackupResult.Failed(SecurityException("denied"))
         vm.exportCsv(uri).join()
@@ -108,7 +108,7 @@ class DeviceViewModelTest {
 
         backups.next = BackupResult.Failed(ZipException("bad"))
         vm.importCsv(uri).join()
-        assertEquals("Couldn't restore the copy. That file isn't an unstrap copy.", vm.message.value)
+        assertEquals("Couldn't restore the copy. That file isn't a Halo copy.", vm.message.value)
     }
 
     @Test fun `back up now with automatic backup off says so`() = runBlocking {

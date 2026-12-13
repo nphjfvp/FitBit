@@ -13,7 +13,7 @@
     <!-- Channel name: the notice asking to open unstrap so Android doesn't stop a workout. -->
     <string name="system_channel_keep_recording">Keep recording</string>
     <!-- Channel description, under its name in the notification settings. -->
-    <string name="system_channel_keep_recording_description">Asks you to open unstrap when Android may stop a workout.</string>
+    <string name="system_channel_keep_recording_description">Asks you to open Halo when Android may stop a workout.</string>
     <!-- Channel name: the ongoing notification about the strap's connection, battery and sync. -->
     <string name="system_channel_strap">Strap connection</string>
     <!-- Channel name: the summary shown once a workout is saved. -->
@@ -47,7 +47,7 @@
     <!-- Heads-up when Android may stop a workout. The sport is lower case in the sentence, "outdoor run" or "HIIT". -->
     <string name="system_keep_recording_title">Keep recording your <xliff:g id="sport" example="outdoor run">%1$s</xliff:g></string>
     <!-- Its text, one phrase. A tap opens the app. -->
-    <string name="system_keep_recording_text">Open unstrap so Android doesn\'t stop it</string>
+    <string name="system_keep_recording_text">Open Halo so Android doesn\'t stop it</string>
 
     <!-- The strap's ongoing notification. Its title before there's anything of your day to show: the strap's name. -->
     <string name="system_strap_title" translatable="false">Helio Strap</string>

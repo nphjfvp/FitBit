@@ -69,7 +69,7 @@
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">Altura</string>
     <string name="you_profile_unit_cm">cm</string>
-    <string name="you_profile_activity_note">unstrap lo usa para estimar el VO2 max.</string>
+    <string name="you_profile_activity_note">Halo lo usa para estimar el VO2 max.</string>
     <string name="you_profile_beta_blockers">Tomar betabloqueantes</string>
     <string name="you_profile_pregnant">Embarazada</string>
     <string name="you_unit_h">h</string>
@@ -114,7 +114,7 @@
     <string name="you_updates_no_notes">No hay notas para esta versión.</string>
     <string name="you_diagnostics_title">Diagnóstico</string>
     <string name="you_diagnostics_copy">Copiar registro</string>
-    <string name="you_diagnostics_clip_label">registro de unstrap</string>
+    <string name="you_diagnostics_clip_label">registro de Halo</string>
     <string name="you_diagnostics_log">Registro de Strap</string>
     <plurals name="you_diagnostics_lines">
         <item quantity="one">%1$d línea</item>
@@ -142,9 +142,9 @@
     <string name="you_section_about_you">Sobre ti</string>
     <string name="you_section_about">Acerca de</string>
     <string name="you_row_version">Versión</string>
-    <string name="you_version_value">unstrap %1$s</string>
-    <string name="you_data_footnote">Tus datos se quedan en este teléfono. unstrap no tiene cuenta ni rastreo. Solo se conecta a internet para buscar en GitHub una versión nueva, para cargar mapas y datos de carreteras de OpenFreeMap cuando abres una ruta, y para llegar a Zepp cuando inicias sesión o compruebas el firmware.</string>
-    <string name="you_updates_ready">unstrap %1$s está listo</string>
+    <string name="you_version_value">Halo %1$s</string>
+    <string name="you_data_footnote">Tus datos se quedan en este teléfono. Halo no tiene cuenta ni rastreo. Solo se conecta a internet para buscar en GitHub una versión nueva, para cargar mapas y datos de carreteras de OpenFreeMap cuando abres una ruta, y para llegar a Zepp cuando inicias sesión o compruebas el firmware.</string>
+    <string name="you_updates_ready">Halo %1$s está listo</string>
     <string name="you_updates_install">Instalar</string>
     <string name="you_strap_group_on_strap">En la banda</string>
     <string name="you_strap_group_software">Actualizaciones y cuenta</string>
@@ -165,8 +165,8 @@
     <string name="you_profile_activity_short_low">Aeróbica baja</string>
     <string name="you_profile_activity_short_mid">Aeróbica media</string>
     <string name="you_profile_activity_short_high">Aeróbica alta</string>
-    <string name="you_updates_footnote">%1$s. Tienes unstrap %2$s.</string>
-    <string name="you_updates_footnote_ahead">%1$s. Tienes unstrap %2$s, que es más reciente que la última versión publicada, %3$s.</string>
+    <string name="you_updates_footnote">%1$s. Tienes Halo %2$s.</string>
+    <string name="you_updates_footnote_ahead">%1$s. Tienes Halo %2$s, que es más reciente que la última versión publicada, %3$s.</string>
     <string name="you_stamp_yesterday">Ayer %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
 </resources>

@@ -70,7 +70,7 @@
     <string name="workout_detail_vo2max_text">La mayor cantidad de oxígeno que tu cuerpo puede usar, en ml por kg por minuto, estimada a partir de este entrenamiento:%1$d.</string>
     <string name="workout_detail_row_where">De dónde provienen</string>
     <string name="workout_detail_where_strap_too">De la banda, que registró este entrenamiento junto con el teléfono y calculó esto por sí misma.</string>
-    <string name="workout_detail_where_phone">Calculado por unstrap a partir de tu frecuencia cardíaca, en las propias escalas de la banda.</string>
+    <string name="workout_detail_where_phone">Calculado por Halo a partir de tu frecuencia cardíaca, en las propias escalas de la banda.</string>
     <string name="workout_detail_where_strap">De la banda, calculado durante el entrenamiento.</string>
     <string name="workout_detail_strap_one">La banda también registró este entrenamiento. Sus propias cifras:%1$s.</string>
     <plurals name="workout_detail_strap_many">

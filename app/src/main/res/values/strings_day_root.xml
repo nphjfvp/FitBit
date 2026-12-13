@@ -16,30 +16,30 @@
     <!-- A message when Health Connect can be installed from the Play Store. -->
     <string name="day_hc_install_first">Install Health Connect first.</string>
     <!-- A message when the user turned Health Connect's permissions down. -->
-    <string name="day_hc_not_granted">unstrap doesn\'t have Health Connect permission.</string>
+    <string name="day_hc_not_granted">Halo doesn\'t have Health Connect permission.</string>
 
     <!-- A message when the user turned the Bluetooth permission down. -->
-    <string name="day_bluetooth_required">unstrap needs Nearby devices to reach your strap.</string>
+    <string name="day_bluetooth_required">Halo needs Nearby devices to reach your strap.</string>
     <!-- The same on Android 11, where finding the strap needs the location permission instead. -->
-    <string name="day_bluetooth_required_location">unstrap needs location access to find your strap. It doesn\'t use your location.</string>
+    <string name="day_bluetooth_required_location">Halo needs location access to find your strap. It doesn\'t use your location.</string>
     <!-- A message when the user turned location down for a workout: it starts anyway, without GPS. -->
     <string name="day_location_declined">Without location, distance comes from the strap\'s steps.</string>
     <!-- The dialog when Nearby devices was turned down for good: its title. -->
     <string name="day_nearby_title">Allow Nearby devices</string>
     <!-- Its text. Permissions is the heading in Android's settings page for the app. -->
-    <string name="day_nearby_text">unstrap needs Nearby devices to find and connect to your strap. Android won\'t ask again, so turn it on in unstrap\'s settings, under Permissions.</string>
+    <string name="day_nearby_text">Halo needs Nearby devices to find and connect to your strap. Android won\'t ask again, so turn it on in Halo\'s settings, under Permissions.</string>
     <!-- The same dialog on Android 11, where finding the strap needs the location permission instead. -->
     <string name="day_nearby_title_location">Allow location</string>
-    <string name="day_nearby_text_location">On Android 11, unstrap needs location access to find and connect to your strap. It doesn\'t use your location. Android won\'t ask again, so turn it on in unstrap\'s settings, under Permissions.</string>
+    <string name="day_nearby_text_location">On Android 11, Halo needs location access to find and connect to your strap. It doesn\'t use your location. Android won\'t ask again, so turn it on in Halo\'s settings, under Permissions.</string>
     <!-- Its button that opens Android's settings page for the app. -->
     <string name="day_nearby_open_settings">Open settings</string>
     <!-- Its button that closes it. -->
     <string name="day_nearby_not_now">Not now</string>
     <!-- The same dialog when location was turned down for good for a GPS workout. -->
-    <string name="day_location_blocked_text">GPS workouts need location access. Android won\'t ask again, so turn it on in unstrap\'s settings, under Permissions.</string>
+    <string name="day_location_blocked_text">GPS workouts need location access. Android won\'t ask again, so turn it on in Halo\'s settings, under Permissions.</string>
     <!-- The same dialog when notifications were turned down for good: its title and text. -->
     <string name="day_notifications_blocked_title">Allow notifications</string>
-    <string name="day_notifications_blocked_text">unstrap shows your workout and strap status as a notification. Android won\'t ask again, so turn it on in unstrap\'s settings, under Notifications.</string>
+    <string name="day_notifications_blocked_text">Halo shows your workout and strap status as a notification. Android won\'t ask again, so turn it on in Halo\'s settings, under Notifications.</string>
 
     <!-- A message after a pull to sync failed, then "Your data is still on the strap." -->
     <string name="day_pull_sync_failed">Couldn\'t sync. <xliff:g id="data_on_strap" example="Your data is still on the strap.">%1$s</xliff:g></string>

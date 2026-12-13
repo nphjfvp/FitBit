@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="system_connect_permission">unstrap 未获得蓝牙使用权限。请在应用设置中允许「附近设备」，然后点击「连接」。</string>
+    <string name="system_connect_permission">Halo 未获得蓝牙使用权限。请在应用设置中允许「附近设备」，然后点击「连接」。</string>
     <string name="system_connect_bad_address">保存的手环地址无效。请忽略手环并重新配对。</string>
     <string name="system_connect_timeout">手环停止响应。</string>
     <string name="system_connect_link_dropped">与手环的蓝牙连接已断开。</string>
-    <string name="system_connect_protocol">手环返回了 unstrap 无法识别的数据。</string>
+    <string name="system_connect_protocol">手环返回了 Halo 无法识别的数据。</string>
     <string name="system_connect_failed">无法连接至手环。</string>
     <string name="system_pairing_wrong_key">手环拒绝了此配对密钥。请使用最近一次在 Zepp 中绑定时生成的密钥。每次重新绑定都会生成新密钥，且其他设备的密钥无法使用。</string>
     <string name="system_pairing_no_key">手环中没有密钥，说明它已从 Zepp 解除绑定或已恢复出厂设置。请重新在 Zepp 应用中绑定以获取新密钥，之后请勿解除绑定。</string>
@@ -18,7 +18,7 @@
     <string name="system_firmware_already_running">已有更新正在进行。</string>
     <string name="system_firmware_wait_for_sync">请先等同步完成。</string>
     <string name="system_firmware_fast_charge">请先关闭手环的快充模式。</string>
-    <string name="system_firmware_no_service">此手环无法通过 unstrap 接收固件更新。</string>
+    <string name="system_firmware_no_service">此手环无法通过 Halo 接收固件更新。</string>
     <string name="system_command_not_connected">手环未连接。</string>
     <string name="system_command_firmware_updating">请等固件更新完成。</string>
     <string name="system_command_no_answer">手环没有响应。</string>

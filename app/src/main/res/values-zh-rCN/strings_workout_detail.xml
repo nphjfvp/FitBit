@@ -70,7 +70,7 @@
     <string name="workout_detail_vo2max_text">根据本次运动估算的身体最大摄氧量（毫升/公斤/分钟）：%1$d。</string>
     <string name="workout_detail_row_where">数据来源</string>
     <string name="workout_detail_where_strap_too">来自手环。手环在手机记录的同时也记录了本次运动，并自行计算得出这些数据。</string>
-    <string name="workout_detail_where_phone">由 unstrap 根据你的心率计算，采用手环自有的评估标尺。</string>
+    <string name="workout_detail_where_phone">由 Halo 根据你的心率计算，采用手环自有的评估标尺。</string>
     <string name="workout_detail_where_strap">来自手环，在运动期间实时计算。</string>
     <string name="workout_detail_strap_one">手环也记录了本次运动。其自带数据为：%1$s。</string>
     <plurals name="workout_detail_strap_many">

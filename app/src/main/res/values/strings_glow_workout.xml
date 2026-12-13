@@ -48,9 +48,9 @@
     <!-- The question before a workout is deleted. -->
     <string name="glow_workout_delete_confirm">Delete this workout?</string>
     <!-- Under the question, for a workout recorded on the phone: what deleting it does. -->
-    <string name="glow_workout_delete_phone">Its heart rate and times are removed from unstrap. The strap\'s own history is kept.</string>
+    <string name="glow_workout_delete_phone">Its heart rate and times are removed from Halo. The strap\'s own history is kept.</string>
     <!-- Under the question, for a workout the strap recorded: what deleting it does. -->
-    <string name="glow_workout_delete_strap">Its heart rate and times are removed from unstrap, and the next sync won\'t bring it back. The strap\'s own history is kept.</string>
+    <string name="glow_workout_delete_strap">Its heart rate and times are removed from Halo, and the next sync won\'t bring it back. The strap\'s own history is kept.</string>
 
     <!-- Title of the sheet that moves a workout's start and end. -->
     <string name="glow_workout_trim_title">Trim start and end</string>

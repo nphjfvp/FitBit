@@ -58,7 +58,7 @@
     <string name="you_health_auto_oxygen_note">Mide mientras descansas</string>
     <string name="you_health_oxygen">Alerta de oxígeno en sangre bajo</string>
     <string name="you_health_oxygen_note">Necesita el oxígeno en sangre automático activado.</string>
-    <string name="you_health_note">La banda vibra cuando se activa una alerta. unstrap no es un dispositivo médico.</string>
+    <string name="you_health_note">La banda vibra cuando se activa una alerta. Halo no es un dispositivo médico.</string>
     <string name="you_phone_summary_both">Llamadas y notificaciones</string>
     <string name="you_phone_summary_calls">Llamadas</string>
     <string name="you_phone_summary_notifications">Notificaciones</string>
@@ -82,7 +82,7 @@
     <string name="you_phone_quiet_to">Hasta</string>
     <string name="you_phone_quiet_calls">Llamadas también</string>
     <string name="you_phone_quiet_calls_note">Cuando está desactivado, la banda sigue vibrando para las llamadas.</string>
-    <string name="you_phone_note">unstrap sigue el modo No molestar y las aplicaciones silenciadas. Nunca lee lo que dice una notificación.</string>
+    <string name="you_phone_note">Halo sigue el modo No molestar y las aplicaciones silenciadas. Nunca lee lo que dice una notificación.</string>
     <string name="you_phone_quiet_from_title">Silencio desde</string>
     <string name="you_phone_quiet_until_title">Silencio hasta</string>
     <string name="you_health_bpm_value">%1$d lpm</string>

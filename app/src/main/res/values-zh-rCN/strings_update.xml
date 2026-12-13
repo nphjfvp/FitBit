@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="update_summary_ready">unstrap %1$s 已准备好安装</string>
+    <string name="update_summary_ready">Halo %1$s 已准备好安装</string>
     <string name="update_summary_checking">正在检查</string>
     <string name="update_summary_version">版本 %1$s</string>
     <string name="update_summary_up_to_date">已是最新，检查于 %1$s</string>
@@ -23,10 +23,10 @@
     <string name="update_failure_signature">签名密钥不同，请从 GitHub 安装</string>
     <string name="update_failure_storage">空间不足，无法安装</string>
     <string name="update_failure_android">Android 无法安装</string>
-    <string name="update_available_title">unstrap %1$s 已发布</string>
+    <string name="update_available_title">Halo %1$s 已发布</string>
     <string name="update_available_text">打开“更新”查看新内容</string>
-    <string name="update_installed_title">已更新至 unstrap %1$s</string>
+    <string name="update_installed_title">已更新至 Halo %1$s</string>
     <string name="update_installed_text">查看新内容</string>
     <string name="update_channel_name">应用更新</string>
-    <string name="update_install_not_allowed">unstrap 无权安装应用，因此未更新。</string>
+    <string name="update_install_not_allowed">Halo 无权安装应用，因此未更新。</string>
 </resources>

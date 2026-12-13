@@ -3,7 +3,7 @@
     <string name="system_channel_auto_detected">自动检测到的运动</string>
     <string name="system_channel_health">健康提醒</string>
     <string name="system_channel_keep_recording">保持记录</string>
-    <string name="system_channel_keep_recording_description">在 Android 可能会停止运动时，提醒你打开 unstrap。</string>
+    <string name="system_channel_keep_recording_description">在 Android 可能会停止运动时，提醒你打开 Halo。</string>
     <string name="system_channel_strap">手环连接</string>
     <string name="system_channel_saved">运动已保存</string>
     <string name="system_channel_workout">运动</string>
@@ -22,7 +22,7 @@
     <string name="system_alert_irregular_rhythm_title">心律不齐</string>
     <string name="system_alert_irregular_rhythm_text">%1$s 监测到心律不齐</string>
     <string name="system_keep_recording_title">继续记录你的%1$s</string>
-    <string name="system_keep_recording_text">打开 unstrap，避免 Android 停止记录</string>
+    <string name="system_keep_recording_text">打开 Halo，避免 Android 停止记录</string>
     <string name="system_strap_title_both">恢复 %1$d，精力 %2$d</string>
     <string name="system_strap_title_recovery">恢复 %1$d</string>
     <string name="system_strap_title_energy">精力 %1$d</string>

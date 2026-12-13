@@ -21,7 +21,7 @@ class UpdateCopyTest {
     private val r210 = r220.copy(tag = "v2.1.0", version = listOf(2, 1, 0))
 
     @Test fun `the You page's row says a new version, checking, up to date, or just the version`() {
-        assertEquals("unstrap 2.2.0 is ready to install", UpdateCopy.summary(UpdateState(listOf(r220, r210), checkedAt = now), "2.1.0", now, utc, Locale.UK))
+        assertEquals("Halo 2.2.0 is ready to install", UpdateCopy.summary(UpdateState(listOf(r220, r210), checkedAt = now), "2.1.0", now, utc, Locale.UK))
         assertEquals("Checking", UpdateCopy.summary(UpdateState(listOf(r210), check = Check.Checking), "2.1.0", now, utc, Locale.UK))
         assertEquals("Up to date, checked 19:00", UpdateCopy.summary(UpdateState(listOf(r210), checkedAt = now - 3600), "2.1.0", now, utc, Locale.UK))
         assertEquals("Version 2.1.0", UpdateCopy.summary(UpdateState(), "2.1.0", now, utc, Locale.UK))

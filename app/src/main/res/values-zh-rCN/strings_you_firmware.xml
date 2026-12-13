@@ -14,7 +14,7 @@
     <string name="you_firmware_from_file">从文件安装</string>
     <string name="you_firmware_privacy">隐私与安全</string>
     <string name="you_firmware_privacy_sign_in">登录</string>
-    <string name="you_firmware_privacy_sign_in_text">在 Zepp 官方页面上完成。unstrap 仅保留应用 Token 和用户 ID，并只获取一次你的设备列表。</string>
+    <string name="you_firmware_privacy_sign_in_text">在 Zepp 官方页面上完成。Halo 仅保留应用 Token 和用户 ID，并只获取一次你的设备列表。</string>
     <string name="you_firmware_privacy_check">检查更新</string>
     <string name="you_firmware_privacy_check_text">仅向更新服务器发送你的 Token、用户 ID 以及手环的固件版本、硬件版本和序列号，不包含其他任何内容。</string>
     <string name="you_firmware_privacy_install">安全安装</string>
@@ -33,7 +33,7 @@
     <string name="you_firmware_install">安装</string>
     <string name="you_firmware_installing_note">请将手环保持在手机附近并停留在当前页面。这可能需要几分钟。</string>
     <string name="you_firmware_installed">已安装</string>
-    <string name="you_firmware_installed_text">手环正在重启，unstrap 会自动重新连接。完成后请再次检查，以防还有其他部件需要安装。</string>
+    <string name="you_firmware_installed_text">手环正在重启，Halo 会自动重新连接。完成后请再次检查，以防还有其他部件需要安装。</string>
     <string name="you_firmware_done">完成</string>
     <string name="you_firmware_failed">出错了</string>
     <string name="you_firmware_up_to_date">已是最新版本</string>
@@ -46,12 +46,12 @@
     <string name="you_firmware_unsupported">无法安装</string>
     <string name="you_firmware_download">下载</string>
     <string name="you_firmware_confirm_title">安装更新？</string>
-    <string name="you_firmware_confirm_text">正在安装 %1$s。手环会校验、安装并重启。请让它靠近手机，完成前不要关闭 unstrap。</string>
+    <string name="you_firmware_confirm_text">正在安装 %1$s。手环会校验、安装并重启。请让它靠近手机，完成前不要关闭 Halo。</string>
     <string name="you_firmware_confirm_anyway">我了解风险，仍要安装</string>
     <string name="you_firmware_no_account">请先登录 Zepp。</string>
     <string name="you_firmware_no_version">请先连接手环以获取其固件版本。</string>
     <string name="you_firmware_check_failed">检查更新失败</string>
-    <string name="you_firmware_unknown_part">unstrap 无法安装此类组件（%1$s）</string>
+    <string name="you_firmware_unknown_part">Halo 无法安装此类组件（%1$s）</string>
     <string name="you_firmware_download_failed">下载失败</string>
     <string name="you_firmware_install_failed">安装失败</string>
     <plurals name="you_firmware_file_size">
@@ -98,7 +98,7 @@
     <string name="you_zepp_sign_in_title">使用 Zepp 登录</string>
     <string name="you_zepp_reset">重置</string>
     <string name="you_zepp_sign_in_text">请使用手环绑定的 Zepp 账号邮箱和密码。此处不支持通过 Google、Apple、Facebook 或小米账号登录。</string>
-    <string name="you_zepp_sign_in_note">这是 Zepp 自己的页面，unstrap 看不到你的密码，只会读取应用令牌和用户 ID。</string>
+    <string name="you_zepp_sign_in_note">这是 Zepp 自己的页面，Halo 看不到你的密码，只会读取应用令牌和用户 ID。</string>
     <string name="you_zepp_third_party">%1$s 登录在这里无法使用，因为 %1$s 不允许在嵌入页面中登录。
 
 请在 Zepp 应用中为账号添加邮箱和密码，然后在这里用该邮箱登录。或者在电脑上获取配对密钥。</string>
