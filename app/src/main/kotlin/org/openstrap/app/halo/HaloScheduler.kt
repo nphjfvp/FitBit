@@ -18,6 +18,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -38,8 +41,8 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * Runs the smart alarm and the time buzz: sets their alarms, finds when sleep began, watches the wake window, buzzes the
- * strap and keeps a plain strap alarm as the backup for a phone that dies in the night.
+ * Runs the smart alarm and the time buzz: sets their alarms, finds when sleep began, watches the wake window, rings the
+ * strap's own alarm (tapping its front stops it) and keeps one as the backup for a phone that dies in the night.
  */
 @Suppress("TooManyFunctions")
 class HaloScheduler(
@@ -54,6 +57,12 @@ class HaloScheduler(
     private val notifications = requireNotNull(app.getSystemService(NotificationManager::class.java))
     private var wakeJob: Job? = null
     private var stopJob: Job? = null
+    private var cleanup: Job? = null
+
+    private val _ringing = MutableStateFlow(false)
+
+    /** True from waking until Aus, a swipe or [BUZZ_MAX_MS]: the widget's stop button shows meanwhile. */
+    val ringing: StateFlow<Boolean> = _ringing.asStateFlow()
 
     /** The day Halo last woke on, so the morning's re-arm moves on to the next day ([SmartWake.nextWakeDay]). */
     @Volatile private var woken: LocalDate? = null
@@ -74,9 +83,14 @@ class HaloScheduler(
     suspend fun buzzTimeNow() = strap.buzz(TimeBuzz.pattern(LocalTime.now()))
 
     fun stopWake() {
-        stopJob?.cancel()
+        _ringing.value = false
         notifications.cancel(NOTIFICATION_ID)
-        scope.launch { catching { strap.stopCallBuzz() } }
+        // Takes the strap's alarm away too, so a ring that wasn't tapped off can't come back next week.
+        cleanup = scope.launch {
+            catching { strap.stopCallBuzz() }
+            deleteBackup()
+        }
+        stopJob?.cancel()
     }
 
     internal fun onAlarm(intent: Intent) {
@@ -154,11 +168,12 @@ class HaloScheduler(
                 catching { watchWindow(end) }.onFailure { log("window: $it") }
                 wake()
                 woken = ZonedDateTime.ofInstant(java.time.Instant.ofEpochSecond(end), ZoneId.systemDefault()).toLocalDate()
+                // Until the ring is over and its alarm gone: the next backup takes the same slot, which that would delete.
+                stopJob?.join()
+                cleanup?.join()
                 // The next backup is written once this window is over, so a strap alarm for today's time can't ring again.
                 delay(((end - System.currentTimeMillis() / MS) * MS).coerceAtLeast(0) + REARM_DELAY_MS)
                 catching { armSmartAlarm(settings.smartAlarm.first()) }.onFailure { log("re-arm: $it") }
-                // The pulsed buzz needs the phone awake until it is stopped.
-                stopJob?.join()
             }
         }
     }
@@ -182,8 +197,13 @@ class HaloScheduler(
     }
 
     private suspend fun wake() {
-        deleteBackup()
-        catching { strap.startCallBuzz(pulsed = true) }.onFailure { log("wake buzz: $it") }
+        _ringing.value = true
+        // The strap's own alarm in Halo's slot, as tapping its front stops it. The phone's buzz (Aus only) when it can't.
+        val rung = catching { writeBackup(SmartWake.ringAt(System.currentTimeMillis() / MS)) }.isSuccess && pendingBackup == null
+        if (!rung) {
+            pendingBackup = null
+            catching { strap.startCallBuzz(pulsed = true) }.onFailure { log("wake buzz: $it") }
+        }
         val stop = PendingIntent.getBroadcast(
             app, 0, Intent(app, HaloReceiver::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )

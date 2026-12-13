@@ -46,6 +46,15 @@ object SmartWake {
     /** Minutes in a row that must all look light before waking, so one restless minute in deep sleep doesn't. */
     private const val WAKE_MINUTES = 5
 
+    /** Seconds the strap needs to take a new alarm before its minute starts. */
+    private const val RING_LEAD_S = 10L
+
+    /**
+     * When the strap's own alarm should ring to wake now ([now] in epoch seconds): the start of the next minute, or the one
+     * after when the next is too close to write the alarm in time. Its own alarm, as it stops when its front is tapped.
+     */
+    fun ringAt(now: Long): Long = ((now + RING_LEAD_S) / MINUTE + 1) * MINUTE
+
     /** Whether the strap wrote [m] as a sleeping minute. */
     fun asleep(m: ActivityMinute): Boolean = m.kind in SLEEP_KINDS
 

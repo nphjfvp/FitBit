@@ -177,7 +177,7 @@ internal object Architecture {
         "export" to setOf("i18n", "ble", "firmware", "zepp", "data", "presentation", "device", ROOT),
         "update" to setOf("i18n", "net", "ble", "firmware", "zepp", "data", "presentation", "device", ROOT),
         "widget" to setOf(
-            "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", ROOT,
+            "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "halo", ROOT,
             "ui.glow.draw", "ui.theme",
         ),
         // Halo's smart alarm, time buzz and gym: services over the strap and the data, as the widgets are.

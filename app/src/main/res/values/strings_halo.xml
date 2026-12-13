@@ -3,7 +3,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="halo_channel_wake">Smarter Wecker</string>
     <string name="halo_wake_title">Guten Morgen</string>
-    <string name="halo_wake_text">Du bist gerade im leichten Schlaf. Tippe auf Aus, um das Band zu stoppen.</string>
+    <string name="halo_wake_text">Du bist gerade im leichten Schlaf. Tippe ein paar Mal vorn aufs Band oder hier auf Aus.</string>
     <string name="halo_wake_stop">Aus</string>
     <string name="halo_title">Halo</string>
     <string name="halo_row_note">Smarter Wecker, Uhrzeit, Training</string>
@@ -19,7 +19,7 @@
     <string name="halo_alarm_window">Weckfenster</string>
     <string name="halo_minutes">%d min</string>
     <string name="halo_alarm_latest">Spätestens um</string>
-    <string name="halo_alarm_footnote">Uhrzeit: Halo weckt im Fenster vor der Weckzeit. Schlafdauer: gegen 4 Uhr misst Halo, wann du eingeschlafen bist, und weckt im Fenster nach Einschlafzeit plus Schlafdauer, aber nie nach \"spätestens um\". Als Absicherung steht ein normaler Wecker auf dem Band (bei Schlafdauer nur mit \"spätestens um\"). Die Schlafphasen kommen vom Band, verglichen mit deinen letzten Nächten.</string>
+    <string name="halo_alarm_footnote">Uhrzeit: Halo weckt im Fenster vor der Weckzeit. Schlafdauer: gegen 4 Uhr misst Halo, wann du eingeschlafen bist, und weckt im Fenster nach Einschlafzeit plus Schlafdauer, aber nie nach \"spätestens um\". Als Absicherung steht ein normaler Wecker auf dem Band (bei Schlafdauer nur mit \"spätestens um\"). Die Schlafphasen kommen vom Band, verglichen mit deinen letzten Nächten. Zum Ausschalten tippst du ein paar Mal vorn aufs Band.</string>
     <string name="halo_time_group">Uhrzeit fühlen</string>
     <string name="halo_time_on">Uhrzeit vibrieren</string>
     <string name="halo_time_on_note">Lang für jede Stunde, kurz für jede Viertelstunde</string>
@@ -40,4 +40,11 @@
     <string name="halo_gym_allow">Standort immer zulassen</string>
     <string name="halo_error_location">Standort nicht gefunden</string>
     <string name="halo_error_buzz">Band nicht verbunden</string>
+    <string name="halo_widget_name">Wecker</string>
+    <string name="halo_widget_off">Smarter Wecker aus</string>
+    <string name="halo_widget_clock">Weckt zwischen %1$s und %2$s</string>
+    <string name="halo_widget_length">Weckt nach %1$s Schlaf</string>
+    <string name="halo_widget_ringing">Der Wecker klingelt</string>
+    <string name="halo_widget_turn_on">Einschalten</string>
+    <string name="halo_widget_turn_off">Ausschalten</string>
 </resources>

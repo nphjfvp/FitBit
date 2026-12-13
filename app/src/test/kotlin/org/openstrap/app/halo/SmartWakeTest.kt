@@ -137,4 +137,8 @@ class SmartWakeTest {
     @Test fun clockModeKeepsTodayDuringWindow() = assertEquals(day, SmartWake.nextWakeDay(clock, now(6, 45)))
 
     @Test fun onlyChosenDays() = assertEquals(LocalDate.of(2026, 12, 21), SmartWake.nextWakeDay(clock.copy(days = 0x01), now(6, 0)))
+
+    @Test fun ringsOnTheNextMinute() = assertEquals(1_200L, SmartWake.ringAt(1_130L))
+
+    @Test fun ringsAMinuteLaterWhenTheNextIsTooClose() = assertEquals(1_260L, SmartWake.ringAt(1_195L))
 }

@@ -122,9 +122,10 @@ class AppContainer(val app: Application) {
             ?.let { org.openstrap.app.device.StrapMoment(it.name, it.lead, it.sentences.firstOrNull()) }
     }
 
-    /** The home screen widgets' refreshes. Built last: it watches the strap, the workout and settings. */
     val halo = org.openstrap.app.halo.HaloScheduler(app, haloSettings, strap, database.healthDao(), workout, appScope)
     val gym = org.openstrap.app.halo.GymTracker(app, haloSettings, strap, database.healthDao(), workout, maxHeartRates, appScope)
+
+    /** The home screen widgets' refreshes. Built last: it watches the strap, the workout and settings. */
     val widgets = org.openstrap.app.widget.WidgetUpdater(app, appScope, settings, strap, workout, health.sleepEdits(), widgetSnapshot)
 }
 
@@ -158,6 +159,7 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         // Halo's smart alarm and time buzz: their alarms are gone after a reboot or an update, so they're set on each start.
         container.halo.start()
         container.gym.start()
+        org.openstrap.app.widget.HaloWidget.follow(this, container.appScope)
     }
 }
 
