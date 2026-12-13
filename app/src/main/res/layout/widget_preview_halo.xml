@@ -32,5 +32,5 @@
         android:padding="8dp"
         android:background="#FFFFFFFF"
         android:text="Ausschalten"
-        android:textColor="#FF17181C" />
+        android:textColor="#FF141414" />
 </LinearLayout>

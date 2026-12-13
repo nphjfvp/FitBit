@@ -16,4 +16,5 @@
     <string name="widget_sleep_description">昨晚的睡眠分数、睡眠时长与各阶段</string>
     <string name="widget_start_name">开始运动</string>
     <string name="widget_start_description">一键开启你平时的运动</string>
+    <string name="widget_halo_description">可一键关闭的智能闹钟，附恢复、睡眠和步数</string>
 </resources>

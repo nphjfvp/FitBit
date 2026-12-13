@@ -16,4 +16,5 @@
     <string name="widget_sleep_description">Puntuación de la noche anterior, tiempo dormido y fases</string>
     <string name="widget_start_name">Iniciar un entrenamiento</string>
     <string name="widget_start_description">Inicia tu deporte habitual con un toque</string>
+    <string name="widget_halo_description">El despertador inteligente para apagarlo, con recuperación, sueño y pasos</string>
 </resources>

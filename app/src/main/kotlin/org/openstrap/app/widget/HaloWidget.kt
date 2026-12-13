@@ -48,6 +48,7 @@ import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.ui.theme.Greys
 
 /**
  * The Wecker widget: what Halo's smart alarm does next, a button that stops it while it rings and turns it on or off
@@ -137,7 +138,7 @@ class HaloToggleAction : ActionCallback {
     }
 }
 
-private val Card = Color(0xFF17181C)
+private val Card = Greys.Card
 private val White = ColorProvider(Color.White)
 private val Grey = ColorProvider(Color(0x99FFFFFF))
 private val Corner = 24.dp
