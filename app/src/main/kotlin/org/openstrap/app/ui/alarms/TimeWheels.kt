@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -102,7 +104,8 @@ internal fun Wheel(values: List<Int>, chosen: Int, onPick: (Int) -> Unit, label:
         }
     }
     val pick by rememberUpdatedState(onPick)
-    SideEffect { values.getOrNull(centre)?.let(pick) }
+    // Scrolling recomposes only the rows, never this body, so a SideEffect here would miss every turn.
+    LaunchedEffect(state) { snapshotFlow { centre }.collect { values.getOrNull(it)?.let(pick) } }
     LazyColumn(
         modifier.height(RowHeight * (2 * VISIBLE_PAD + 1)),
         state = state, flingBehavior = rememberSnapFlingBehavior(state),
