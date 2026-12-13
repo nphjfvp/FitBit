@@ -333,6 +333,7 @@ private fun YouPageHost(
         onSampleData = if (SampleData.AVAILABLE && isTestApp) ({ deviceVm.loadSampleData() }) else null,
         onBack = onBack,
         selected = selected?.row,
+        onSearch = { open(Page.valueOf(it)) },
     )
     if (sleepGoalOpen) {
         SleepGoalSheet(

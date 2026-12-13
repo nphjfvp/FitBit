@@ -6,7 +6,11 @@ import org.openstrap.app.ui.glow.PageVariant
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.BuildConfig
@@ -22,6 +26,7 @@ import org.openstrap.app.presentation.Units
 import java.util.concurrent.TimeUnit.MINUTES
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.HaloSearchField
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.theme.AppIcons
 
@@ -137,10 +142,18 @@ fun YouPage(
     onBack: () -> Unit,
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
+    /** Opens a search result's page, by its name in [org.openstrap.app.ui.root.Page] ([FeatureSearch]). */
+    onSearch: (String) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
+    var query by rememberSaveable { mutableStateOf("") }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_title), onBack) }
+        item { HaloSearchField(query, stringResource(R.string.halo_search_hint), { query = it }) }
+        if (query.isNotBlank()) {
+            item { SearchResults(query, onSearch) }
+            return@HaloPageList
+        }
         item {
             PageGroup(heading = stringResource(R.string.you_section_about_you)) {
                 NavRow(
@@ -222,5 +235,16 @@ fun YouPage(
                     divider = false)
             }
         }
+    }
+}
+
+/** The features [query] finds ([FeatureSearch]), each opening its page, or a line saying none did. */
+@Composable
+private fun SearchResults(query: String, onOpen: (String) -> Unit) {
+    val found = FeatureSearch.entries.map { it to stringResource(it.title) }
+        .filter { (e, title) -> FeatureSearch.matches(query, title, stringResource(e.words)) }
+    PageGroup {
+        if (found.isEmpty()) NavRow(stringResource(R.string.halo_search_none), divider = false)
+        found.forEachIndexed { i, (e, title) -> NavRow(title, onClick = { onOpen(e.page) }, divider = i > 0) }
     }
 }

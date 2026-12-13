@@ -59,7 +59,7 @@
     <string name="halo_gesture_shake">Arm 3 s kräftig schütteln, 3 s ruhig, wieder schütteln. Noch %1$d s</string>
     <string name="halo_gesture_turn">Unterarm schnell hin und her drehen. Noch %1$d s</string>
     <string name="halo_gesture_press">Hand fest aufs Band drücken, loslassen, wieder drücken. Noch %1$d s</string>
-    <string name="halo_gesture_lift">Band kurz vom Arm abheben und wieder anlegen, ein paar Mal. Noch %1$d s</string>
+    <string name="halo_gesture_lift">Band mit zwei Fingern ein paar Millimeter anheben, 2 s halten, loslassen. Ein paar Mal. Noch %1$d s</string>
     <string name="halo_gesture_done">Fertig. Das Protokoll steht unter You (Symbol oben links), Diagnostics</string>
     <string name="halo_channel_find">Handy finden</string>
     <string name="halo_find_title">Hier ist dein Handy</string>
@@ -68,4 +68,27 @@
     <string name="halo_zepp_import">Aus Zepp übernehmen</string>
     <string name="halo_zepp_note">Holt den Verlauf der Zepp-App aus Health Connect und füllt nur Lücken. Dafür in Zepp unter Profil, Drittanbieter-Konten, Health Connect verbinden und warten, bis Zepp dort seine Daten abgelegt hat.</string>
     <string name="halo_zepp_none">Keine Zepp-Daten in Health Connect gefunden. Verbinde Health Connect zuerst in der Zepp-App.</string>
+    <string name="halo_search_hint">Funktionen suchen</string>
+    <string name="halo_search_none">Nichts gefunden</string>
+    <string name="halo_search_alarm">Wecker, smart, aufwachen, Schlafphase, Weckfenster, alarm, wake</string>
+    <string name="halo_search_time">Uhrzeit, Vibration, vibrieren, Stunde, fühlen, time, buzz</string>
+    <string name="halo_search_move">Bewegung, sitzen, aufstehen, Erinnerung, Schritte, move, reminder</string>
+    <string name="halo_search_find">Handy, Telefon, finden, verloren, klingeln, laut, stumm, phone, find</string>
+    <string name="halo_search_gesture">Geste, Test, tippen, Bizeps, schütteln, abheben, gesture</string>
+    <string name="halo_search_training">Training, Workout, erkennen, Puls, Schwelle, Gym, Fitnessstudio, Krafttraining</string>
+    <string name="halo_search_zepp">Zepp, Import, übernehmen, alte Daten, Verlauf, Health Connect</string>
+    <string name="halo_search_health_connect">Health Connect, Google, Export, exportieren, wiederherstellen, synchronisieren, teilen</string>
+    <string name="halo_search_backup">Sicherung, sichern, Backup, CSV, Export, wiederherstellen, Datei</string>
+    <string name="halo_search_profile">Profil, Größe, Gewicht, Alter, Geburtstag, Geschlecht</string>
+    <string name="halo_search_goals">Ziele, Bestleistungen, Rekorde, Abzeichen, Wochenrückblick, Schritte Ziel</string>
+    <string name="halo_search_workouts">Workout, Training beenden, automatisch, fragen, Sport</string>
+    <string name="halo_search_appearance">Darstellung, Aussehen, Zahlen, Design, Anzeige</string>
+    <string name="halo_search_updates">Update, Version, aktualisieren, neue Version, App</string>
+    <string name="halo_search_diagnostics">Log, Protokoll, Strap log, Fehler, Diagnose, kopieren</string>
+    <string name="halo_search_strap">Band, Strap, Akku, Batterie, verbinden, koppeln, Verbindung, Neustart, vergessen, Band finden, abgenommen</string>
+    <string name="halo_search_strap_alarms">Wecker am Band, Alarm, Weckzeit</string>
+    <string name="halo_search_phone_alerts">Benachrichtigungen, Nachrichten, Anrufe, Apps, Vibration, Mitteilungen</string>
+    <string name="halo_search_health_alerts">Gesundheit, Warnung, hoher Puls, niedriger Puls, Sauerstoff, SpO2, Stress, Rhythmus</string>
+    <string name="halo_search_firmware">Firmware, Band Update, Software</string>
+    <string name="halo_search_zepp_account">Zepp Konto, Anmeldung, Schlüssel, Auth key, Login</string>
 </resources>
