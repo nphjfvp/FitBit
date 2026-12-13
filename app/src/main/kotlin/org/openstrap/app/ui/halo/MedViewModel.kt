@@ -73,7 +73,7 @@ class MedViewModel(
 
     private fun stateOf(log: List<Intake>, dose: Int, max: Int?, d: MedData): MedState {
         val zone = clock.zone
-        val date = LocalDate.now(clock)
+        val date = clock.instant().atZone(zone).toLocalDate()
         val start = date.atStartOfDay(zone).toEpochSecond()
         val today = log.filter { it.at >= start && it.at < start + DAY_S }
         val usual = d.usualBed ?: FALLBACK_BED
@@ -87,9 +87,14 @@ class MedViewModel(
     }
 
     /** Logs [kind] now; Elvanse only within the daily maximum. */
-    fun take(kind: Kind, mg: Int) = viewModelScope.launch {
+    fun take(kind: Kind, mg: Int) {
+        viewModelScope.launch { record(kind, mg) }
+    }
+
+    private suspend fun record(kind: Kind, mg: Int) {
         val max = settings.medMax.first()
-        val taken = state.value?.takenMg ?: 0
+        val start = clock.instant().atZone(clock.zone).toLocalDate().atStartOfDay(clock.zone).toEpochSecond()
+        val taken = settings.medLog.first().filter { it.kind == Kind.Elvanse && it.at >= start }.sumOf { it.mg }
         if (kind == Kind.Elvanse && !MedPlan.allowed(taken, mg, max)) {
             _blocked.value = max
         } else {
@@ -98,14 +103,18 @@ class MedViewModel(
         }
     }
 
-    fun remove(i: Intake) = viewModelScope.launch {
+    fun remove(i: Intake) {
         _blocked.value = null
-        settings.removeIntake(i)
+        viewModelScope.launch { settings.removeIntake(i) }
     }
 
-    fun setDose(mg: Int) = viewModelScope.launch { settings.setMedDose(mg) }
+    fun setDose(mg: Int) {
+        viewModelScope.launch { settings.setMedDose(mg) }
+    }
 
-    fun setMax(mg: Int?) = viewModelScope.launch { settings.setMedMax(mg) }
+    fun setMax(mg: Int?) {
+        viewModelScope.launch { settings.setMedMax(mg) }
+    }
 
     private companion object {
         const val DAY_S = 86_400L

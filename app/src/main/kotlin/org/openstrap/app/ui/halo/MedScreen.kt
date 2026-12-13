@@ -44,12 +44,7 @@ internal fun MedScreen(vm: MedViewModel, contentPadding: PaddingValues, onBack: 
     val s = state
     if (s != null) {
         sheet?.let { max ->
-            MgSheet(
-                if (max) R.string.halo_med_max else R.string.halo_med_dose,
-                if (max) MAX_CHOICES else DOSE_CHOICES,
-                if (max) s.max ?: NO_MAX else s.dose,
-                { sheet = null },
-            ) { mg ->
+            MgSheet(max, if (max) s.max ?: NO_MAX else s.dose, { sheet = null }) { mg ->
                 if (max) vm.setMax(mg.takeIf { it != NO_MAX }) else vm.setDose(mg)
                 sheet = null
             }
@@ -146,11 +141,11 @@ private fun lessonText(l: MedPlan.Lesson?): String {
 }
 
 @Composable
-private fun MgSheet(title: Int, choices: List<Int>, initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
+private fun MgSheet(max: Boolean, initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var value by remember { mutableIntStateOf(initial) }
-    HaloSheet(onDismiss, stringResource(title)) {
-        Wheel(choices, value, { value = it }, ::maxText)
-        ButtonPair(stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save)) { onSave(value) }
+    HaloSheet(onDismiss, stringResource(if (max) R.string.halo_med_max else R.string.halo_med_dose)) {
+        Wheel(if (max) MAX_CHOICES else DOSE_CHOICES, value, { value = it }, ::maxText)
+        ButtonPair(stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(value) })
     }
 }
 
