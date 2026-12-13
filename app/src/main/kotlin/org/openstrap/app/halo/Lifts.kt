@@ -137,9 +137,9 @@ object Lifts {
     }
 
     private fun liftOf(o: JSONObject): Lift? {
-        val kg = Blood.number(o.opt("kg"))
-        val reps = Blood.number(o.opt("reps"))?.roundToInt()
-        if (kg == null || reps == null || reps <= 0 || kg < 0) return null
+        val kg = Blood.number(o.opt("kg"))?.takeIf { it >= 0 }
+        val reps = Blood.number(o.opt("reps"))?.roundToInt()?.takeIf { it > 0 }
+        if (kg == null || reps == null) return null
         val kind = when (o.optString("type").trim().uppercase().take(1)) {
             "W" -> Kind.Warmup
             "F" -> Kind.Failure

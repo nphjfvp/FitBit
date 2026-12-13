@@ -1,4 +1,5 @@
-@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding")
+// One page of small groups and their text, kept together.
+@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding", "TooManyFunctions")
 
 package org.openstrap.app.ui.halo
 
