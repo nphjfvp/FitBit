@@ -751,7 +751,7 @@ class StrapManager(
         log("tap test: listening ${seconds}s")
         withTimeoutOrNull(seconds * MS_PER_S) {
             s.messages.collect { m ->
-                log("tap test +${(System.currentTimeMillis() - start) / MS_PER_S}s < ${"%04x".format(m.endpoint)} ${m.payload?.toHex()}")
+                log("tap test +${(System.currentTimeMillis() - start) / MS_PER_S}s < ${m.endpoint.toString(16).padStart(4, '0')} ${m.payload.toHex()}")
             }
         }
         log("tap test: done")

@@ -35,6 +35,8 @@ internal fun ExtrasGroup(
         SwitchRow(stringResource(R.string.halo_move_on), stringResource(R.string.halo_move_note), move, onMove, divider = false)
         SwitchRow(stringResource(R.string.halo_find_on), stringResource(R.string.halo_find_note), findPhone, onFindPhone)
         if (tap == null || tap.phase == TapPhase.Done) ActionRow(stringResource(R.string.halo_tap_start), onTapTest)
-        tap?.let { HaloNote(if (it.phase == TapPhase.Done) stringResource(it.phase.text) else stringResource(it.phase.text, it.secondsLeft)) }
+        tap?.let { t ->
+            HaloNote(if (t.phase == TapPhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
+        }
     }
 }
