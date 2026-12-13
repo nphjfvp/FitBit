@@ -209,7 +209,7 @@ private fun StrapPage(
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
         Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
         Page.Halo -> HaloScreen(
-            viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close, onMed = { open(Page.Med) },
+            viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close, onPlanner = { open(Page.Med) },
         )
         Page.Med -> MedScreen(viewModel(key = "med", factory = ViewModelFactories.med(container)), padding, onBack = close)
         Page.PhoneAlerts -> PhoneAlertsScreen(

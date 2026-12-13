@@ -16,6 +16,8 @@ import kotlin.math.ln
  * peaks about 4 h after a dose (Tmax 3.8 h fasted, 4.7 h fed) and halves in about 10 h (Ermer 2016, Krishnan 2010).
  * Levels are relative to one full dose's peak. The caffeine stop is 8.8 h before bed (Gardiner 2023).
  */
+// The model, the learning and the log's format, small and kept together.
+@Suppress("TooManyFunctions")
 object MedPlan {
     enum class Kind { Elvanse, Caffeine, Tyrosine }
 

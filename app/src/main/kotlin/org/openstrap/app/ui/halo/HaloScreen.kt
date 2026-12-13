@@ -53,7 +53,7 @@ import org.openstrap.protocol.services.Alarm
 
 /** Halo's own settings, opened from the Strap page: the smart alarm, the time buzz and workouts. */
 @Composable
-internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack: () -> Unit, onMed: () -> Unit = {}) {
+internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack: () -> Unit, onPlanner: () -> Unit = {}) {
     BackHandler(onBack = onBack)
     val alarm by vm.smartAlarm.collectAsStateWithLifecycle()
     val buzz by vm.timeBuzz.collectAsStateWithLifecycle()
@@ -84,7 +84,8 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
         item {
             PageGroup {
                 NavRow(
-                    stringResource(R.string.halo_med_title), stringResource(R.string.halo_med_row_note), onClick = onMed, divider = false,
+                    stringResource(R.string.halo_med_title), stringResource(R.string.halo_med_row_note),
+                    onClick = onPlanner, divider = false,
                 )
             }
         }
