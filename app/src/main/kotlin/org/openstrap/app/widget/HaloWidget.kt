@@ -1,6 +1,7 @@
 package org.openstrap.app.widget
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -25,7 +26,6 @@ import androidx.glance.background
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -152,7 +152,7 @@ private fun HaloContent(s: HaloWidget.Shown) {
     val context = androidx.glance.LocalContext.current
     Column(
         GlanceModifier.fillMaxSize().appWidgetBackground().cornerRadius(Corner).background(Card).padding(Padding)
-            .clickable(actionStartActivity<MainActivity>()),
+            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
     ) {
         Text(context.getString(R.string.halo_widget_name), style = TextStyle(color = Grey, fontSize = LabelSize))
         Spacer(GlanceModifier.height(SmallGap))
