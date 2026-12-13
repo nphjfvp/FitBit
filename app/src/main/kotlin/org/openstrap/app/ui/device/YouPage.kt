@@ -142,7 +142,7 @@ fun YouPage(
     onBack: () -> Unit,
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
-    /** Opens a search result's page, by its name in [org.openstrap.app.ui.root.Page] ([FeatureSearch]). */
+    /** Opens a search result's page, by its row key ([PageRowKeys], [FeatureSearch]). */
     onSearch: (String) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)

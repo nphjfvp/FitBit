@@ -22,4 +22,7 @@ internal object PageRowKeys {
     const val HEALTH_ALERTS = "Health alerts"
     const val FIRMWARE = "Firmware"
     const val ZEPP_ACCOUNT = "Zepp account"
+
+    /** The Strap page, a root with no row: only search results open it by key ([FeatureSearch]). */
+    const val STRAP = "Strap"
 }

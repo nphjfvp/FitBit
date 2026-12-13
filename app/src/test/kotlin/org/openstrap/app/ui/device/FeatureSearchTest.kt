@@ -18,6 +18,6 @@ class FeatureSearchTest {
     }
 
     @Test fun `every entry opens a page that exists`() {
-        for (e in FeatureSearch.entries) Page.valueOf(e.page)
+        for (e in FeatureSearch.entries) assertTrue(e.page, e.page == PageRowKeys.STRAP || Page.entries.any { it.row == e.page })
     }
 }
