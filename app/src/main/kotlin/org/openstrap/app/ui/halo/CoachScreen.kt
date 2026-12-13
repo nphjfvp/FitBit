@@ -46,8 +46,6 @@ import java.time.LocalDateTime
 @Composable
 internal fun CoachScreen(vm: CoachViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val history by vm.history.collectAsStateWithLifecycle()
-    val busy by vm.busy.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     val problem by vm.problem.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
@@ -65,7 +63,7 @@ internal fun CoachScreen(vm: CoachViewModel, contentPadding: PaddingValues, onBa
             }
         }
         if (ready) {
-            item { ChatGroup(history, busy, vm::send) }
+            item { ChatGroup(vm) }
             item { NotesGroup(vm) }
             item { SentGroup(vm) }
         }
@@ -74,7 +72,10 @@ internal fun CoachScreen(vm: CoachViewModel, contentPadding: PaddingValues, onBa
 }
 
 @Composable
-private fun ChatGroup(history: List<Coach.Msg>, busy: Boolean, onSend: (String) -> Unit) {
+private fun ChatGroup(vm: CoachViewModel) {
+    val history by vm.history.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val onSend = vm::send
     var text by rememberSaveable { mutableStateOf("") }
     PageGroup(heading = stringResource(R.string.halo_coach_chat_group)) {
         val shown = history.filter { it.role == "user" || it.role == "tool" || !it.text.isNullOrBlank() }
