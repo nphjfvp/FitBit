@@ -82,6 +82,8 @@ data class RecoveryResult(
     val disturbancesUsual: History.Normal? = null,
     /** A run on [date] much longer than any in the month before it ([Recovery.longRun]), for the Load screen. */
     val longRun: LongRun? = null,
+    /** Every night the baselines were read over, oldest first, for Halo's health check. */
+    val nights: List<Recovery.Night> = emptyList(),
 )
 
 /** Loads what [Recovery] needs from the database and runs it. All work happens off the main thread by the caller. */
@@ -182,6 +184,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             },
             disturbancesUsual = Recovery.disturbancesUsual(nights, midnight),
             longRun = Recovery.longRun(Recovery.runs(reads.phoneWorkouts, reads.strapWorkouts), span.day.from, span.day.to),
+            nights = nights,
         )
     }
 

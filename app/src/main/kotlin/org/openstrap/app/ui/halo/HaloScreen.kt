@@ -63,6 +63,7 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
     val move by vm.moveReminder.collectAsStateWithLifecycle()
     val findPhone by vm.findPhone.collectAsStateWithLifecycle()
     val gesture by vm.gesture.collectAsStateWithLifecycle()
+    val health by vm.health.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<HaloSheetKind?>(null) }
     val context = LocalContext.current
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -80,6 +81,7 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.halo_title), onBack) }
         error?.let { item { HaloBanner(BannerKind.Warn, stringResource(it)) } }
+        item { HealthGroup(health, vm::markHealth) }
         item { SmartAlarmGroup(alarm, vm::setSmartAlarm) { sheet = it } }
         item { TimeBuzzGroup(buzz, vm::setTimeBuzz, vm::testBuzz) { sheet = it } }
         item {

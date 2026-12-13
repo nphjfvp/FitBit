@@ -34,6 +34,25 @@ class HaloSettings(context: Context) {
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
     private val moveKey = booleanPreferencesKey("move_reminder")
     private val findPhoneKey = booleanPreferencesKey("find_phone")
+    private val healthMarksKey = stringPreferencesKey("health_marks")
+
+    /** What each health-check warning turned out to be, by the morning's local midnight ([HealthCheck.Mark]). */
+    val healthMarks: Flow<Map<Long, HealthCheck.Mark>> = read { marksOf(it[healthMarksKey]) }
+
+    suspend fun markHealth(day: Long, mark: HealthCheck.Mark) {
+        store.edit { p ->
+            val marks = marksOf(p[healthMarksKey]) + (day to mark)
+            p[healthMarksKey] = JSONObject(marks.entries.associate { it.key.toString() to it.value.name }).toString()
+        }
+    }
+
+    private fun marksOf(json: String?): Map<Long, HealthCheck.Mark> {
+        val o = json?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { k ->
+            val mark = HealthCheck.Mark.entries.firstOrNull { it.name == o.optString(k) }
+            k.toLongOrNull()?.let { day -> mark?.let { day to it } }
+        }.toMap()
+    }
 
     /** The movement reminder ([MoveReminder]). */
     val moveReminder: Flow<Boolean> = read { it[moveKey] ?: false }

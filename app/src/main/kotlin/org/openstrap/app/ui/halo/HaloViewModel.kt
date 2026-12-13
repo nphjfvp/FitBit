@@ -2,7 +2,9 @@ package org.openstrap.app.ui.halo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +17,8 @@ import org.openstrap.app.halo.GymPlace
 import org.openstrap.app.halo.GymTracker
 import org.openstrap.app.halo.HaloScheduler
 import org.openstrap.app.halo.HaloSettings
+import org.openstrap.app.halo.HealthCheck
+import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
 
@@ -23,6 +27,8 @@ class HaloViewModel(
     private val settings: HaloSettings,
     private val scheduler: HaloScheduler,
     private val gym: GymTracker,
+    /** Today's recovery model, for the health check's nights and loads. */
+    private val loadRecovery: suspend () -> RecoveryResult? = { null },
 ) : ViewModel() {
     val smartAlarm: StateFlow<SmartAlarmConfig> = settings.smartAlarm.stateIn(viewModelScope, SharingStarted.Eagerly, SmartAlarmConfig())
     val timeBuzz: StateFlow<TimeBuzzConfig> = settings.timeBuzz.stateIn(viewModelScope, SharingStarted.Eagerly, TimeBuzzConfig())
@@ -35,6 +41,22 @@ class HaloViewModel(
 
     /** The gesture test's phase while it runs, Done after it, null before. */
     val gesture: StateFlow<GestureTestState?> = _gesture.asStateFlow()
+
+    private val recovery = MutableStateFlow<RecoveryResult?>(null)
+
+    init {
+        viewModelScope.launch(Dispatchers.Default) { recovery.value = catching { loadRecovery() }.getOrNull() }
+    }
+
+    /** The health check over the model's nights, the marks given so far, and the newest night's day; null while loading. */
+    val health: StateFlow<HealthState?> = combine(recovery, settings.healthMarks) { r, marks ->
+        r?.let {
+            val nights = it.nights.map(HealthCheck::of)
+            HealthState(HealthCheck.report(nights, it.dailyLoads.map { l -> l.second }, HealthCheck.skipped(nights, marks)), marks, nights.lastOrNull()?.day)
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun markHealth(day: Long, mark: HealthCheck.Mark) = launch { settings.markHealth(day, mark) }
 
     private val _error = MutableStateFlow<Int?>(null)
 

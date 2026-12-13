@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.root
 
 import androidx.lifecycle.ViewModelProvider
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -66,5 +67,11 @@ internal object ViewModelFactories {
     }
 
     fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { AlarmsViewModel(c.strap) } }
-    fun halo(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { HaloViewModel(c.haloSettings, c.halo, c.gym) } }
+    fun halo(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            HaloViewModel(c.haloSettings, c.halo, c.gym) {
+                org.openstrap.app.data.RecoveryEngine(c.database.healthDao()).compute(java.time.LocalDate.now(), c.settings.profile.first())
+            }
+        }
+    }
 }
