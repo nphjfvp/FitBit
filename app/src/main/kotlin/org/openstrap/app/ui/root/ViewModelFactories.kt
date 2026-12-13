@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.AppContainer
 import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.SampleData
+import org.openstrap.app.data.SleepSource
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.export.AutoBackup
@@ -88,7 +89,7 @@ internal object ViewModelFactories {
     private suspend fun medData(c: AppContainer, from: Long, to: Long): MedData {
         val dao = c.database.healthDao()
         val zone = java.time.ZoneId.systemDefault()
-        val sleeps = dao.sleepSessionsOnce(from, to)
+        val sleeps = SleepSource(dao).sessionsOnce(from, to)
         val starts = RecoveryEngine.mainsByMorning(sleeps, zone).entries.associate { (morning, s) ->
             java.time.Instant.ofEpochSecond(morning).atZone(zone).toLocalDate().minusDays(1) to s.start
         }
