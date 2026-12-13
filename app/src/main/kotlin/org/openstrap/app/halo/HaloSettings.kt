@@ -20,6 +20,8 @@ data class GymPlace(val latitude: Double, val longitude: Double)
 /**
  * Halo's own settings, in their own DataStore beside unstrap's.
  */
+// One getter and setter per Halo setting.
+@Suppress("TooManyFunctions")
 // shortcut: halo settings are not part of unstrap's settings backup; add their keys to SettingsKeys if backups should carry them.
 class HaloSettings(context: Context) {
     private val store = context.haloStore

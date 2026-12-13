@@ -2,6 +2,7 @@ package org.openstrap.app.ui.halo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +23,9 @@ import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
 
+/** The health check as the page shows it: the [report] (null with too few nights), the [marks] given, the newest [day]. */
+data class HealthState(val report: HealthCheck.Report?, val marks: Map<Long, HealthCheck.Mark>, val day: Long?)
+
 /** Halo's settings page: the smart alarm, the time buzz, the workout threshold and the gym. */
 class HaloViewModel(
     private val settings: HaloSettings,
@@ -29,6 +33,8 @@ class HaloViewModel(
     private val gym: GymTracker,
     /** Today's recovery model, for the health check's nights and loads. */
     private val loadRecovery: suspend () -> RecoveryResult? = { null },
+    /** Where the recovery model runs: it reads months of rows. */
+    private val work: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     val smartAlarm: StateFlow<SmartAlarmConfig> = settings.smartAlarm.stateIn(viewModelScope, SharingStarted.Eagerly, SmartAlarmConfig())
     val timeBuzz: StateFlow<TimeBuzzConfig> = settings.timeBuzz.stateIn(viewModelScope, SharingStarted.Eagerly, TimeBuzzConfig())
@@ -45,14 +51,15 @@ class HaloViewModel(
     private val recovery = MutableStateFlow<RecoveryResult?>(null)
 
     init {
-        viewModelScope.launch(Dispatchers.Default) { recovery.value = catching { loadRecovery() }.getOrNull() }
+        viewModelScope.launch(work) { recovery.value = catching { loadRecovery() }.getOrNull() }
     }
 
     /** The health check over the model's nights, the marks given so far, and the newest night's day; null while loading. */
     val health: StateFlow<HealthState?> = combine(recovery, settings.healthMarks) { r, marks ->
         r?.let {
             val nights = it.nights.map(HealthCheck::of)
-            HealthState(HealthCheck.report(nights, it.dailyLoads.map { l -> l.second }, HealthCheck.skipped(nights, marks)), marks, nights.lastOrNull()?.day)
+            val report = HealthCheck.report(nights, it.dailyLoads.map { l -> l.second }, HealthCheck.skipped(nights, marks))
+            HealthState(report, marks, nights.lastOrNull()?.day)
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 

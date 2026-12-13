@@ -80,13 +80,13 @@ object HealthCheck {
         val sorted = nights.sortedBy { it.day }
         val week = sorted.takeLast(WEEK)
         val pool = sorted.dropLast(WEEK).filter { it.day !in skip }.takeLast(NORMAL_NIGHTS)
-        val last = sorted.lastOrNull() ?: return null
+        val last = sorted.lastOrNull()
         val recent = sorted.takeLast(2)
 
         fun signal(kind: Kind, floor: Float, value: (Night) -> Float?): Pair<Signal, Recovery.Baseline>? {
             val base = Recovery.baseline(pool.mapNotNull(value), floor, MIN_NIGHTS) ?: return null
             val w = week.mapNotNull(value).takeIf { it.size >= MIN_WEEK }?.average()?.toFloat()
-            return Signal(kind, value(last), base.centre, w) to base
+            return Signal(kind, last?.let(value), base.centre, w) to base
         }
         val rhr = signal(Kind.RestingHr, Recovery.RHR_SD_FLOOR) { it.rhr } ?: return null
         val temp = signal(Kind.Temperature, Recovery.TEMP_SD_FLOOR) { it.temp }

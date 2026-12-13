@@ -3,7 +3,6 @@ package org.openstrap.app.ui.halo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.halo.HealthCheck
 import org.openstrap.app.halo.HealthCheck.Kind
 import org.openstrap.app.halo.HealthCheck.Mark
 import org.openstrap.app.halo.HealthCheck.Pattern
@@ -14,9 +13,6 @@ import org.openstrap.app.ui.glow.PageGroup
 import java.util.Locale
 import kotlin.math.exp
 import kotlin.math.roundToInt
-
-/** The health check as the page shows it: the [report] (null with too few nights), the [marks] given, the newest [day]. */
-data class HealthState(val report: HealthCheck.Report?, val marks: Map<Long, Mark>, val day: Long?)
 
 private val Pattern.title get() = when (this) {
     Pattern.Normal -> R.string.halo_health_normal
