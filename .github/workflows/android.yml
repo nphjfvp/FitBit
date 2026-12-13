@@ -114,11 +114,14 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        # Hand-written notes in docs/releases/<tag>.md when there are some, else GitHub's list of merged PRs.
+        # Hand-written notes in docs/releases/<tag>.md when there are some, else GitHub's list of merged PRs. A release
+        # made on GitHub's page (which is how its tag was made) just gets the APK added.
         run: |
-          notes="docs/releases/${{ github.ref_name }}.md"
+          tag="${{ github.ref_name }}"
+          if gh release view "$tag" >/dev/null 2>&1; then gh release upload "$tag" dist/* --clobber; exit 0; fi
+          notes="docs/releases/$tag.md"
           if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
-          gh release create "${{ github.ref_name }}" dist/* --title "Halo ${{ github.ref_name }}" "$@" --verify-tag
+          gh release create "$tag" dist/* --title "Halo $tag" "$@" --verify-tag
 
 permissions:
   contents: write
