@@ -256,7 +256,7 @@ private fun HistoryGroup(vm: LiftsViewModel) {
         if (done.isEmpty()) HaloNote(stringResource(R.string.halo_lifts_none))
         done.forEachIndexed { i, w ->
             val volume = w.exercises.flatMap { it.lifts }.filter { it.kind != Kind.Warmup }.sumOf { it.kg * it.reps }
-            val moved = String.format(Locale.getDefault(), "%,d", volume.toLong())
+            val moved = grouped(volume)
             NavRow(
                 w.date.format(DAY), stringResource(R.string.halo_lifts_workout, w.exercises.size, moved),
                 onClick = { open = w.start.takeIf { it != open } }, divider = i > 0, selected = open == w.start,
@@ -343,6 +343,9 @@ private fun setsText(lifts: List<Lifts.Lift>): String = lifts.joinToString { l -
     val mark = if (l.kind == Kind.Normal) "" else kindText(l.kind) + " "
     "$mark${bloodNumber(l.kg)}×${l.reps}"
 }
+
+/** Whole kg with the phone's thousands separator. */
+private fun grouped(kg: Double) = String.format(Locale.getDefault(), "%,d", kg.toLong())
 
 private fun clock(at: Long) = TimeOfDay.format(Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault()).toLocalTime())
 
