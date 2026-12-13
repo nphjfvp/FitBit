@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.halo
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.halo.HealthCheck.Kind
@@ -47,6 +48,7 @@ private val Kind.label get() = when (this) {
 
 /** A value of [kind] in its unit: HRV back from ln(RMSSD) to ms. */
 @Composable
+@ReadOnlyComposable
 private fun shown(kind: Kind, v: Float?): String {
     if (v == null) return stringResource(R.string.halo_health_none)
     return when (kind) {

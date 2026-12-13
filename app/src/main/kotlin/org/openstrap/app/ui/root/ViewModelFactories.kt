@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.AppContainer
+import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
@@ -70,7 +71,8 @@ internal object ViewModelFactories {
     fun halo(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer {
             HaloViewModel(c.haloSettings, c.halo, c.gym, loadRecovery = {
-                org.openstrap.app.data.RecoveryEngine(c.database.healthDao()).compute(Today.on(java.time.Clock.systemDefaultZone()), c.settings.profile.first())
+                val today = Today.on(java.time.Clock.systemDefaultZone())
+                RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
             })
         }
     }
