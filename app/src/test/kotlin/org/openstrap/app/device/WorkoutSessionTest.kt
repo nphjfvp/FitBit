@@ -1207,6 +1207,8 @@ class WorkoutSessionTest {
         val steps = MutableStateFlow<StepTotals?>(null)
         override val todaySteps: StateFlow<StepTotals?> = steps
         override val info: StateFlow<StrapInfo?> = MutableStateFlow(null)
+        override val wearState: StateFlow<Boolean?> = MutableStateFlow(null)
+        override suspend fun tapTest(seconds: Int) = Unit
         override val firmwareUpdating: StateFlow<Boolean> = MutableStateFlow(false)
         override val log: StateFlow<List<String>> = MutableStateFlow(emptyList())
         override val alarmsChanged: SharedFlow<Unit> = MutableSharedFlow()

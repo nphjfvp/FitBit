@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
@@ -27,6 +28,13 @@ class HaloViewModel(
     val timeBuzz: StateFlow<TimeBuzzConfig> = settings.timeBuzz.stateIn(viewModelScope, SharingStarted.Eagerly, TimeBuzzConfig())
     val threshold: StateFlow<Int?> = settings.workoutThreshold.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val gymPlace: StateFlow<GymPlace?> = settings.gym.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val moveReminder: StateFlow<Boolean> = settings.moveReminder.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val findPhone: StateFlow<Boolean> = settings.findPhone.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    private val _tap = MutableStateFlow<TapTestState?>(null)
+
+    /** The tap test's phase while it runs, Done after it, null before. */
+    val tap: StateFlow<TapTestState?> = _tap.asStateFlow()
 
     private val _error = MutableStateFlow<Int?>(null)
 
@@ -46,6 +54,33 @@ class HaloViewModel(
     fun setGymHere() = launch { if (!gym.setGymHere()) _error.value = R.string.halo_error_location }
 
     fun clearGym() = launch { gym.clearGym() }
+
+    fun setMoveReminder(on: Boolean) = launch { settings.setMoveReminder(on) }
+
+    fun setFindPhone(on: Boolean) = launch { settings.setFindPhone(on) }
+
+    /** Listens on the strap for two minutes while the page says when to tap, 30 s a phase ([TapPhase]). */
+    fun tapTest() {
+        if (_tap.value.let { it != null && it.phase != TapPhase.Done }) return
+        _error.value = null
+        viewModelScope.launch {
+            val listening = launch { catching { scheduler.tapTest() }.onFailure { _error.value = R.string.halo_error_buzz } }
+            phases@ for (phase in TapPhase.entries - TapPhase.Done) {
+                for (left in PHASE_S downTo 1) {
+                    if (!listening.isActive) break@phases
+                    _tap.value = TapTestState(phase, left)
+                    delay(SECOND_MS)
+                }
+            }
+            listening.join()
+            _tap.value = if (_error.value == null) TapTestState(TapPhase.Done, 0) else null
+        }
+    }
+
+    private companion object {
+        const val PHASE_S = 30
+        const val SECOND_MS = 1000L
+    }
 
     private fun launch(work: suspend () -> Unit) {
         _error.value = null

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ble.GattClient
@@ -116,6 +117,7 @@ class StrapManager(
     override val heartRateReadings: MutableSharedFlow<Int> = live.heartRateReadings
     override val sportSessionPushes = MutableSharedFlow<SportSession.Push>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     override val todaySteps = MutableStateFlow<StepTotals?>(null)
+    override val wearState = MutableStateFlow<Boolean?>(null)
     override val info = MutableStateFlow<StrapInfo?>(null)
     override val alarmsChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     override val settingsChanged = MutableSharedFlow<SettingsGroup>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -472,6 +474,7 @@ class StrapManager(
         synchronized(this) {
             if (worn == lastWorn) return
             lastWorn = worn
+            wearState.value = worn
             wearEvents.record(System.currentTimeMillis() / 1000, worn) {
                 wearNotifier.apply(WearReminder.decide(worn, settings.wearReminder.first(), wearNotifier.shown))
             }
@@ -742,6 +745,18 @@ class StrapManager(
 
     override suspend fun findStrap() = buzzer.findStrap()
 
+    override suspend fun tapTest(seconds: Int) {
+        val s = connections.session ?: throw StrapCommandException(Strings.app.get(R.string.system_command_not_connected))
+        val start = System.currentTimeMillis()
+        log("tap test: listening ${seconds}s")
+        withTimeoutOrNull(seconds * MS_PER_S) {
+            s.messages.collect { m ->
+                log("tap test +${(System.currentTimeMillis() - start) / MS_PER_S}s < ${"%04x".format(m.endpoint)} ${m.payload?.toHex()}")
+            }
+        }
+        log("tap test: done")
+    }
+
     override suspend fun stopFindingStrap() = buzzer.stopBuzzing()
 
     override suspend fun installFirmware(file: ByteArray, type: Int, onProgress: (DfuProgress) -> Unit) {
@@ -797,6 +812,7 @@ class StrapManager(
         const val BATTERY_RETRY_MS = 2_000L
         const val SENT_PROFILE = "profile_crc"
         const val SENT_CALORIE_GOAL = "calorie_goal"
+        const val MS_PER_S = 1000L
     }
 }
 

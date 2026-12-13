@@ -2,6 +2,7 @@ package org.openstrap.app.halo
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -31,6 +32,22 @@ class HaloSettings(context: Context) {
     private val gymKey = stringPreferencesKey("gym")
     private val visitsKey = stringPreferencesKey("gym_visits")
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
+    private val moveKey = booleanPreferencesKey("move_reminder")
+    private val findPhoneKey = booleanPreferencesKey("find_phone")
+
+    /** The movement reminder ([MoveReminder]). */
+    val moveReminder: Flow<Boolean> = read { it[moveKey] ?: false }
+
+    suspend fun setMoveReminder(on: Boolean) {
+        store.edit { it[moveKey] = on }
+    }
+
+    /** Find my phone by taking the strap off and on twice ([WearGesture]). */
+    val findPhone: Flow<Boolean> = read { it[findPhoneKey] ?: false }
+
+    suspend fun setFindPhone(on: Boolean) {
+        store.edit { it[findPhoneKey] = on }
+    }
 
     val smartAlarm: Flow<SmartAlarmConfig> = read { p -> p[smartAlarmKey]?.let(::smartAlarmOf) ?: SmartAlarmConfig() }
 

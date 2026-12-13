@@ -103,6 +103,15 @@ interface StrapController {
      */
     val todaySteps: StateFlow<StepTotals?>
 
+    /** On body (true), off (false) or unknown (null), as the strap reports it on connect and pushes it on each change. */
+    val wearState: StateFlow<Boolean?>
+
+    /**
+     * Logs everything the strap sends, on every endpoint it lists, for [seconds]: to find out whether it tells the phone
+     * about taps. Only listens. Throws [StrapCommandException] when not connected.
+     */
+    suspend fun tapTest(seconds: Int)
+
     /** Versions and capabilities of the connected strap, or null before the first connect. */
     val info: StateFlow<StrapInfo?>
 

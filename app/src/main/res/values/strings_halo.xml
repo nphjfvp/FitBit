@@ -47,4 +47,19 @@
     <string name="halo_widget_ringing">Der Wecker klingelt</string>
     <string name="halo_widget_turn_on">Einschalten</string>
     <string name="halo_widget_turn_off">Ausschalten</string>
+    <string name="halo_extras_group">Extras</string>
+    <string name="halo_extras_note">Der Tipp-Test hört zwei Minuten lang nur zu, was das Band sendet, und schreibt es ins Strap log. Lass die Seite dabei offen.</string>
+    <string name="halo_move_on">Bewegungserinnerung</string>
+    <string name="halo_move_note">Vibriert zwischen 8 und 21 Uhr, wenn du eine Stunde lang kaum gegangen bist</string>
+    <string name="halo_find_on">Handy finden</string>
+    <string name="halo_find_note">Band zweimal ab- und wieder anlegen, innerhalb von 30 Sekunden: Das Handy klingelt laut, auch wenn es stumm ist</string>
+    <string name="halo_tap_start">Tipp-Test starten</string>
+    <string name="halo_tap_still">Band ruhig lassen, nicht tippen. Noch %1$d s</string>
+    <string name="halo_tap_taps">Jetzt immer wieder fest vorn aufs Band tippen. Noch %1$d s</string>
+    <string name="halo_tap_doubles">Jetzt doppelt tippen, immer zweimal schnell hintereinander. Noch %1$d s</string>
+    <string name="halo_tap_done">Fertig. Das Protokoll steht unter You, Strap log</string>
+    <string name="halo_channel_find">Handy finden</string>
+    <string name="halo_find_title">Hier ist dein Handy</string>
+    <string name="halo_find_text">Du hast das Band zweimal ab- und angelegt</string>
+    <string name="halo_find_stop">Stopp</string>
 </resources>

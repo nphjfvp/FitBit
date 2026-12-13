@@ -70,6 +70,9 @@ class HaloScheduler(
     /** A backup alarm time (epoch seconds) the strap hasn't taken yet: written again after the next sync. */
     @Volatile private var pendingBackup: Long? = null
 
+    // shortcut: kept in memory only, so a process restart starts the hour again; persist it if that turns out to matter.
+    @Volatile private var moveState: MoveReminder.State? = null
+
     fun start() {
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, app.getString(R.string.halo_channel_wake), NotificationManager.IMPORTANCE_HIGH),
@@ -77,7 +80,16 @@ class HaloScheduler(
         scope.launch { settings.smartAlarm.collect { catching { armSmartAlarm(it) }.onFailure { e -> log("arm failed: $e") } } }
         scope.launch { settings.timeBuzz.collect { armTimeBuzz(it) } }
         scope.launch { strap.syncEnded.collect { pendingBackup?.let { at -> catching { writeBackup(at) } } } }
+        scope.launch {
+            settings.moveReminder.collect { on ->
+                moveState = null
+                if (on) setExact(ACTION_MOVE, System.currentTimeMillis() / MS + MoveReminder.CHECK_S) else cancel(ACTION_MOVE)
+            }
+        }
     }
+
+    /** The settings page's tap test ([StrapController.tapTest]). */
+    suspend fun tapTest() = strap.tapTest(TAP_TEST_S)
 
     /** "Test now" on the settings page. */
     suspend fun buzzTimeNow() = strap.buzz(TimeBuzz.pattern(LocalTime.now()))
@@ -101,6 +113,7 @@ class HaloScheduler(
             }
             ACTION_WINDOW -> startWindow(intent.getLongExtra(EXTRA_START, 0), intent.getLongExtra(EXTRA_END, 0))
             ACTION_TIME -> scope.launch { awake(WORK_MS) { catching { onTime() } }.onFailure { log("time buzz: $it") } }
+            ACTION_MOVE -> scope.launch { awake(WORK_MS) { catching { onMove() } }.onFailure { log("move: $it") } }
             ACTION_STOP -> stopWake()
         }
     }
@@ -262,17 +275,35 @@ class HaloScheduler(
     }
 
     private suspend fun onTime() {
-        val now = System.currentTimeMillis() / MS
         try {
-            val newest = dao.activityOnce(now - HOUR_S, now).lastOrNull()
-            val quiet = strap.connection.value !is ConnectionState.Connected ||
-                workout.state.value !is WorkoutState.Idle ||
-                dao.lastWearEvent()?.worn == false ||
-                (newest != null && SmartWake.asleep(newest))
-            if (!quiet) strap.buzz(TimeBuzz.pattern(LocalTime.now()))
+            if (!quiet()) strap.buzz(TimeBuzz.pattern(LocalTime.now()))
         } finally {
             armTimeBuzz(settings.timeBuzz.first())
         }
+    }
+
+    // Movement reminder
+
+    private suspend fun onMove() {
+        if (!settings.moveReminder.first()) return
+        try {
+            val now = System.currentTimeMillis() / MS
+            val (next, buzz) = MoveReminder.check(moveState, now, strap.todaySteps.value?.steps, LocalTime.now().hour, quiet())
+            moveState = next
+            if (buzz) strap.buzz(MoveReminder.PATTERN)
+        } finally {
+            setExact(ACTION_MOVE, System.currentTimeMillis() / MS + MoveReminder.CHECK_S)
+        }
+    }
+
+    /** Not now: the strap isn't connected or worn, a workout is recording, or its newest minute is asleep. */
+    private suspend fun quiet(): Boolean {
+        val now = System.currentTimeMillis() / MS
+        val newest = dao.activityOnce(now - HOUR_S, now).lastOrNull()
+        return strap.connection.value !is ConnectionState.Connected ||
+            workout.state.value !is WorkoutState.Idle ||
+            dao.lastWearEvent()?.worn == false ||
+            (newest != null && SmartWake.asleep(newest))
     }
 
     // Plumbing
@@ -330,6 +361,8 @@ class HaloScheduler(
         const val ACTION_WINDOW = "io.github.nphjfvp.halo.WINDOW"
         const val ACTION_TIME = "io.github.nphjfvp.halo.TIME"
         const val ACTION_STOP = "io.github.nphjfvp.halo.STOP"
+        const val ACTION_MOVE = "io.github.nphjfvp.halo.MOVE"
+        const val ACTION_FIND_STOP = "io.github.nphjfvp.halo.FIND_STOP"
         private const val EXTRA_DAY = "day"
         private const val EXTRA_START = "start"
         private const val EXTRA_END = "end"
@@ -350,6 +383,7 @@ class HaloScheduler(
         private const val ONSET_HOUR = 4
         private const val EVENING_HOUR = 20
         private const val BASELINE_DAYS = 14
+        private const val TAP_TEST_S = 120
     }
 }
 
@@ -361,6 +395,7 @@ class HaloReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED -> Unit
             GymTracker.ACTION_GYM -> container.gym.onProximity(intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false))
+            HaloScheduler.ACTION_FIND_STOP -> container.phoneRinger.stop()
             else -> container.halo.onAlarm(intent)
         }
     }
