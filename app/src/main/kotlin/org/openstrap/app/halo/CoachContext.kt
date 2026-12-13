@@ -3,8 +3,6 @@ package org.openstrap.app.halo
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
-import org.openstrap.app.AppContainer
-import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.RecoveryResult
 import java.time.Instant
 import java.time.LocalDate
@@ -27,11 +25,10 @@ object CoachContext {
     private const val ONE_DECIMAL = 10f
     private val FALLBACK_BED: LocalTime = LocalTime.of(23, 0)
 
-    suspend fun load(c: AppContainer, zone: ZoneId = ZoneId.systemDefault()): String {
-        val settings = c.haloSettings
+    /** The JSON for now, from Halo's [settings] and today's [recovery] model (null when it couldn't be worked out). */
+    suspend fun load(settings: HaloSettings, recovery: suspend () -> RecoveryResult?, zone: ZoneId = ZoneId.systemDefault()): String {
         val now = LocalDateTime.now(zone)
-        val profile = c.settings.profile.first()
-        val r = runCatching { RecoveryEngine(c.database.healthDao()).compute(now.toLocalDate(), profile, zone) }.getOrNull()
+        val r = runCatching { recovery() }.getOrNull()
         val o = JSONObject().put("now", now.truncatedTo(ChronoUnit.MINUTES).toString()).put("weekday", now.dayOfWeek.name)
         o.put("notepad", settings.coachNotes.first())
         r?.let { recovery(o, it, settings.healthMarks.first(), zone) }

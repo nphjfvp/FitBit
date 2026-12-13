@@ -90,7 +90,12 @@ internal object ViewModelFactories {
         initializer {
             val tools = c.app.resources.openRawResource(R.raw.coach_tools).bufferedReader().use { it.readText() }
             CoachViewModel(
-                c.haloSettings, CoachAgent(c.haloSettings, tools), context = { CoachContext.load(c) },
+                c.haloSettings, CoachAgent(c.haloSettings, tools), context = {
+                    CoachContext.load(c.haloSettings, {
+                        val today = Today.on(java.time.Clock.systemDefaultZone())
+                        RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
+                    })
+                },
                 system = { Strings.app.format(R.string.halo_coach_system, it) },
             )
         }

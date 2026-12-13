@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.json.JSONObject
 import org.openstrap.app.R
 import org.openstrap.app.halo.Coach
+import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
@@ -116,8 +117,8 @@ private fun Bubble(who: String, text: String) {
 private fun toolText(json: String): String {
     val o = runCatching { JSONObject(json) }.getOrDefault(JSONObject())
     val what = when (o.optString("kind")) {
-        "Elvanse" -> Strings.app.format(R.string.halo_med_entry_elvanse, o.optInt("mg"))
-        "Caffeine" -> Strings.app.get(R.string.halo_med_caffeine_lesson)
+        MedPlan.Kind.Elvanse.name -> Strings.app.format(R.string.halo_med_entry_elvanse, o.optInt("mg"))
+        MedPlan.Kind.Caffeine.name -> Strings.app.get(R.string.halo_med_caffeine_lesson)
         else -> Strings.app.get(R.string.halo_coach_kind_tyrosine)
     }
     val at = runCatching { LocalDateTime.parse(o.optString("at")) }.getOrNull()
