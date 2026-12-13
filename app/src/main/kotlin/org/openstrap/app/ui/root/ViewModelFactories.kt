@@ -13,7 +13,10 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
+import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.ui.halo.HaloViewModel
+import org.openstrap.app.ui.halo.MedData
+import org.openstrap.app.ui.halo.MedViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
@@ -75,5 +78,25 @@ internal object ViewModelFactories {
                 RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
             })
         }
+    }
+
+    fun med(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { MedViewModel(c.haloSettings, load = { from, to -> medData(c, from, to) }) }
+    }
+
+    /** The planner's history: heart rate minutes, the sleeps and each evening's main sleep start, the usual bedtime. */
+    private suspend fun medData(c: AppContainer, from: Long, to: Long): MedData {
+        val dao = c.database.healthDao()
+        val zone = java.time.ZoneId.systemDefault()
+        val sleeps = dao.sleepSessionsOnce(from, to)
+        val starts = RecoveryEngine.mainsByMorning(sleeps, zone).entries.associate { (morning, s) ->
+            java.time.Instant.ofEpochSecond(morning).atZone(zone).toLocalDate().minusDays(1) to s.start
+        }
+        return MedData(
+            beats = dao.activityOnce(from, to).mapNotNull { m -> m.heartRate?.let { MedPlan.Beat(m.timestamp, it, m.steps) } },
+            asleep = sleeps.map { it.start..it.end },
+            sleepStarts = starts,
+            usualBed = RecoveryEngine(dao).usualBedtime(Today.on(java.time.Clock.systemDefaultZone()), zone),
+        )
     }
 }

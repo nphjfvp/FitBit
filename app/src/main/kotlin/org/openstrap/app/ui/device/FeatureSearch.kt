@@ -12,6 +12,7 @@ internal object FeatureSearch {
     data class Entry(@StringRes val title: Int, @StringRes val words: Int, val page: String)
 
     val entries = listOf(
+        Entry(R.string.halo_med_title, R.string.halo_search_med, PageRowKeys.MED),
         Entry(R.string.halo_alarm_group, R.string.halo_search_alarm, PageRowKeys.HALO),
         Entry(R.string.halo_time_on, R.string.halo_search_time, PageRowKeys.HALO),
         Entry(R.string.halo_move_on, R.string.halo_search_move, PageRowKeys.HALO),

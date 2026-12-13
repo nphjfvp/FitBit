@@ -37,6 +37,34 @@ class HaloSettings(context: Context) {
     private val moveKey = booleanPreferencesKey("move_reminder")
     private val findPhoneKey = booleanPreferencesKey("find_phone")
     private val healthMarksKey = stringPreferencesKey("health_marks")
+    private val medLogKey = stringPreferencesKey("med_log")
+    private val medDoseKey = intPreferencesKey("med_dose")
+    private val medMaxKey = intPreferencesKey("med_max")
+
+    /** What was taken ([MedPlan.Intake]), the last [MED_DAYS] days, oldest first. */
+    val medLog: Flow<List<MedPlan.Intake>> = read { MedPlan.parse(it[medLogKey]) }
+
+    suspend fun addIntake(i: MedPlan.Intake) = editLog { (it + i).filter { e -> e.at >= i.at - MED_DAYS * DAY_S }.sortedBy { e -> e.at } }
+
+    suspend fun removeIntake(i: MedPlan.Intake) = editLog { it - i }
+
+    private suspend fun editLog(change: (List<MedPlan.Intake>) -> List<MedPlan.Intake>) {
+        store.edit { p -> p[medLogKey] = MedPlan.format(change(MedPlan.parse(p[medLogKey]))) }
+    }
+
+    /** One full Elvanse dose in mg, as the doctor set it. */
+    val medDose: Flow<Int> = read { it[medDoseKey] ?: DEFAULT_DOSE }
+
+    suspend fun setMedDose(mg: Int) {
+        store.edit { it[medDoseKey] = mg }
+    }
+
+    /** The day's most in mg, as the doctor allows; null for none set. */
+    val medMax: Flow<Int?> = read { it[medMaxKey] }
+
+    suspend fun setMedMax(mg: Int?) {
+        store.edit { if (mg != null) it[medMaxKey] = mg else it.remove(medMaxKey) }
+    }
 
     /** What each health-check warning turned out to be, by the morning's local midnight ([HealthCheck.Mark]). */
     val healthMarks: Flow<Map<Long, HealthCheck.Mark>> = read { marksOf(it[healthMarksKey]) }
@@ -125,6 +153,8 @@ class HaloSettings(context: Context) {
 
     private companion object {
         const val VISIT_DAYS = 14
+        const val MED_DAYS = 120
+        const val DEFAULT_DOSE = 30
         const val DAY_S = 86_400L
 
         fun visitsOf(raw: String?): List<LongRange> = raw.orEmpty().split(';').mapNotNull { v ->

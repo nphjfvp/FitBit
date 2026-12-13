@@ -1,0 +1,114 @@
+package org.openstrap.app.ui.halo
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import org.openstrap.app.data.catching
+import org.openstrap.app.halo.HaloSettings
+import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.halo.MedPlan.Intake
+import org.openstrap.app.halo.MedPlan.Kind
+import java.time.Clock
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** What the planner reads from the history: still-minute heart rates, the sleeps, each evening's sleep start, the usual bedtime. */
+data class MedData(
+    val beats: List<MedPlan.Beat> = emptyList(),
+    val asleep: List<LongRange> = emptyList(),
+    val sleepStarts: Map<LocalDate, Long> = emptyMap(),
+    val usualBed: LocalTime? = null,
+)
+
+/** The planner page: [today]'s entries, the settings, the modelled [day], and what the body and the nights showed. */
+data class MedState(
+    val today: List<Intake>,
+    val dose: Int,
+    val max: Int?,
+    val day: MedPlan.Day?,
+    val bedtime: Long,
+    val felt: MedPlan.Felt?,
+    val topUp: MedPlan.Lesson?,
+    val caffeine: MedPlan.Lesson?,
+) {
+    val takenMg: Int get() = today.filter { it.kind == Kind.Elvanse }.sumOf { it.mg }
+}
+
+/** The Elvanse planner: logs what was taken and shows the modelled curve. It never suggests a dose. */
+class MedViewModel(
+    private val settings: HaloSettings,
+    /** The history from the first epoch second to the second. */
+    private val load: suspend (Long, Long) -> MedData = { _, _ -> MedData() },
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val work: CoroutineDispatcher = Dispatchers.Default,
+) : ViewModel() {
+    private val data = MutableStateFlow<MedData?>(null)
+
+    init {
+        viewModelScope.launch(work) {
+            val now = clock.instant().epochSecond
+            val from = (settings.medLog.first().firstOrNull()?.at ?: now) - DAY_S
+            data.value = catching { load(from, now) }.getOrNull() ?: MedData()
+        }
+    }
+
+    private val _blocked = MutableStateFlow<Int?>(null)
+
+    /** The daily maximum an entry would have gone past, or null. */
+    val blocked: StateFlow<Int?> = _blocked.asStateFlow()
+
+    val state: StateFlow<MedState?> = combine(settings.medLog, settings.medDose, settings.medMax, data) { log, dose, max, d ->
+        d?.let { stateOf(log, dose, max, it) }
+    }.flowOn(work).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private fun stateOf(log: List<Intake>, dose: Int, max: Int?, d: MedData): MedState {
+        val zone = clock.zone
+        val date = LocalDate.now(clock)
+        val start = date.atStartOfDay(zone).toEpochSecond()
+        val today = log.filter { it.at >= start && it.at < start + DAY_S }
+        val usual = d.usualBed ?: FALLBACK_BED
+        val bedtime = MedPlan.bedtime(date, usual, zone)
+        return MedState(
+            today, dose, max, MedPlan.day(today, dose, bedtime), bedtime,
+            MedPlan.felt(MedPlan.firstDoses(log, zone), d.beats, d.asleep),
+            MedPlan.lesson(MedPlan.nights(log, Kind.Elvanse, d.sleepStarts, usual, zone)),
+            MedPlan.lesson(MedPlan.nights(log, Kind.Caffeine, d.sleepStarts, usual, zone)),
+        )
+    }
+
+    /** Logs [kind] now; Elvanse only within the daily maximum. */
+    fun take(kind: Kind, mg: Int) = viewModelScope.launch {
+        val max = settings.medMax.first()
+        val taken = state.value?.takenMg ?: 0
+        if (kind == Kind.Elvanse && !MedPlan.allowed(taken, mg, max)) {
+            _blocked.value = max
+        } else {
+            _blocked.value = null
+            settings.addIntake(Intake(clock.instant().epochSecond, kind, mg))
+        }
+    }
+
+    fun remove(i: Intake) = viewModelScope.launch {
+        _blocked.value = null
+        settings.removeIntake(i)
+    }
+
+    fun setDose(mg: Int) = viewModelScope.launch { settings.setMedDose(mg) }
+
+    fun setMax(mg: Int?) = viewModelScope.launch { settings.setMedMax(mg) }
+
+    private companion object {
+        const val DAY_S = 86_400L
+        val FALLBACK_BED: LocalTime = LocalTime.of(23, 0)
+    }
+}

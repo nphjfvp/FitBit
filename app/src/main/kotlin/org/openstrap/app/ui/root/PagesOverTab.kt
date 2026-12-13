@@ -49,6 +49,7 @@ import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.alarms.AlarmsScreen
 import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.halo.HaloScreen
+import org.openstrap.app.ui.halo.MedScreen
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
@@ -166,7 +167,7 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.Halo, Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount -> {
+            Page.Strap, Page.Alarms, Page.Halo, Page.Med, Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
             else -> DataPage(shown, hooks, profile, padding, open, close)
@@ -207,7 +208,10 @@ private fun StrapPage(
     when (shown) {
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
         Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
-        Page.Halo -> HaloScreen(viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close)
+        Page.Halo -> HaloScreen(
+            viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close, onMed = { open(Page.Med) },
+        )
+        Page.Med -> MedScreen(viewModel(key = "med", factory = ViewModelFactories.med(container)), padding, onBack = close)
         Page.PhoneAlerts -> PhoneAlertsScreen(
             viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding, onBack = close,
         )
