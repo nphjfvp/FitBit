@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.AppContainer
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.SleepSource
@@ -14,7 +16,10 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
+import org.openstrap.app.halo.CoachAgent
+import org.openstrap.app.halo.CoachContext
 import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.ui.halo.CoachViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.halo.MedData
 import org.openstrap.app.ui.halo.MedViewModel
@@ -78,6 +83,16 @@ internal object ViewModelFactories {
                 val today = Today.on(java.time.Clock.systemDefaultZone())
                 RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
             })
+        }
+    }
+
+    fun coach(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            val tools = c.app.resources.openRawResource(R.raw.coach_tools).bufferedReader().use { it.readText() }
+            CoachViewModel(
+                c.haloSettings, CoachAgent(c.haloSettings, tools), context = { CoachContext.load(c) },
+                system = { Strings.app.format(R.string.halo_coach_system, it) },
+            )
         }
     }
 

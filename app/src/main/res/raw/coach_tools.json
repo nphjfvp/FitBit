@@ -1,0 +1,47 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "log_intake",
+      "description": "Trägt etwas ein, das der Nutzer genommen oder getrunken hat. Nur nach seiner Bestätigung, nur Vergangenes. Elvanse über der Tagesobergrenze wird abgelehnt.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["elvanse", "caffeine", "tyrosine"] },
+          "mg": { "type": "integer", "description": "Nur bei Elvanse. Fehlt es, gilt eine volle Dosis." },
+          "time": { "type": "string", "description": "Uhrzeit HH:MM" },
+          "date": { "type": "string", "description": "Datum YYYY-MM-DD, fehlt es, heute" }
+        },
+        "required": ["kind", "time"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "remove_intake",
+      "description": "Löscht einen falschen Eintrag: den der Art, der der Uhrzeit am nächsten liegt (höchstens 60 Minuten daneben).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["elvanse", "caffeine", "tyrosine"] },
+          "time": { "type": "string", "description": "Uhrzeit HH:MM" },
+          "date": { "type": "string", "description": "Datum YYYY-MM-DD, fehlt es, heute" }
+        },
+        "required": ["kind", "time"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_note",
+      "description": "Schreibt eine Zeile in den Notizblock: was du dir über den Nutzer merken sollst, etwa wie er Werte meint oder was er dir erklärt hat.",
+      "parameters": {
+        "type": "object",
+        "properties": { "text": { "type": "string" } },
+        "required": ["text"]
+      }
+    }
+  }
+]

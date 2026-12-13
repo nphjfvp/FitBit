@@ -40,6 +40,56 @@ class HaloSettings(context: Context) {
     private val medLogKey = stringPreferencesKey("med_log")
     private val medDoseKey = intPreferencesKey("med_dose")
     private val medMaxKey = intPreferencesKey("med_max")
+    private val coachProviderKey = stringPreferencesKey("coach_provider")
+    private val coachModelKey = stringPreferencesKey("coach_model")
+    private val coachKeyKey = stringPreferencesKey("coach_key")
+    private val coachHistoryKey = stringPreferencesKey("coach_history")
+    private val coachNotesKey = stringPreferencesKey("coach_notes")
+
+    val coachProvider: Flow<Coach.Provider> =
+        read { p -> Coach.Provider.entries.firstOrNull { it.name == p[coachProviderKey] } ?: Coach.Provider.Venice }
+
+    /** The model the coach talks to, or null before one is picked. */
+    val coachModel: Flow<String?> = read { it[coachModelKey] }
+
+    /** The API key, opened from the keystore; null when none is set or it can't be opened. */
+    val coachKey: Flow<String?> = read { p -> p[coachKeyKey]?.let(SecretBox::open) }
+
+    /** Switches provider; a key and model belong to one provider, so both go. */
+    suspend fun setCoachProvider(p: Coach.Provider) {
+        store.edit {
+            it[coachProviderKey] = p.name
+            it.remove(coachModelKey)
+            it.remove(coachKeyKey)
+        }
+    }
+
+    suspend fun setCoachModel(id: String) {
+        store.edit { it[coachModelKey] = id }
+    }
+
+    suspend fun setCoachKey(key: String?) {
+        store.edit { if (key.isNullOrBlank()) it.remove(coachKeyKey) else it[coachKeyKey] = SecretBox.seal(key.trim()) }
+    }
+
+    val coachHistory: Flow<List<Coach.Msg>> = read { Coach.historyOf(it[coachHistoryKey]) }
+
+    suspend fun setCoachHistory(h: List<Coach.Msg>) {
+        store.edit { it[coachHistoryKey] = Coach.historyJson(h.takeLast(COACH_KEPT)) }
+    }
+
+    /** What the coach keeps in mind about the user, a line each. */
+    val coachNotes: Flow<String> = read { it[coachNotesKey].orEmpty() }
+
+    suspend fun setCoachNotes(text: String) {
+        store.edit { it[coachNotesKey] = text.trim() }
+    }
+
+    suspend fun addCoachNote(line: String) {
+        store.edit { p ->
+            p[coachNotesKey] = (p[coachNotesKey].orEmpty().lines() + line.trim()).filter { it.isNotBlank() }.joinToString("\n")
+        }
+    }
 
     /** What was taken ([MedPlan.Intake]), the last [MED_DAYS] days, oldest first. */
     val medLog: Flow<List<MedPlan.Intake>> = read { MedPlan.parse(it[medLogKey]) }
@@ -154,6 +204,7 @@ class HaloSettings(context: Context) {
     private companion object {
         const val VISIT_DAYS = 14
         const val MED_DAYS = 120
+        const val COACH_KEPT = 60
         const val DEFAULT_DOSE = 30
         const val DAY_S = 86_400L
 

@@ -13,6 +13,7 @@ internal object FeatureSearch {
 
     val entries = listOf(
         Entry(R.string.halo_med_title, R.string.halo_search_med, PageRowKeys.MED),
+        Entry(R.string.halo_coach_title, R.string.halo_search_coach, PageRowKeys.COACH),
         Entry(R.string.halo_alarm_group, R.string.halo_search_alarm, PageRowKeys.HALO),
         Entry(R.string.halo_time_on, R.string.halo_search_time, PageRowKeys.HALO),
         Entry(R.string.halo_move_on, R.string.halo_search_move, PageRowKeys.HALO),
