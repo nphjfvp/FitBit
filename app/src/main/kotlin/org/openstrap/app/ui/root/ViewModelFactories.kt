@@ -21,6 +21,7 @@ import org.openstrap.app.halo.CoachContext
 import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.ui.halo.CoachViewModel
 import org.openstrap.app.ui.halo.BloodViewModel
+import org.openstrap.app.ui.halo.CurvesViewModel
 import org.openstrap.app.ui.halo.LiftsData
 import org.openstrap.app.ui.halo.LiftsViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
@@ -114,6 +115,15 @@ internal object ViewModelFactories {
                 val today = Today.on(java.time.Clock.systemDefaultZone())
                 val r = RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
                 LiftsData(CoachContext.slept(r, java.time.ZoneId.systemDefault()), r.readiness.score)
+            })
+        }
+    }
+
+    fun curves(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            CurvesViewModel(c.haloSettings, load = { from, to ->
+                c.database.healthDao().activityOnce(from, to)
+                    .mapNotNull { m -> m.heartRate?.takeIf { it > 0 }?.let { MedPlan.Beat(m.timestamp, it, m.steps) } }
             })
         }
     }

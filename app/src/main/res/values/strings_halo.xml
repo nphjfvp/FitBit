@@ -282,4 +282,24 @@
     <string name="halo_lifts_prompt">Das sind Screenshots eines Krafttrainings aus einer Gym-App. Lies jede Übung mit all ihren Sätzen ab und antworte nur mit JSON, ohne Text davor oder danach, in dieser Form: {\"date\": \"2026-03-04\", \"exercises\": [{\"name\": \"Beinpresse sitzend\", \"sets\": [{\"type\": \"W\", \"kg\": 69, \"reps\": 10}, {\"type\": \"N\", \"kg\": 109, \"reps\": 15}]}]}. type ist W für einen Aufwärmsatz, F für einen Satz bis zum Versagen und N für einen normalen, nummerierten Satz. Markierungen wie PR, Volumen oder 1RM ignorierst du. Schreib die Namen wie in der App. Steht kein Datum da, lass date weg. Erfinde nichts.</string>
     <string name="halo_coach_logged_exercise">Eingetragen: %1$s, %2$d Sätze am %3$s</string>
     <string name="halo_search_lifts">Gym, Fitnessstudio, Krafttraining, Training, Übung, Satz, Sätze, Gewicht, Wiederholungen, Pause, Rekord, PR, 1RM, Heavy, Progression, lifts, workout</string>
+    <string name="halo_curves_title">Kurven</string>
+    <string name="halo_curves_row_note">Puls, Lisdex und Koffein übereinander</string>
+    <string name="halo_curves_open">Kurven übereinander ansehen</string>
+    <string name="halo_curves_note">Jede Linie hat ihre eigene Skala: der Puls von seinem Tiefst- bis Höchstwert, Lisdex bis zum Gipfel einer vollen Dosis, Koffein ab null bis mindestens eine Tasse. Lisdex und Koffein sind aus den Einträgen berechnet, nicht gemessen. Striche unten zeigen die Einnahmen.</string>
+    <string name="halo_curves_today">Heute</string>
+    <string name="halo_curves_before">Vortag</string>
+    <string name="halo_curves_after">Folgetag</string>
+    <string name="halo_curves_heart">Puls</string>
+    <string name="halo_curves_elvanse">Lisdex</string>
+    <string name="halo_curves_caffeine">Koffein</string>
+    <string name="halo_curves_loading">Lädt.</string>
+    <string name="halo_curves_drag">Wisch über die Kurven, um die Werte zu einer Uhrzeit zu lesen.</string>
+    <string name="halo_curves_at">%1$s: %2$s</string>
+    <string name="halo_curves_heart_value">Puls %1$d</string>
+    <string name="halo_curves_elvanse_value">Lisdex %1$d %%</string>
+    <string name="halo_curves_caffeine_value">Koffein %1$d mg</string>
+    <string name="halo_curves_ask_group">Coach zu diesem Tag fragen</string>
+    <string name="halo_curves_ask_quick">Wie haben Lisdex und Koffein heute meinen Puls beeinflusst?</string>
+    <string name="halo_curves_ask_hint">Deine Frage zu diesen Kurven</string>
+    <string name="halo_search_curves">Kurven, Graph, Diagramm, übereinander, Puls, Herzschlag, Lisdex, Elvanse, Koffein, Kaffee, Verlauf, chart</string>
 </resources>

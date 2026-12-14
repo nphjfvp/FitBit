@@ -8,7 +8,7 @@
         "type": "object",
         "properties": {
           "kind": { "type": "string", "enum": ["elvanse", "caffeine", "tyrosine"] },
-          "mg": { "type": "integer", "description": "Nur bei Elvanse. Fehlt es, gilt eine volle Dosis." },
+          "mg": { "type": "integer", "description": "Bei Elvanse und Koffein. Fehlt es, gilt bei Elvanse eine volle Dosis, bei Koffein eine Tasse Kaffee (80 mg). Espresso etwa 60, Energydrink 250 ml etwa 80, Cola 330 ml etwa 35." },
           "time": { "type": "string", "description": "Uhrzeit HH:MM" },
           "date": { "type": "string", "description": "Datum YYYY-MM-DD, fehlt es, heute" }
         },

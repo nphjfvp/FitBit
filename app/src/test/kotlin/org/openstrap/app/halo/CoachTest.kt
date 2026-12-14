@@ -71,6 +71,7 @@ class CoachTest {
         assertEquals(30, past.mg)
         assertEquals(LocalDateTime.of(2026, 12, 10, 8, 0).toEpochSecond(zone), past.at)
         assertEquals(0, Coach.intakeOf(JSONObject("""{"kind":"caffeine","time":"9:05"}"""), 30, zone, now)!!.mg)
+        assertEquals(60, Coach.intakeOf(JSONObject("""{"kind":"caffeine","time":"9:05","mg":60}"""), 30, zone, now)!!.mg)
         assertNull(Coach.intakeOf(JSONObject("""{"kind":"elvanse","time":"18:00"}"""), 30, zone, now))
         assertNull(Coach.intakeOf(JSONObject("""{"kind":"wine","time":"12:00"}"""), 30, zone, now))
     }

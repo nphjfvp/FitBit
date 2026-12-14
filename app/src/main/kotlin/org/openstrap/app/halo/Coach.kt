@@ -131,7 +131,11 @@ object Coach {
             ?: java.time.Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         val at = time?.let { date.atTime(it).atZone(zone).toEpochSecond() }
         if (kind == null || at == null || at > now) return null
-        val mg = if (kind == MedPlan.Kind.Elvanse) args.optInt("mg", dose).takeIf { it > 0 } ?: dose else 0
+        val mg = when (kind) {
+            MedPlan.Kind.Elvanse -> args.optInt("mg", dose).takeIf { it > 0 } ?: dose
+            MedPlan.Kind.Caffeine -> args.optInt("mg", 0).coerceAtLeast(0)
+            else -> 0
+        }
         return MedPlan.Intake(at, kind, mg)
     }
 

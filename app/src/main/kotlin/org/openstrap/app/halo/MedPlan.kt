@@ -55,6 +55,10 @@ object MedPlan {
     /** The latest time of day it was taken without sleep coming late on any night up to then, over [nights] nights. */
     data class Lesson(val latestOk: Int?, val nights: Int)
 
+    /** A cup of coffee, in mg of caffeine. */
+    const val CUP_MG = 80
+    private const val CAF_KA = 4.0 // absorption, per hour
+    private const val CAF_KE = 0.1386 // elimination, per hour: ln 2 / 5 h
     private const val KA = 0.6 // absorption, per hour
     private const val KE = 0.0693 // elimination, per hour: ln 2 / 10 h
     private const val ONSET = 0.6f
@@ -85,6 +89,15 @@ object MedPlan {
     /** The d-amphetamine level at [at] from [intakes], relative to one [dose]'s peak. */
     fun level(intakes: List<Intake>, dose: Int, at: Long): Float = intakes.filter { it.kind == Kind.Elvanse }
         .sumOf { it.mg.toDouble() / dose * curve((at - it.at) / HOUR_S.toDouble()) / PEAK }.toFloat()
+
+    /**
+     * Caffeine in the body at [at] in mg, from [intakes] (one without mg is a [CUP_MG] cup): absorbed in about 45
+     * minutes, halved every 5 hours, the usual adult figures.
+     */
+    fun caffeine(intakes: List<Intake>, at: Long): Float = intakes.filter { it.kind == Kind.Caffeine }.sumOf { i ->
+        val h = (at - i.at) / HOUR_S.toDouble()
+        if (h <= 0) 0.0 else (if (i.mg > 0) i.mg else CUP_MG) * CAF_KA / (CAF_KA - CAF_KE) * (exp(-CAF_KE * h) - exp(-CAF_KA * h))
+    }.toFloat()
 
     /** Today's curve from today's [intakes]; null without Elvanse. [bedtime] is tonight's, in epoch seconds. */
     fun day(intakes: List<Intake>, dose: Int, bedtime: Long): Day? {

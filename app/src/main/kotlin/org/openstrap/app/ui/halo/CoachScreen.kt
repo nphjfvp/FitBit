@@ -113,7 +113,7 @@ private const val TODAY_LINES = 4
 private fun ChatGroup(vm: CoachViewModel) {
     val history by vm.history.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
-    val onSend = vm::send
+    val onSend: (String) -> Unit = { vm.send(it) }
     var text by rememberSaveable { mutableStateOf("") }
     PageGroup(heading = stringResource(R.string.halo_coach_chat_group)) {
         val shown = history.filter { it.role == "user" || it.role == "tool" || !it.text.isNullOrBlank() }

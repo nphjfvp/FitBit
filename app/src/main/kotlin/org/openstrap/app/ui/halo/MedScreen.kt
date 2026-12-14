@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
 
 /** The Elvanse planner, opened from the Halo page: today's log, the modelled curve, and what the body showed. */
 @Composable
-internal fun MedScreen(vm: MedViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
+internal fun MedScreen(vm: MedViewModel, contentPadding: PaddingValues, onBack: () -> Unit, onCurves: () -> Unit = {}) {
     BackHandler(onBack = onBack)
     val state by vm.state.collectAsStateWithLifecycle()
     val blocked by vm.blocked.collectAsStateWithLifecycle()
@@ -55,7 +55,7 @@ internal fun MedScreen(vm: MedViewModel, contentPadding: PaddingValues, onBack: 
         blocked?.let { item { HaloBanner(BannerKind.Warn, stringResource(R.string.halo_med_blocked, it)) } }
         if (s == null) return@HaloPageList
         item { LogGroup(s, vm::take, vm::remove) }
-        item { CurveGroup(s) }
+        item { CurveGroup(s, onCurves) }
         item { BodyGroup(s) }
         item {
             PageGroup(
@@ -90,13 +90,14 @@ private fun LogGroup(s: MedState, onTake: (Kind, Int) -> Unit, onRemove: (MedPla
 }
 
 @Composable
-private fun CurveGroup(s: MedState) {
+private fun CurveGroup(s: MedState, onCurves: () -> Unit) {
     PageGroup(heading = stringResource(R.string.halo_med_curve_group), footnote = stringResource(R.string.halo_med_curve_note)) {
+        NavRow(stringResource(R.string.halo_curves_open), onClick = onCurves, divider = false)
         val d = s.day
         if (d == null) {
             HaloNote(stringResource(R.string.halo_med_curve_none))
         } else {
-            NavRow(stringResource(R.string.halo_med_onset), timeText(d.onset), divider = false)
+            NavRow(stringResource(R.string.halo_med_onset), timeText(d.onset))
             NavRow(
                 stringResource(R.string.halo_med_peak),
                 stringResource(R.string.halo_med_peak_value, timeText(d.peak), percent(d.peakLevel)),

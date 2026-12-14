@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
 import org.openstrap.app.halo.Coach
@@ -57,14 +58,21 @@ class CoachViewModel(
     /** The data as it would be sent now, while shown. */
     val sent: StateFlow<String?> = _sent.asStateFlow()
 
-    fun send(text: String) {
+    /** The day's curves the user asked about from the curves page ([org.openstrap.app.halo.Curves.json]), kept for the follow-ups. */
+    private var curves: String? = null
+
+    fun send(text: String, curves: String? = null) {
         if (_busy.value || text.isBlank()) return
+        if (curves != null) this.curves = curves
         _busy.value = true
         _error.value = null
         viewModelScope.launch(work) {
             val asked = settings.coachHistory.first() + Coach.Msg("user", text.trim())
             settings.setCoachHistory(asked)
-            val data = catching { context() }.getOrDefault("{}")
+            val shown = this@CoachViewModel.curves
+            val data = catching { context() }.getOrDefault("{}").let { d ->
+                shown?.let { c -> runCatching { JSONObject(d).put("curves_shown", JSONObject(c)).toString(2) }.getOrNull() } ?: d
+            }
             // Only the recent turns go out, from a question on, so no tool answer is cut from its call.
             val recent = asked.takeLast(SENT_TURNS).dropWhile { it.role != "user" }
             val added = catching { agent.ask(system(data), recent) }
