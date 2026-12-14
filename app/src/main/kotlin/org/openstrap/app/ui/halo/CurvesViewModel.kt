@@ -24,7 +24,7 @@ import java.time.ZoneId
 class CurvesViewModel(
     settings: HaloSettings,
     /** Heart rate minutes from the first epoch second to the second. */
-    private val load: suspend (Long, Long) -> List<MedPlan.Beat>,
+    load: suspend (Long, Long) -> List<MedPlan.Beat>,
     private val clock: Clock = Clock.systemDefaultZone(),
     private val zone: ZoneId = ZoneId.systemDefault(),
     work: CoroutineDispatcher = Dispatchers.IO,

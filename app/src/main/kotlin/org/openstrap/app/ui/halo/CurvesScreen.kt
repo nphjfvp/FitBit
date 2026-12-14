@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +57,7 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /** A curve that can be laid over the others, in its colour. */
-internal enum class CurveLine(val color: Color) {
+private enum class CurveLine(val color: Color) {
     Heart(MetricColors.heart),
     Elvanse(MetricColors.sleepRem),
     Caffeine(MetricColors.sleepAwake),
@@ -161,10 +162,10 @@ private fun AskGroup(vm: CurvesViewModel, coach: CoachViewModel, onCoach: () -> 
 
 /** Faint rows at a quarter, half and three quarters, and columns every six hours. */
 private fun DrawScope.grid() {
-    for (k in 1..3) {
-        val y = size.height * k / 4
+    for (k in 1 until GRID_PARTS) {
+        val y = size.height * k / GRID_PARTS
         drawLine(ChartInk.Grid, Offset(0f, y), Offset(size.width, y), ChartInk.HAIRLINE_DP.dp.toPx())
-        val x = size.width * k / 4
+        val x = size.width * k / GRID_PARTS
         drawLine(ChartInk.Grid, Offset(x, 0f), Offset(x, size.height), ChartInk.HAIRLINE_DP.dp.toPx())
     }
 }
@@ -212,6 +213,7 @@ private fun readout(day: Curves.Day, i: Int, lines: List<CurveLine>): String {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun lineName(line: CurveLine) = stringResource(
     when (line) {
         CurveLine.Heart -> R.string.halo_curves_heart
@@ -226,3 +228,4 @@ private const val CHART_DP = 240
 private const val STROKE_DP = 2
 private const val TICK_DP = 10
 private const val PERCENT = 100
+private const val GRID_PARTS = 4
