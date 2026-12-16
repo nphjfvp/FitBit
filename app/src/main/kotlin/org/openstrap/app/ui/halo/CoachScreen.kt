@@ -223,6 +223,8 @@ private fun SetupGroup(vm: CoachViewModel) {
     val hasKey by vm.hasKey.collectAsStateWithLifecycle()
     val models by vm.models.collectAsStateWithLifecycle()
     var key by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf("") }
+    var typed by rememberSaveable { mutableStateOf("") }
     PageGroup(heading = stringResource(R.string.halo_coach_setup_group), footnote = stringResource(R.string.halo_coach_setup_note)) {
         val venice = provider == Coach.Provider.Venice
         NavRow(
@@ -250,8 +252,28 @@ private fun SetupGroup(vm: CoachViewModel) {
         )
         NavRow(stringResource(R.string.halo_coach_model), model ?: stringResource(R.string.halo_coach_model_none))
         if (hasKey) ActionRow(stringResource(R.string.halo_coach_models_load), vm::loadModels)
-        models?.forEach { m ->
-            ActionRow(if (m.vision) stringResource(R.string.halo_coach_model_vision, m.id) else m.id, { vm.setModel(m.id) })
+        models?.let { all ->
+            PageField(filter, { filter = it }, label = null, placeholder = stringResource(R.string.halo_coach_models_filter))
+            // Only a page of matches: OpenRouter lists hundreds, too many rows for one block of the page.
+            val hits = all.filter { it.id.contains(filter.trim(), ignoreCase = true) }
+            for (m in hits.take(MODELS_SHOWN)) {
+                ActionRow(if (m.vision) stringResource(R.string.halo_coach_model_vision, m.id) else m.id, { vm.setModel(m.id) })
+            }
+            if (hits.size > MODELS_SHOWN) HaloNote(stringResource(R.string.halo_coach_models_more, hits.size - MODELS_SHOWN))
         }
+        PageField(
+            typed, { typed = it }, label = null, placeholder = stringResource(R.string.halo_coach_model_manual),
+            modifier = Modifier.padding(top = Space.S8),
+        )
+        ActionRow(
+            stringResource(R.string.halo_coach_model_use),
+            {
+                vm.setModel(typed.trim())
+                typed = ""
+            },
+            enabled = typed.isNotBlank(),
+        )
     }
 }
+
+private const val MODELS_SHOWN = 30

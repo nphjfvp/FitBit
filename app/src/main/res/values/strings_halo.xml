@@ -302,4 +302,8 @@
     <string name="halo_curves_ask_quick">Wie haben Lisdex und Koffein heute meinen Puls beeinflusst?</string>
     <string name="halo_curves_ask_hint">Deine Frage zu diesen Kurven</string>
     <string name="halo_search_curves">Kurven, Graph, Diagramm, übereinander, Puls, Herzschlag, Lisdex, Elvanse, Koffein, Kaffee, Verlauf, chart</string>
+    <string name="halo_coach_models_filter">Modelle durchsuchen, etwa claude, gpt oder gemini</string>
+    <string name="halo_coach_models_more">%1$d weitere, Suche eingrenzen.</string>
+    <string name="halo_coach_model_manual">Modell-ID von Hand, etwa anthropic/claude-sonnet-4.5</string>
+    <string name="halo_coach_model_use">Dieses Modell nehmen</string>
 </resources>

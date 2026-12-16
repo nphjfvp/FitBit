@@ -109,6 +109,7 @@ class CoachViewModel(
     }
 
     fun setModel(id: String) {
+        if (id.isBlank()) return
         _models.value = null
         viewModelScope.launch { settings.setCoachModel(id) }
     }
