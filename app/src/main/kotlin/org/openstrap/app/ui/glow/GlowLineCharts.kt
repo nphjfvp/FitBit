@@ -343,7 +343,7 @@ fun PlainLine(
     smooth: Boolean = true,
     dots: LineDots = LineDots.None,
     stroke: Dp = 2.5.dp,
-    days: List<Long>? = null,
+    days: LongArray? = null,
 ) {
     val points = values.withIndex().mapNotNull { (i, v) -> v?.let { i to it } }
     if (points.size < 2) return
@@ -384,7 +384,7 @@ fun PlainLine(
 }
 
 /** How far along a line of [count] readings the one at [i] stands, 0 to 1: by its day when [days] has more than one. */
-internal fun lineShare(i: Int, count: Int, days: List<Long>?): Float {
+internal fun lineShare(i: Int, count: Int, days: LongArray?): Float {
     val span = days?.let { it.last() - it.first() } ?: 0
     return if (days != null && span > 0) (days[i] - days.first()).toFloat() / span else i / (count - 1f)
 }

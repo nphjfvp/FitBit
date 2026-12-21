@@ -3,6 +3,7 @@
 package org.openstrap.app.ui.halo
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,8 @@ import org.openstrap.app.R
 import org.openstrap.app.halo.Blood
 import org.openstrap.app.halo.HealthCheck.Pattern
 import org.openstrap.app.halo.MedPlan.Kind
+import org.openstrap.app.halo.spanText
+import org.openstrap.app.halo.tipText
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.device.PageRowKeys
 import org.openstrap.app.ui.glow.BannerKind
@@ -69,6 +72,7 @@ internal fun JournalScreen(
     HaloPageList(contentPadding) {
         item { header() }
         blocked?.let { item { HaloBanner(BannerKind.Warn, stringResource(R.string.halo_med_blocked, it)) } }
+        item { MorningCard(models.halo) }
         item { MedTiles(models.med) { onOpen(PageRowKeys.MED) } }
         item { GymCard(models.lifts) { onOpen(PageRowKeys.LIFTS) } }
         item { ReviewRows(models, onOpen) }
@@ -80,6 +84,20 @@ internal fun JournalScreen(
                     onClick = { onOpen(PageRowKeys.HALO) }, divider = false,
                 )
             }
+        }
+    }
+}
+
+/** What could go better: one thing each about the last day, weeks and month. */
+@Composable
+private fun MorningCard(vm: HaloViewModel) {
+    val tips by vm.tips.collectAsStateWithLifecycle()
+    val shown = tips ?: return
+    HaloCard(title = { HaloTitle(stringResource(R.string.halo_morning_title)) }) {
+        if (shown.isEmpty()) HaloNote(stringResource(R.string.halo_morning_fine))
+        for (h in shown) Column {
+            Text(spanText(h.span), color = GlowType.noteColor, style = GlowType.secondary)
+            Text(tipText(h), color = Color.White, style = GlowType.body)
         }
     }
 }

@@ -4,7 +4,8 @@ import org.json.JSONObject
 
 /**
  * What a backup carries of [HaloSettings], by its keys. Left out: the coach's API key (only this phone's keystore opens
- * it), the gym's place and visits (they need a permission given on this phone) and the strap's alarm slot.
+ * it), the gym's place and visits (they need a permission given on this phone) the strap's alarm slot
+ * and what was already told today.
  */
 object HaloBackup {
     const val LIFTS = "lifts"
@@ -12,11 +13,12 @@ object HaloBackup {
     const val MED_LOG = "med_log"
     const val MUSCLES = "muscles"
     val TEXTS = setOf(
-        LIFTS, BLOOD, MED_LOG, MUSCLES, "smart_alarm", "time_buzz", "health_marks", "coach_provider", "coach_model", "coach_history", "coach_notes",
+        LIFTS, BLOOD, MED_LOG, MUSCLES, "smart_alarm", "time_buzz", "health_marks",
+        "coach_provider", "coach_model", "coach_history", "coach_notes",
     )
     val NUMBERS = setOf("workout_threshold", "med_dose", "med_max", "lifts_rest")
-    val SWITCHES = setOf("move_reminder", "find_phone")
-    val LEFT_OUT = setOf("coach_key", "gym", "gym_visits", "backup_alarm_index")
+    val SWITCHES = setOf("move_reminder", "find_phone", "morning_tip")
+    val LEFT_OUT = setOf("coach_key", "gym", "gym_visits", "backup_alarm_index", "morning_sent")
 
     private fun carries(key: String, value: Any?) = when (value) {
         is String -> key in TEXTS

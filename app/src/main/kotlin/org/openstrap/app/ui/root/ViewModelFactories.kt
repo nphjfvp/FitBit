@@ -89,7 +89,7 @@ internal object ViewModelFactories {
             HaloViewModel(c.haloSettings, c.halo, c.gym, loadRecovery = {
                 val today = Today.on(java.time.Clock.systemDefaultZone())
                 RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
-            })
+            }, loadTips = { c.morning.tips(it) })
         }
     }
 

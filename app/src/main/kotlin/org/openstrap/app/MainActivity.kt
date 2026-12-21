@@ -214,6 +214,10 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_OPEN_RECAP)
             navRequests.send(NavRequest.OpenRecap)
         }
+        intent.getStringExtra(EXTRA_OPEN_JOURNAL)?.let { row ->
+            intent.removeExtra(EXTRA_OPEN_JOURNAL)
+            navRequests.send(NavRequest.OpenJournal(row))
+        }
         if (intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)) {
             intent.removeExtra(EXTRA_OPEN_UPDATES)
             navRequests.send(NavRequest.OpenUpdates)
@@ -269,6 +273,9 @@ class MainActivity : ComponentActivity() {
 
         /** True opens last week's recap over the tab showing: the weekly recap notification's tap. */
         const val EXTRA_OPEN_RECAP = "open_recap"
+
+        /** Opens the journal tab, with the page of this row key over it unless it's empty: Halo's own notifications. */
+        const val EXTRA_OPEN_JOURNAL = "open_journal"
 
         /** True opens the Updates page over the tab showing: an update notification's tap. */
         const val EXTRA_OPEN_UPDATES = "open_updates"

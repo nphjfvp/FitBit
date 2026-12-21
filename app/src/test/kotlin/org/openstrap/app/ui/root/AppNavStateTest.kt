@@ -245,6 +245,17 @@ class AppNavStateTest {
         assertEquals(listOf(Page.Strap), nav.pages)
     }
 
+    @Test
+    fun `a journal request opens the tab, and the page it names`() {
+        val nav = AppNavState(AppNavState.Snapshot(pages = listOf(Page.Strap)))
+        nav.apply(NavRequest.OpenJournal(""), recording = false, firmwareInstalling = true)
+        assertEquals(listOf(Page.Strap), nav.pages)
+        nav.apply(NavRequest.OpenJournal(""), recording = false, firmwareInstalling = false)
+        assertEquals(Tab.Journal to emptyList<Page>(), nav.current to nav.pages)
+        nav.apply(NavRequest.OpenJournal(Page.Lifts.row!!), recording = false, firmwareInstalling = false)
+        assertEquals(listOf(Page.Lifts), nav.pages)
+    }
+
     private val scope = object : SaverScope {
         override fun canBeSaved(value: Any) = true
     }

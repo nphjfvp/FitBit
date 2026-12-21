@@ -14,7 +14,7 @@ object Muscles {
     data class Trained(val main: Muscle, val also: Set<Muscle> = emptySet())
 
     const val WEEKLY_SETS = 10
-    const val WEEK_DAYS = 7L
+    private const val WEEK_DAYS = 7L
     private const val HELPS = 0.5
 
     /** The first one found in a name decides, so the special names stand before the ordinary ones they contain. */
@@ -60,12 +60,13 @@ object Muscles {
         return sums
     }
 
-    /** The muscles with under half of [WEEKLY_SETS] in the week up to [today]; none before the log is a week old. */
-    fun short(history: List<Lifts.Workout>, today: LocalDate, own: Map<String, Muscle> = emptyMap()): List<Muscle> {
-        val from = today.minusDays(WEEK_DAYS - 1)
-        if (history.none { it.date < from }) return emptyList()
-        return sets(history, from..today, own).filterValues { it < WEEKLY_SETS / 2.0 }.keys.toList()
-    }
+    /** [sets] a week, over the [weeks] up to [today]. */
+    fun weekly(history: List<Lifts.Workout>, today: LocalDate, weeks: Int, own: Map<String, Muscle> = emptyMap()): Map<Muscle, Double> =
+        sets(history, today.minusDays(weeks * WEEK_DAYS - 1)..today, own).mapValues { it.value / weeks }
+
+    /** The muscles with under half of [WEEKLY_SETS] in [weekly], the fewest sets first. */
+    fun short(weekly: Map<Muscle, Double>): List<Muscle> =
+        weekly.entries.filter { it.value < WEEKLY_SETS / 2.0 }.sortedBy { it.value }.map { it.key }
 
     /** The picks as stored: the exercise's name in lower case to the muscle's. */
     fun format(own: Map<String, Muscle>): String = JSONObject(own.mapValues { it.value.name }).toString()

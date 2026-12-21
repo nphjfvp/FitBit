@@ -27,6 +27,7 @@ import org.openstrap.app.R
 import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.Muscles
 import org.openstrap.app.halo.Muscles.Muscle
+import org.openstrap.app.halo.label
 import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
@@ -50,9 +51,7 @@ internal fun MusclesCard(vm: LiftsViewModel) {
     val own by vm.muscles.collectAsStateWithLifecycle()
     var weeks by rememberSaveable { mutableIntStateOf(1) }
     val today = vm.today()
-    val sets = remember(log, own, weeks, today) {
-        Muscles.sets(log.orEmpty(), today.minusDays(weeks * Muscles.WEEK_DAYS - 1)..today, own).mapValues { it.value / weeks }
-    }
+    val sets = remember(log, own, weeks, today) { Muscles.weekly(log.orEmpty(), today, weeks, own) }
     val unknown = remember(log, own) { Lifts.names(log.orEmpty()).filter { Muscles.trained(it, own) == null } }
     HaloCard(title = { HaloTitle(stringResource(R.string.halo_muscles_title)) }) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
@@ -61,10 +60,10 @@ internal fun MusclesCard(vm: LiftsViewModel) {
             )
         }
         for ((m, n) in sets) MuscleRow(m, n)
-        val short = sets.filterValues { it < Muscles.WEEKLY_SETS / 2.0 }.keys
+        val short = Muscles.short(sets)
         HaloNote(
             if (short.isEmpty()) stringResource(R.string.halo_muscles_fine)
-            else stringResource(R.string.halo_muscles_short, musclesText(short)),
+            else stringResource(R.string.halo_muscles_short, musclesText(short.take(SHORT_SHOWN))),
         )
         if (unknown.isNotEmpty()) HaloNote(stringResource(R.string.halo_muscles_unknown, unknown.joinToString()))
         HaloNote(stringResource(R.string.halo_muscles_note, Muscles.WEEKLY_SETS))
@@ -122,25 +121,13 @@ internal fun MuscleGroup(vm: LiftsViewModel, exercise: String) {
 
 @Composable
 @ReadOnlyComposable
-internal fun musclesText(muscles: Collection<Muscle>): String {
+private fun musclesText(muscles: Collection<Muscle>): String {
     val names = muscles.map { stringResource(it.label) }
     return names.joinToString()
 }
 
-private val Muscle.label get() = when (this) {
-    Muscle.Chest -> R.string.halo_muscle_chest
-    Muscle.Back -> R.string.halo_muscle_back
-    Muscle.Shoulders -> R.string.halo_muscle_shoulders
-    Muscle.Biceps -> R.string.halo_muscle_biceps
-    Muscle.Triceps -> R.string.halo_muscle_triceps
-    Muscle.Quads -> R.string.halo_muscle_quads
-    Muscle.Hamstrings -> R.string.halo_muscle_hamstrings
-    Muscle.Glutes -> R.string.halo_muscle_glutes
-    Muscle.Calves -> R.string.halo_muscle_calves
-    Muscle.Core -> R.string.halo_muscle_core
-}
-
 private const val MONTH_WEEKS = 4
+private const val SHORT_SHOWN = 3
 private const val NAME_WIDTH = 116
 private const val SETS_WIDTH = 32
 private const val BAR_HEIGHT = 6

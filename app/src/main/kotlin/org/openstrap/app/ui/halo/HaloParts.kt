@@ -130,7 +130,7 @@ internal fun SaveButtons(onDismiss: () -> Unit, enabled: Boolean = true, onSave:
 @Composable
 internal fun DatedLine(days: List<LocalDate>, values: List<Float>, color: Color, height: Dp, modifier: Modifier = Modifier) {
     Column(modifier, Arrangement.spacedBy(Space.S4)) {
-        PlainLine(values, color, height, dots = LineDots.Ends, days = days.map { it.toEpochDay() })
+        PlainLine(values, color, height, dots = LineDots.Ends, days = LongArray(days.size) { days[it].toEpochDay() })
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             for (d in listOf(days.first(), days.last())) Text(d.format(DAY), color = GlowType.noteColor, style = GlowType.secondary)
         }

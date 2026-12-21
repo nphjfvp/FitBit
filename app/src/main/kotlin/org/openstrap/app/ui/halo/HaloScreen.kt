@@ -61,6 +61,7 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
     val error by vm.error.collectAsStateWithLifecycle()
     val move by vm.moveReminder.collectAsStateWithLifecycle()
     val findPhone by vm.findPhone.collectAsStateWithLifecycle()
+    val morning by vm.morningTip.collectAsStateWithLifecycle()
     val gesture by vm.gesture.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<HaloSheetKind?>(null) }
     val context = LocalContext.current
@@ -89,7 +90,9 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
                 onClearGym = vm::clearGym, onAllowAlways = openAppSettings,
             )
         }
-        item { ExtrasGroup(move, findPhone, gesture, vm::setMoveReminder, vm::setFindPhone, vm::gestureTest) }
+        item {
+            ExtrasGroup(move, findPhone, morning, gesture, vm::setMoveReminder, vm::setFindPhone, vm::setMorningTip, vm::gestureTest)
+        }
     }
 }
 

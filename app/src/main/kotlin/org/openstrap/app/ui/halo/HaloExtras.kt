@@ -27,14 +27,17 @@ enum class GesturePhase(val text: Int) {
 internal fun ExtrasGroup(
     move: Boolean,
     findPhone: Boolean,
+    morning: Boolean,
     gesture: GestureTestState?,
     onMove: (Boolean) -> Unit,
     onFindPhone: (Boolean) -> Unit,
+    onMorning: (Boolean) -> Unit,
     onGestureTest: () -> Unit,
 ) {
     PageGroup(heading = stringResource(R.string.halo_extras_group), footnote = stringResource(R.string.halo_extras_note)) {
         SwitchRow(stringResource(R.string.halo_move_on), stringResource(R.string.halo_move_note), move, onMove, divider = false)
         SwitchRow(stringResource(R.string.halo_find_on), stringResource(R.string.halo_find_note), findPhone, onFindPhone)
+        SwitchRow(stringResource(R.string.halo_morning_on), stringResource(R.string.halo_morning_note), morning, onMorning)
         if (gesture == null || gesture.phase == GesturePhase.Done) ActionRow(stringResource(R.string.halo_gesture_start), onGestureTest)
         gesture?.let { t ->
             NoteInRows(if (t.phase == GesturePhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))

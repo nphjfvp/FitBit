@@ -51,6 +51,7 @@ import org.openstrap.app.halo.HaloScheduler
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.halo.MorningAdvice
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
 import org.openstrap.app.testing.ComposeRules
@@ -119,6 +120,7 @@ class HaloPagesTest {
         HaloViewModel(
             settings, HaloScheduler(app, settings, strap, dao, workout, scope), GymTracker(app, settings, strap, dao, workout, max, scope),
             { recovery() },
+            { MorningAdvice(app, settings, strap, { recovery() }, ::steps, scope).tips(it) },
         )
     }
 
@@ -150,15 +152,16 @@ class HaloPagesTest {
                 FloatingNavBar(tabItems(), Tab.entries.indexOf(Tab.Journal), {}, Modifier.align(Alignment.BottomCenter), HazeState())
             }
         }
-        shoot("journal", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
+        shoot("journal", "Heute besser machen", "Letzter Tag", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
         shoot("med", "Elvanse-Planer") { MedScreen(med, pad, {}) }
         shoot("health", "Gesundheits-Check") { HealthScreen(halo, pad) {} }
         shoot("blood", "Blutwerte", "Ferritin") { BloodScreen(blood, pad) {} }
+        shoot("blood-open", "Referenz", tap = "Ferritin") { BloodScreen(blood, pad) {} }
         shoot("curves", "Kurven") { CurvesScreen(curves, coach, pad, {}, {}) }
         shoot("coach-setup") { CoachScreen(coach, pad) {} }
         shoot("coach-today") { TodayCoach(coach, {}) }
         shoot("coach-chat", "Wie war meine Nacht?") { Box(Modifier.height(PHONE_H.dp)) { CoachChat(coach, pad, {}, {}) } }
-        shoot("settings", "Smarter Wecker") { HaloScreen(halo, pad) {} }
+        shoot("settings", "Smarter Wecker", "Morgen-Tipp") { HaloScreen(halo, pad) {} }
         runBlocking {
             settings.setSmartAlarm(SmartAlarmConfig(enabled = true, days = 0b0011111))
             settings.setTimeBuzz(TimeBuzzConfig(enabled = true))
@@ -273,6 +276,10 @@ class HaloPagesTest {
     /** A heart rate a minute: a slow wave of the day, up to now. */
     private fun beats(from: Long, to: Long) =
         (from until minOf(to, now) step 60).map { MedPlan.Beat(it, (72 + 14 * sin((it - from) / 9_000.0)).toInt(), 0) }
+
+    /** Enough steps on every day but yesterday. */
+    private fun steps(from: LocalDate, to: LocalDate) =
+        generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.associateWith { if (it == TODAY.minusDays(1)) 3_200 else 9_400 }
 
     /** Sixty ordinary nights, the last two with a raised heart rate and a warmer skin. */
     private fun recovery(): RecoveryResult {

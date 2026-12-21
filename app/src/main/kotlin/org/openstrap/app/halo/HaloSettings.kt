@@ -54,6 +54,8 @@ class HaloSettings(context: Context) {
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
     private val moveKey = booleanPreferencesKey("move_reminder")
     private val findPhoneKey = booleanPreferencesKey("find_phone")
+    private val morningKey = booleanPreferencesKey("morning_tip")
+    private val morningSentKey = intPreferencesKey("morning_sent")
     private val healthMarksKey = stringPreferencesKey("health_marks")
     private val medLogKey = stringPreferencesKey(HaloBackup.MED_LOG)
     private val medDoseKey = intPreferencesKey("med_dose")
@@ -215,6 +217,20 @@ class HaloSettings(context: Context) {
 
     suspend fun setFindPhone(on: Boolean) {
         store.edit { it[findPhoneKey] = on }
+    }
+
+    /** The notification with [Morning]'s advice, on unless turned off. */
+    val morningTip: Flow<Boolean> = read { it[morningKey] ?: true }
+
+    suspend fun setMorningTip(on: Boolean) {
+        store.edit { it[morningKey] = on }
+    }
+
+    /** The day the morning's notification last came, as its epoch day. */
+    val morningSent: Flow<Int?> = read { it[morningSentKey] }
+
+    suspend fun setMorningSent(day: Int) {
+        store.edit { it[morningSentKey] = day }
     }
 
     val smartAlarm: Flow<SmartAlarmConfig> = read { p -> p[smartAlarmKey]?.let(::smartAlarmOf) ?: SmartAlarmConfig() }

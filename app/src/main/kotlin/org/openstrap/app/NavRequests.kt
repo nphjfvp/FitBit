@@ -32,6 +32,9 @@ sealed interface NavRequest {
     /** Last week's recap: the weekly recap notification. */
     data object OpenRecap : NavRequest
 
+    /** The journal tab, with the page of its [row] over it when that names one: Halo's own notifications. */
+    data class OpenJournal(val row: String) : NavRequest
+
     /** The Updates page: an update notification. */
     data object OpenUpdates : NavRequest
 

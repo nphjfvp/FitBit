@@ -60,11 +60,11 @@ class MusclesTest {
         assertEquals(0.0, sets.getValue(Muscle.Quads), 0.0)
     }
 
-    @Test fun `the short ones are those with under half the weekly sets, once a week is logged`() {
-        val old = Workout(1, day.minusDays(20), emptyList(), end = 2)
-        val w = Workout(3, day, listOf(Exercise("Beinpresse", List(6) { Lift(Kind.Normal, 100.0, 10) })), end = 4)
-        assertEquals(emptyList<Muscle>(), Muscles.short(listOf(w), day))
-        val short = Muscles.short(listOf(old, w), day)
-        assertEquals(Muscle.entries - Muscle.Quads, short)
+    @Test fun `the short ones are those with under half the weekly sets`() {
+        val w = Workout(3, day.minusDays(6), listOf(Exercise("Beinpresse", List(6) { Lift(Kind.Normal, 100.0, 10) })), end = 4)
+        // Six for the quads, three for the glutes that help.
+        val none = Muscle.entries - Muscle.Quads - Muscle.Glutes
+        assertEquals("fewest first", none + Muscle.Glutes, Muscles.short(Muscles.weekly(listOf(w), day, weeks = 1)))
+        assertEquals("half as many over two", none + Muscle.Glutes + Muscle.Quads, Muscles.short(Muscles.weekly(listOf(w), day, weeks = 2)))
     }
 }

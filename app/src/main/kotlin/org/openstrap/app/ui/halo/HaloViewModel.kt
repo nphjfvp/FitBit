@@ -19,6 +19,7 @@ import org.openstrap.app.halo.GymTracker
 import org.openstrap.app.halo.HaloScheduler
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.HealthCheck
+import org.openstrap.app.halo.Morning
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
@@ -34,6 +35,8 @@ class HaloViewModel(
     private val gym: GymTracker,
     /** Today's recovery model, for the health check's nights and loads. */
     private val loadRecovery: suspend () -> RecoveryResult? = { null },
+    /** The morning's advice from that model ([org.openstrap.app.halo.MorningAdvice.tips]). */
+    private val loadTips: suspend (RecoveryResult) -> List<Morning.Hint>? = { null },
     /** Where the recovery model runs: it reads months of rows. */
     private val work: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
@@ -44,6 +47,8 @@ class HaloViewModel(
     val moveReminder: StateFlow<Boolean> = settings.moveReminder.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val findPhone: StateFlow<Boolean> = settings.findPhone.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val morningTip: StateFlow<Boolean> = settings.morningTip.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     private val _gesture = MutableStateFlow<GestureTestState?>(null)
 
     /** The gesture test's phase while it runs, Done after it, null before. */
@@ -51,9 +56,18 @@ class HaloViewModel(
 
     private val recovery = MutableStateFlow<RecoveryResult?>(null)
 
-    /** Reads the nights for the health check anew: the view model outlives the night. */
+    private val _tips = MutableStateFlow<List<Morning.Hint>?>(null)
+
+    /** What could go better today, empty when nothing stands out; null while loading or without enough nights. */
+    val tips: StateFlow<List<Morning.Hint>?> = _tips.asStateFlow()
+
+    /** Reads the nights for the health check and the advice anew: the view model outlives the night. */
     fun refreshHealth() {
-        viewModelScope.launch(work) { recovery.value = catching { loadRecovery() }.getOrNull() ?: recovery.value }
+        viewModelScope.launch(work) {
+            val r = catching { loadRecovery() }.getOrNull() ?: return@launch
+            recovery.value = r
+            _tips.value = catching { loadTips(r) }.getOrNull()
+        }
     }
 
     /** The health check over the model's nights, the marks given so far, and the newest night's day; null while loading. */
@@ -87,6 +101,8 @@ class HaloViewModel(
     fun clearGym() = launch { gym.clearGym() }
 
     fun setMoveReminder(on: Boolean) = launch { settings.setMoveReminder(on) }
+
+    fun setMorningTip(on: Boolean) = launch { settings.setMorningTip(on) }
 
     fun setFindPhone(on: Boolean) = launch { settings.setFindPhone(on) }
 

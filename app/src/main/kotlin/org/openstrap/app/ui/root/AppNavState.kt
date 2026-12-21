@@ -340,6 +340,11 @@ class AppNavState(initial: Snapshot = Snapshot()) {
             }
             NavRequest.OpenStrap -> over(Page.Strap, listOf(Page.Strap), firmwareInstalling)
             NavRequest.OpenRecap -> over(Page.WeeklyRecap, listOf(Page.You, Page.GoalsAndBests, Page.WeeklyRecap), firmwareInstalling)
+            is NavRequest.OpenJournal -> if (pages.isEmpty() || closePages(firmwareInstalling)) {
+                setAllMetrics(false)
+                select(Tab.Journal)
+                Page.entries.firstOrNull { it.row == request.row }?.let(::openPage)
+            }
             NavRequest.OpenUpdates -> over(Page.Updates, listOf(Page.You, Page.Updates), firmwareInstalling)
             NavRequest.ShowWorkout -> Unit
         }
