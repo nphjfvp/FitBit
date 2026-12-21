@@ -28,9 +28,9 @@ object MedPlan {
     data class Intake(val at: Long, val kind: Kind, val mg: Int)
 
     /**
-     * Today's modelled curve: when it starts to work ([onset], null when it never gets that high), its [peak] and [peakLevel], when it starts [fading]
-     * (below 80 % of the peak), its level at bedtime against a day with one full dose at the same first time
-     * ([usualBedLevel]), and the [caffeineStop].
+     * Today's modelled curve: when today's doses start to work ([onset], null when they never get that high), its [peak]
+     * and [peakLevel], when it starts [fading] (below 80 % of the peak), its level at bedtime against a day with one
+     * full dose at the same first time ([usualBedLevel]), and the [caffeineStop].
      */
     data class Day(
         val onset: Long?,
@@ -99,21 +99,24 @@ object MedPlan {
         if (h <= 0) 0.0 else (if (i.mg > 0) i.mg else CUP_MG) * CAF_KA / (CAF_KA - CAF_KE) * (exp(-CAF_KE * h) - exp(-CAF_KA * h))
     }.toFloat()
 
-    /** Today's curve from today's [intakes]; null without Elvanse. [bedtime] is tonight's, in epoch seconds. */
-    fun day(intakes: List<Intake>, dose: Int, bedtime: Long): Day? {
+    /**
+     * Today's curve from today's [intakes] on top of what is left of those [before]; null without Elvanse today.
+     * [bedtime] is tonight's, in epoch seconds.
+     */
+    fun day(intakes: List<Intake>, dose: Int, bedtime: Long, before: List<Intake> = emptyList()): Day? {
         val doses = intakes.filter { it.kind == Kind.Elvanse }.takeIf { it.isNotEmpty() && dose > 0 } ?: return null
         val first = doses.minOf { it.at }
         val times = (first..first + SPAN_H * HOUR_S step STEP_S).toList()
-        val levels = times.map { level(doses, dose, it) }
+        val levels = times.map { level(before + doses, dose, it) }
         val top = levels.indices.maxBy { levels[it] }
         val stop = bedtime - CAFFEINE_STOP_S
         return Day(
-            onset = times.getOrNull(levels.indexOfFirst { it >= ONSET }),
+            onset = times.firstOrNull { level(doses, dose, it) >= ONSET },
             peak = times[top],
             peakLevel = levels[top],
             fading = times[(top until times.size).firstOrNull { levels[it] < levels[top] * FADING } ?: times.lastIndex],
-            bedLevel = level(doses, dose, bedtime),
-            usualBedLevel = level(listOf(Intake(first, Kind.Elvanse, dose)), dose, bedtime),
+            bedLevel = level(before + doses, dose, bedtime),
+            usualBedLevel = level(before + Intake(first, Kind.Elvanse, dose), dose, bedtime),
             caffeineStop = stop,
             lateCaffeine = intakes.any { it.kind == Kind.Caffeine && it.at > stop },
         )

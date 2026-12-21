@@ -94,7 +94,8 @@ object CoachContext {
         val e = JSONObject().put("dose_mg", dose).put("daily_max_mg", max ?: JSONObject.NULL)
             .put("log_last_days", JSONArray(days.map { d -> JSONObject().put("date", d.toString()).put("entries", entries(d)) }))
         val bedtime = MedPlan.bedtime(today, bed, zone)
-        MedPlan.day(byDay[today].orEmpty(), dose, bedtime)?.let { d ->
+        val before = byDay.filterKeys { it < today }.values.flatten()
+        MedPlan.day(byDay[today].orEmpty(), dose, bedtime, before)?.let { d ->
             e.put(
                 "curve_today_modelled",
                 JSONObject().put("onset", d.onset?.let { clock(it, zone) } ?: JSONObject.NULL)

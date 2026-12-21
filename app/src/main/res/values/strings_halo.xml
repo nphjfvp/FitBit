@@ -163,7 +163,7 @@
     <string name="halo_med_bed_value">%1$d %% einer Dosis, an einem normalen Tag %2$d %%</string>
     <string name="halo_med_caffeine_stop">Koffein bis</string>
     <string name="halo_med_caffeine_late">Koffein nach %s eingetragen. Das kann das Einschlafen verschieben.</string>
-    <string name="halo_med_curve_note">Gerechnet, nicht gemessen: Höhepunkt etwa 4 Stunden nach der Einnahme, Halbwertszeit etwa 10 Stunden (Studien zu Lisdexamfetamin), Koffein bis 8,8 Stunden vor dem Schlafen. Halo empfiehlt keine Dosis. Was du nimmst, entscheidest du mit deinem Arzt.</string>
+    <string name="halo_med_curve_note">Gerechnet, nicht gemessen, mit dem Rest vom Vortag: Höhepunkt etwa 4 Stunden nach der Einnahme, Halbwertszeit etwa 10 Stunden (Studien zu Lisdexamfetamin), Koffein bis 8,8 Stunden vor dem Schlafen. Halo empfiehlt keine Dosis. Was du nimmst, entscheidest du mit deinem Arzt.</string>
     <string name="halo_med_body_group">Was dein Körper zeigt</string>
     <string name="halo_med_felt">Puls nach der Einnahme</string>
     <string name="halo_med_felt_value">am höchsten nach %1$s h, %2$d bpm mehr, zurück nach %3$s h, %4$d Tage</string>

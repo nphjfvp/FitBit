@@ -97,9 +97,8 @@ class MedViewModel(
         val start = date.atStartOfDay(zone).toEpochSecond()
         val today = log.filter { it.at >= start && it.at < start + DAY_S }
         val bedtime = MedPlan.bedtime(date, d?.usualBed ?: FALLBACK_BED, zone)
-        return MedState(
-            today, dose, max, MedPlan.day(today, dose, bedtime), bedtime, MedPlan.level(log, dose, now), MedPlan.caffeine(log, now),
-        )
+        val curve = MedPlan.day(today, dose, bedtime, before = log.filter { it.at < start })
+        return MedState(today, dose, max, curve, bedtime, MedPlan.level(log, dose, now), MedPlan.caffeine(log, now))
     }
 
     private fun lessonsOf(log: List<Intake>, d: MedData): MedLessons {

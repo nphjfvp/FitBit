@@ -29,6 +29,18 @@ class MedPlanTest {
         assertTrue(d.bedLevel > d.usualBedLevel + 0.3f)
     }
 
+    @Test fun `what is left from yesterday counts in the peak and at bedtime, not in the onset`() {
+        val today = listOf(Intake(eight, Kind.Elvanse, 30))
+        val before = listOf(Intake(eight - 24 * h, Kind.Elvanse, 30))
+        val alone = MedPlan.day(today, 30, bed)!!
+        val d = MedPlan.day(today, 30, bed, before)!!
+        assertEquals(MedPlan.level(today + before, 30, d.peak), d.peakLevel, 0.001f)
+        assertEquals(MedPlan.level(today + before, 30, bed), d.bedLevel, 0.001f)
+        assertTrue(d.peakLevel > alone.peakLevel + 0.1f)
+        assertEquals(d.usualBedLevel, d.bedLevel, 0.001f)
+        assertEquals(alone.onset, d.onset)
+    }
+
     @Test fun `half a dose has no onset, it never gets that high`() {
         assertNull(MedPlan.day(listOf(Intake(eight, Kind.Elvanse, 15)), dose = 30, bedtime = bed)!!.onset)
     }
