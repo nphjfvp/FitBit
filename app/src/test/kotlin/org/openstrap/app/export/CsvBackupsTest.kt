@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -76,6 +77,19 @@ class CsvBackupsTest {
         assertEquals(BackupResult.Saved, oldPhone.exportSettings(json))
         assertEquals(BackupResult.Restored(0, settings = true, skipped = 0), newPhone.importSettings(json))
         assertEquals(7_500, newSettings.goals.first().steps)
+    }
+
+    @Test fun `Halo's settings go along, in a copy and alone`() = runBlocking {
+        val restored = mutableListOf<String>()
+        val halo = CsvBackups.Halo({ JSONObject().put("med_dose", 50) }, { restored += it.toString(); it.length() })
+        val phone = CsvBackups(context, oldDb, oldSettings, CsvExporter(oldDb.healthDao()), logged::add, halo = halo)
+        val zip = file("halo.zip")
+        phone.exportCsv(zip)
+        assertEquals(BackupResult.Restored(0, settings = true, skipped = 0), phone.importCsv(zip))
+        val json = file("halo.json")
+        phone.exportSettings(json)
+        assertEquals(BackupResult.Restored(0, settings = true, skipped = 0), phone.importSettings(json))
+        assertEquals(List(2) { """{"med_dose":50}""" }, restored)
     }
 
     @Test fun `a file that isn't a copy fails without throwing`() = runBlocking {

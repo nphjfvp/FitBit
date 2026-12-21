@@ -75,14 +75,14 @@ object SettingsBackup {
     /** Whether a backup carries [key]. */
     fun carries(key: String): Boolean = typeOf(key) != null
 
-    /** The backed-up keys of [values] as JSON; anything else in it is left out. */
-    fun toJson(values: Map<String, Any>): String {
+    /** The backed-up keys of [values] as JSON, anything else in it left out, with [halo]'s own settings beside them. */
+    fun toJson(values: Map<String, Any>, halo: JSONObject? = null): String {
         val settings = JSONObject()
         for ((key, v) in values) {
             val type = typeOf(key) ?: continue
             if (convert(v, type) != null) settings.put(key, v)
         }
-        return JSONObject().put("version", VERSION).put("settings", settings).toString(2)
+        return JSONObject().put("version", VERSION).put("settings", settings).put("halo", halo).toString(2)
     }
 
     /**
@@ -98,6 +98,9 @@ object SettingsBackup {
             }
         }
     }
+
+    /** Halo's own settings in [json], null when it has none (a backup from before they were in it). */
+    fun haloOf(json: String): JSONObject? = JSONObject(json).optJSONObject("halo")
 
     /** What a restore writes: the settings this phone has never set ([present] are the keys it has). */
     fun missing(backup: Map<String, Any>, present: Set<String>): Map<String, Any> = backup.filterKeys { it !in present }

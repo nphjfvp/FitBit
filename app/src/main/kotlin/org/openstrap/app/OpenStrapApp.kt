@@ -78,7 +78,10 @@ class AppContainer(val app: Application) {
     )
     /** Save a copy, Restore and automatic backup's zip. What a restore couldn't do goes to Diagnostics. */
     val backups: org.openstrap.app.data.BackupRepository =
-        org.openstrap.app.export.CsvBackups(app, database, settings, csv, log = { (strap as? StrapManager)?.log(it) })
+        org.openstrap.app.export.CsvBackups(
+            app, database, settings, csv, log = { (strap as? StrapManager)?.log(it) },
+            halo = org.openstrap.app.export.CsvBackups.Halo(haloSettings::backup, haloSettings::restore),
+        )
     /**
      * Today's steps with the strap's live counter on top: one anchor, so Today and the widgets count alike (audit A5).
      * It follows the strap's readings to know the day each came on.

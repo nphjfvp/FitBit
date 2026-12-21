@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 
@@ -18,13 +19,30 @@ private val Context.haloStore by preferencesDataStore(name = "halo")
 data class GymPlace(val latitude: Double, val longitude: Double)
 
 /**
- * Halo's own settings, in their own DataStore beside unstrap's.
+ * Halo's own settings, in their own DataStore beside unstrap's. A new key also goes into [HaloBackup].
  */
 // One getter and setter per Halo setting.
 @Suppress("TooManyFunctions")
-// shortcut: halo settings are not part of unstrap's settings backup; add their keys to SettingsKeys if backups should carry them.
 class HaloSettings(context: Context) {
     private val store = context.haloStore
+
+    /** The settings and logs for a backup ([HaloBackup]). */
+    suspend fun backup(): JSONObject = HaloBackup.toJson(store.data.first().asMap().mapKeys { it.key.name })
+
+    /** Restores a [backup], without losing anything entered here since. Returns how many settings changed. */
+    suspend fun restore(backup: JSONObject): Int {
+        var written = 0
+        store.edit { p ->
+            val changed = HaloBackup.restored(p.asMap().mapKeys { it.key.name }, backup)
+            for ((name, v) in changed) when (v) {
+                is Int -> p[intPreferencesKey(name)] = v
+                is Boolean -> p[booleanPreferencesKey(name)] = v
+                is String -> p[stringPreferencesKey(name)] = v
+            }
+            written = changed.size
+        }
+        return written
+    }
 
     private fun <T> read(f: (Preferences) -> T): Flow<T> = store.data.map(f).distinctUntilChanged()
 
@@ -37,7 +55,7 @@ class HaloSettings(context: Context) {
     private val moveKey = booleanPreferencesKey("move_reminder")
     private val findPhoneKey = booleanPreferencesKey("find_phone")
     private val healthMarksKey = stringPreferencesKey("health_marks")
-    private val medLogKey = stringPreferencesKey("med_log")
+    private val medLogKey = stringPreferencesKey(HaloBackup.MED_LOG)
     private val medDoseKey = intPreferencesKey("med_dose")
     private val medMaxKey = intPreferencesKey("med_max")
     private val coachProviderKey = stringPreferencesKey("coach_provider")
@@ -45,8 +63,8 @@ class HaloSettings(context: Context) {
     private val coachKeyKey = stringPreferencesKey("coach_key")
     private val coachHistoryKey = stringPreferencesKey("coach_history")
     private val coachNotesKey = stringPreferencesKey("coach_notes")
-    private val bloodKey = stringPreferencesKey("blood")
-    private val liftsKey = stringPreferencesKey("lifts")
+    private val bloodKey = stringPreferencesKey(HaloBackup.BLOOD)
+    private val liftsKey = stringPreferencesKey(HaloBackup.LIFTS)
     private val restKey = intPreferencesKey("lifts_rest")
 
     val coachProvider: Flow<Coach.Provider> =

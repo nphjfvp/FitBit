@@ -16,7 +16,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
@@ -323,7 +322,7 @@ private fun AskSheet(
 @Composable
 private fun ExercisePicker(vm: LiftsViewModel, w: Lifts.Workout, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val log by vm.log.collectAsStateWithLifecycle()
-    val usual = stringArrayResource(R.array.halo_exercises)
+    val usual = stringResource(R.string.halo_exercises).split(", ")
     var query by rememberSaveable { mutableStateOf("") }
     val typed = query.trim()
     val here = w.exercises.map { it.name.lowercase() }.toSet()

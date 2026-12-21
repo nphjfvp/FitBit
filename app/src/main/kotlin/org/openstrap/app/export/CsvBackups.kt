@@ -6,6 +6,7 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.catching
@@ -26,7 +27,11 @@ class CsvBackups(
     private val csv: CsvExporter,
     private val log: (String) -> Unit = {},
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Halo's settings and logs, kept in a store of their own. */
+    private val halo: Halo? = null,
 ) : BackupRepository {
+    /** Reads Halo's settings for a backup, and restores them, returning how many changed. */
+    class Halo(val save: suspend () -> JSONObject, val restore: suspend (JSONObject) -> Int)
 
     override suspend fun exportCsv(to: Uri): BackupResult = catching {
         withContext(io) { output(to).use { writeZip(it) } }
@@ -38,7 +43,7 @@ class CsvBackups(
      * change some tables in it and not others. Without room for the copy it reads the database as it goes, as before.
      */
     override suspend fun writeZip(out: OutputStream) {
-        val json = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries))
+        val json = settingsJson()
         // The same lock as the automatic backup and restore (the automatic one calls this while holding it).
         DataJobs.exclusive { withContext(io) {
             val snapshot = catching { BackupSnapshot.take(context, database) }
@@ -52,7 +57,7 @@ class CsvBackups(
         val result = DataJobs.exclusive { withContext(io) { input(from).use { CsvImporter(database).importZip(it) } } }
         // A damaged settings file costs the settings only, not the records already restored.
         val restored = result.settings?.let { json ->
-            catching { settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) }
+            catching { restoreSettings(json) }
                 .onFailure { warn("restore: settings not restored: $it") }
                 .getOrDefault(0)
         } ?: 0
@@ -60,15 +65,21 @@ class CsvBackups(
     }.getOrElse { BackupResult.Failed(it) }
 
     override suspend fun exportSettings(to: Uri): BackupResult = catching {
-        val json = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries))
+        val json = settingsJson()
         withContext(io) { output(to).use { it.write(json.toByteArray(Charsets.UTF_8)) } }
         BackupResult.Saved
     }.getOrElse { BackupResult.Failed(it) }
 
     override suspend fun importSettings(from: Uri): BackupResult = catching {
         val json = withContext(io) { input(from).use { it.readBytes().toString(Charsets.UTF_8) } }
-        BackupResult.Restored(0, settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0, 0)
+        BackupResult.Restored(0, restoreSettings(json) > 0, 0)
     }.getOrElse { BackupResult.Failed(it) }
+
+    private suspend fun settingsJson() = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries), halo?.save?.invoke())
+
+    private suspend fun restoreSettings(json: String): Int =
+        settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) +
+            (SettingsBackup.haloOf(json)?.let { halo?.restore?.invoke(it) } ?: 0)
 
     private fun output(uri: Uri): OutputStream =
         context.contentResolver.openOutputStream(uri) ?: throw FileNotFoundException("no output stream for $uri")

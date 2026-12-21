@@ -377,65 +377,6 @@
         <item quantity="one">%d Satz</item>
         <item quantity="other">%d Sätze</item>
     </plurals>
-    <!-- Exercises to pick before the log has its own. -->
-    <string-array name="halo_exercises">
-        <item>Bankdrücken</item>
-        <item>Schrägbankdrücken</item>
-        <item>Kurzhantel-Bankdrücken</item>
-        <item>Kurzhantel-Schrägbankdrücken</item>
-        <item>Enges Bankdrücken</item>
-        <item>Brustpresse</item>
-        <item>Butterfly</item>
-        <item>Fliegende am Kabel</item>
-        <item>Dips</item>
-        <item>Liegestütze</item>
-        <item>Schulterdrücken</item>
-        <item>Kurzhantel-Schulterdrücken</item>
-        <item>Schulterpresse</item>
-        <item>Seitheben</item>
-        <item>Seitheben am Kabel</item>
-        <item>Frontheben</item>
-        <item>Reverse Butterfly</item>
-        <item>Face Pulls</item>
-        <item>Klimmzüge</item>
-        <item>Latzug</item>
-        <item>Latzug eng</item>
-        <item>Rudern am Kabel</item>
-        <item>Rudermaschine</item>
-        <item>Langhantelrudern</item>
-        <item>Kurzhantelrudern</item>
-        <item>Überzüge am Kabel</item>
-        <item>Kreuzheben</item>
-        <item>Rumänisches Kreuzheben</item>
-        <item>Rückenstrecker</item>
-        <item>Shrugs</item>
-        <item>Kniebeugen</item>
-        <item>Frontkniebeugen</item>
-        <item>Kniebeugen an der Multipresse</item>
-        <item>Hackenschmidt-Kniebeugen</item>
-        <item>Beinpresse</item>
-        <item>Ausfallschritte</item>
-        <item>Bulgarische Kniebeugen</item>
-        <item>Beinstrecker</item>
-        <item>Beinbeuger sitzend</item>
-        <item>Beinbeuger liegend</item>
-        <item>Hip Thrust</item>
-        <item>Adduktoren</item>
-        <item>Abduktoren</item>
-        <item>Wadenheben stehend</item>
-        <item>Wadenheben sitzend</item>
-        <item>Bizepscurls Langhantel</item>
-        <item>Bizepscurls Kurzhantel</item>
-        <item>Bizepscurls am Kabel</item>
-        <item>Hammercurls</item>
-        <item>Scottcurls</item>
-        <item>Trizepsdrücken am Kabel</item>
-        <item>Trizepsdrücken über Kopf</item>
-        <item>French Press</item>
-        <item>Crunches</item>
-        <item>Crunch-Maschine</item>
-        <item>Crunches am Kabel</item>
-        <item>Beinheben hängend</item>
-        <item>Russian Twist</item>
-    </string-array>
+    <!-- Exercises to pick before the log has its own, a comma between two. -->
+    <string name="halo_exercises">Bankdrücken, Schrägbankdrücken, Kurzhantel-Bankdrücken, Kurzhantel-Schrägbankdrücken, Enges Bankdrücken, Brustpresse, Butterfly, Fliegende am Kabel, Dips, Liegestütze, Schulterdrücken, Kurzhantel-Schulterdrücken, Schulterpresse, Seitheben, Seitheben am Kabel, Frontheben, Reverse Butterfly, Face Pulls, Klimmzüge, Latzug, Latzug eng, Rudern am Kabel, Rudermaschine, Langhantelrudern, Kurzhantelrudern, Überzüge am Kabel, Kreuzheben, Rumänisches Kreuzheben, Rückenstrecker, Shrugs, Kniebeugen, Frontkniebeugen, Kniebeugen an der Multipresse, Hackenschmidt-Kniebeugen, Beinpresse, Ausfallschritte, Bulgarische Kniebeugen, Beinstrecker, Beinbeuger sitzend, Beinbeuger liegend, Hip Thrust, Adduktoren, Abduktoren, Wadenheben stehend, Wadenheben sitzend, Bizepscurls Langhantel, Bizepscurls Kurzhantel, Bizepscurls am Kabel, Hammercurls, Scottcurls, Trizepsdrücken am Kabel, Trizepsdrücken über Kopf, French Press, Crunches, Crunch-Maschine, Crunches am Kabel, Beinheben hängend, Russian Twist</string>
 </resources>
