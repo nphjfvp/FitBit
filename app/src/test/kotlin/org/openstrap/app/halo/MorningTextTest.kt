@@ -16,6 +16,9 @@ class MorningTextTest {
         }
     }
 
+    @Test fun `thousands are grouped`() =
+        assertEquals("Es waren 3.200 Schritte, dein Ziel ist 8.000.", tipText(Hint(Span.Day, Tip.StepsLow, listOf(3_200, 8_000, 48))).substringBefore(" Dafür"))
+
     @Test fun `lengths leave out what is none`() {
         assertEquals("Du hast 6 h geschlafen, du brauchst etwa 8 h.", tipText(Hint(Span.Day, Tip.SleepShort, listOf(360, 480, 1_380))).substringBefore(" Geh"))
         assertEquals("Du bist 1 h 5 min später eingeschlafen als sonst.", tipText(Hint(Span.Day, Tip.BedLate, listOf(65, 1_380))).substringBefore(" Heute"))

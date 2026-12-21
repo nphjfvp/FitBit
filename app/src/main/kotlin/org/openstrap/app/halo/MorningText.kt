@@ -7,6 +7,7 @@ import org.openstrap.app.halo.Muscles.Muscle
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
 import java.time.LocalTime
+import java.util.Locale
 
 /* The morning's advice in words, for its card and its notification. */
 
@@ -31,9 +32,9 @@ fun tipText(h: Morning.Hint): String {
         Tip.BedVaries -> s.format(R.string.halo_tip_bed_varies, length(a[0]), time(a[1]))
         Tip.BedLater -> s.format(R.string.halo_tip_bed_later, length(a[0]), time(a[1]))
         Tip.StepsLow -> s.format(
-            if (h.span == Span.Day) R.string.halo_tip_steps_low else R.string.halo_tip_steps_low_weeks, a[0], a[1], a[2],
+            if (h.span == Span.Day) R.string.halo_tip_steps_low else R.string.halo_tip_steps_low_weeks, count(a[0]), count(a[1]), a[2],
         )
-        Tip.StepsLess -> s.format(R.string.halo_tip_steps_less, a[0], a[1])
+        Tip.StepsLess -> s.format(R.string.halo_tip_steps_less, count(a[0]), count(a[1]))
         Tip.CaffeineLate -> s.format(R.string.halo_tip_caffeine_late, time(a[0]), length(a[1]), time(a[2]))
         Tip.CaffeineOften -> s.format(R.string.halo_tip_caffeine_often, a[0], a[1], time(a[2]))
         Tip.MusclesShort -> s.format(R.string.halo_tip_muscles, a.joinToString { s.get(Muscle.entries[it].label) })
@@ -65,5 +66,8 @@ private fun length(minutes: Int): String = when {
     minutes % HOUR_MIN == 0 -> Strings.app.format(R.string.halo_length_h, minutes / HOUR_MIN)
     else -> Strings.app.format(R.string.halo_length, minutes / HOUR_MIN, minutes % HOUR_MIN)
 }
+
+/** Halo's texts are in German, so its thousands are too. */
+private fun count(n: Int): String = String.format(Locale.GERMAN, "%,d", n)
 
 private fun time(minutes: Int): String = TimeOfDay.format(LocalTime.of(minutes / HOUR_MIN, minutes % HOUR_MIN))

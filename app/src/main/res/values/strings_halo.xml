@@ -405,7 +405,7 @@
     <string name="halo_morning_title">Heute besser machen</string>
     <string name="halo_morning_fine">Nichts sticht heraus. So weitermachen.</string>
     <string name="halo_morning_on">Morgen-Tipp</string>
-    <string name="halo_morning_note">Meldet nach dem Aufstehen, was am letzten Tag und in den letzten Wochen besser laufen könnte</string>
+    <string name="halo_morning_note">Meldet nach dem Aufstehen, was zuletzt besser laufen könnte</string>
     <string name="halo_morning_line">%1$s: %2$s</string>
     <string name="halo_morning_day">Letzter Tag</string>
     <string name="halo_morning_weeks">Letzte zwei Wochen</string>
@@ -419,9 +419,9 @@
     <string name="halo_tip_bed_late">Du bist %1$s später eingeschlafen als sonst. Heute wieder gegen %2$s hält den Rhythmus.</string>
     <string name="halo_tip_bed_varies">Deine Einschlafzeit schwankt um rund %1$s. Nimm dir eine feste Zeit vor, etwa %2$s.</string>
     <string name="halo_tip_bed_later">Du schläfst %1$s später ein als in den Wochen davor. Da war es gegen %2$s. Rück jede Woche 15 min zurück.</string>
-    <string name="halo_tip_steps_low">Es waren %1$d Schritte, dein Ziel ist %2$d. Dafür fehlten rund %3$d min Gehen.</string>
-    <string name="halo_tip_steps_low_weeks">Im Schnitt sind es %1$d Schritte am Tag, dein Ziel ist %2$d. Rund %3$d min Gehen am Tag fehlen dafür.</string>
-    <string name="halo_tip_steps_less">Du gehst %1$d Schritte am Tag, davor waren es %2$d. Ein fester Weg zu Fuß holt das zurück.</string>
+    <string name="halo_tip_steps_low">Es waren %1$s Schritte, dein Ziel ist %2$s. Dafür fehlten rund %3$d min Gehen.</string>
+    <string name="halo_tip_steps_low_weeks">Im Schnitt sind es %1$s Schritte am Tag, dein Ziel ist %2$s. Rund %3$d min Gehen am Tag fehlen dafür.</string>
+    <string name="halo_tip_steps_less">Du gehst %1$s Schritte am Tag, davor waren es %2$s. Ein fester Weg zu Fuß holt das zurück.</string>
     <string name="halo_tip_caffeine_late">Der letzte Kaffee war um %1$s, %2$s vor dem Einschlafen. Trink den letzten heute bis %3$s.</string>
     <string name="halo_tip_caffeine_often">An %1$d von %2$d Tagen kam der letzte Kaffee zu nah an den Schlaf. Trink ihn bis %3$s.</string>
     <string name="halo_tip_muscles">Im Training kommt zu kurz: %1$s. Nimm dafür eine Übung mehr dazu.</string>

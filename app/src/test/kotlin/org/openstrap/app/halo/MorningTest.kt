@@ -7,6 +7,7 @@ import org.openstrap.app.halo.Morning.Night
 import org.openstrap.app.halo.Morning.Span
 import org.openstrap.app.halo.Morning.Tip
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 
 class MorningTest {
@@ -24,7 +25,7 @@ class MorningTest {
         steps: Map<LocalDate, Int> = (90 downTo 1).associate { today.minusDays(it.toLong()) to 9_000 },
         intakes: List<MedPlan.Intake> = emptyList(),
         gym: List<Lifts.Workout> = emptyList(),
-    ) = Morning.Facts(today, nights, steps, 8_000, 480, intakes, gym, emptyMap(), zone)
+    ) = Morning.Facts(today, nights, steps, 8_000, 480, null, intakes, gym, emptyMap(), zone)
 
     private fun tips(f: Morning.Facts) = Morning.tips(f).associate { it.span to it.tip }
 
@@ -69,6 +70,8 @@ class MorningTest {
         assertEquals(Span.Day to Tip.CaffeineLate, hint.span to hint.tip)
         // Asleep at 23:00 as usual, so the last one by 14:12, as the planner has it.
         assertEquals(listOf(18 * 60, 300, 14 * 60 + 12), hint.args)
+        val planned = facts(intakes = listOf(MedPlan.Intake(coffee, MedPlan.Kind.Caffeine, 0))).copy(usualBed = LocalTime.of(23, 30))
+        assertEquals("the planner's bedtime wins", 14 * 60 + 42, Morning.tips(planned).single().args.last())
     }
 
     @Test fun `a rising pulse and less training show over months`() {

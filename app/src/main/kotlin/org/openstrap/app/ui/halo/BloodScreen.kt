@@ -118,7 +118,9 @@ private fun ValuesGroup(vm: BloodViewModel) {
                 trail = { RowTrail.Down() }, onClick = { open = key.takeIf { it != open } }, divider = i > 0,
             )
             if (open == key) {
-                if (g.size > 1) DatedLine(g.map { it.date }, g.map { it.value.toFloat() }, Color.White, CHART_HEIGHT.dp, Modifier.inRows())
+                if (g.size > 1) {
+                    DatedLine(Dated(g.map { it.date }, g.map { it.value.toFloat() }), Color.White, CHART_HEIGHT.dp, Modifier.inRows())
+                }
                 rangeText(last)?.let { NoteInRows(it) }
                 for (v in g.asReversed()) {
                     val delete = stringResource(R.string.halo_med_delete)

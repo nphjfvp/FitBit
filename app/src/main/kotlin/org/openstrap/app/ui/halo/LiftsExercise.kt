@@ -78,7 +78,7 @@ internal fun LiftsExercise(
         }
         if (points.size > 1) item {
             HaloCard(title = { HaloTitle(stringResource(R.string.halo_lifts_chart)) }) {
-                DatedLine(points.map { it.date }, points.map { it.oneRm.toFloat() }, MetricColors.load, CHART_HEIGHT.dp)
+                DatedLine(Dated(points.map { it.date }, points.map { it.oneRm.toFloat() }), MetricColors.load, CHART_HEIGHT.dp)
                 HaloNote(stringResource(R.string.halo_lifts_chart_note))
             }
         }

@@ -37,7 +37,7 @@ class MorningAdvice(
     private val scope: CoroutineScope,
 ) {
     fun start() {
-        scope.launch { strap.syncEnded.collect { catching { check(LocalDateTime.now()) }.onFailure { Log.w(TAG, "morning: $it") } } }
+        scope.launch { strap.syncEnded.collect { catching { check(LocalDateTime.now()) }.onFailure { e -> Log.w(TAG, "morning: $e") } } }
     }
 
     /** Today's advice from today's model [r]; null while there are too few nights to say anything. */
@@ -51,7 +51,7 @@ class MorningAdvice(
         return Morning.tips(
             Morning.Facts(
                 r.date, nights, steps(r.date.minusDays(STEP_DAYS), r.date.minusDays(1)), r.activity?.stepGoal ?: STEP_GOAL,
-                r.sleepNeed, settings.medLog.first(), settings.lifts.first(), settings.muscles.first(), zone,
+                r.sleepNeed, r.usualBedtime, settings.medLog.first(), settings.lifts.first(), settings.muscles.first(), zone,
             ),
         )
     }

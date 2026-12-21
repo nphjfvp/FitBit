@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,11 +127,16 @@ internal fun TextSheet(
 internal fun SaveButtons(onDismiss: () -> Unit, enabled: Boolean = true, onSave: () -> Unit) =
     ButtonPair(stringResource(R.string.halo_cancel), onDismiss, stringResource(R.string.halo_save), onSave, rightEnabled = enabled)
 
-/** Readings of a few [days] (oldest first) as a line on a time axis, its first and last day under it. */
+/** Readings and their [days], oldest first. */
+@Immutable
+internal data class Dated(val days: List<LocalDate>, val values: List<Float>)
+
+/** [readings] as a line on a time axis, its first and last day under it. */
 @Composable
-internal fun DatedLine(days: List<LocalDate>, values: List<Float>, color: Color, height: Dp, modifier: Modifier = Modifier) {
+internal fun DatedLine(readings: Dated, color: Color, height: Dp, modifier: Modifier = Modifier) {
+    val days = readings.days
     Column(modifier, Arrangement.spacedBy(Space.S4)) {
-        PlainLine(values, color, height, dots = LineDots.Ends, days = LongArray(days.size) { days[it].toEpochDay() })
+        PlainLine(readings.values, color, height, dots = LineDots.Ends, day = { days[it].toEpochDay() })
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             for (d in listOf(days.first(), days.last())) Text(d.format(DAY), color = GlowType.noteColor, style = GlowType.secondary)
         }

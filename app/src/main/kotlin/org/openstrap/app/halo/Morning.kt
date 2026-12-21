@@ -2,6 +2,7 @@ package org.openstrap.app.halo
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -60,6 +61,8 @@ object Morning {
         val stepGoal: Int,
         /** Minutes of sleep needed a night. */
         val need: Int,
+        /** As the planner has it; by the nights when null. */
+        val usualBed: LocalTime?,
         val intakes: List<MedPlan.Intake>,
         val gym: List<Lifts.Workout>,
         val muscles: Map<String, Muscles.Muscle>,
@@ -213,9 +216,11 @@ object Morning {
     private fun lateCoffee(f: Facts, n: Night): Long? = f.intakes
         .filter { it.kind == MedPlan.Kind.Caffeine && it.at < n.start && it.at > n.start - MedPlan.CAFFEINE_STOP_S }.maxOfOrNull { it.at }
 
-    /** When to have the day's last coffee, by the usual bedtime of [nights]. */
-    private fun lastCoffee(f: Facts, nights: List<Night>) =
-        clock(median(nights.map { bed(it, f.zone) }) - (MedPlan.CAFFEINE_STOP_S / MINUTE_S).toInt())
+    /** When to have the day's last coffee, by the usual bedtime. */
+    private fun lastCoffee(f: Facts, nights: List<Night>): Int {
+        val bed = f.usualBed?.let { it.toSecondOfDay() / MINUTE_S.toInt() } ?: median(nights.map { bed(it, f.zone) })
+        return clock(bed - (MedPlan.CAFFEINE_STOP_S / MINUTE_S).toInt())
+    }
 
     /** The bedtime that gives [Facts.need] by the usual getting up of [nights], as much awake as usual, to the quarter hour. */
     private fun bedFor(f: Facts, nights: List<Night>): Int {
@@ -227,7 +232,8 @@ object Morning {
     /** Falling asleep in minutes from midnight, negative before it, so 23:00 and 1:00 are two hours apart. */
     private fun bed(n: Night, zone: ZoneId): Int = minuteOf(n.start, zone).let { if (it >= NOON_MIN) it - DAY_MIN else it }
 
-    private fun minuteOf(at: Long, zone: ZoneId) = Instant.ofEpochSecond(at).atZone(zone).toLocalTime().let { it.toSecondOfDay() / MINUTE_S.toInt() }
+    private fun minuteOf(at: Long, zone: ZoneId) =
+        Instant.ofEpochSecond(at).atZone(zone).toLocalTime().toSecondOfDay() / MINUTE_S.toInt()
 
     private fun clock(minutes: Int) = Math.floorMod(minutes, DAY_MIN)
 

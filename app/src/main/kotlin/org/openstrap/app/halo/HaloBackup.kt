@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /**
  * What a backup carries of [HaloSettings], by its keys. Left out: the coach's API key (only this phone's keystore opens
- * it), the gym's place and visits (they need a permission given on this phone) the strap's alarm slot
+ * it), the gym's place and visits (they need a permission given on this phone), the strap's alarm slot
  * and what was already told today.
  */
 object HaloBackup {
