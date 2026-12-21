@@ -40,7 +40,7 @@ import java.util.Locale
 
 /** A note among a card's rows, in line with them. */
 @Composable
-internal fun RowNote(text: String, modifier: Modifier = Modifier, color: Color? = null) =
+internal fun NoteInRows(text: String, modifier: Modifier = Modifier, color: Color? = null) =
     HaloNote(text, modifier.rowSides().padding(vertical = Space.S12), color = color)
 
 /** What sits among a card's rows and is no row (a field, a chart, chips): in line with them, clear above and below. */
@@ -94,12 +94,19 @@ internal fun DayField(date: LocalDate, today: LocalDate, label: String, onDate: 
         label = label, error = wrong, placeholder = stringResource(R.string.halo_date_hint), modifier = modifier.inRows(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     )
-    if (wrong) RowNote(stringResource(R.string.halo_date_wrong), color = MetricColors.warn)
+    if (wrong) NoteInRows(stringResource(R.string.halo_date_wrong), color = MetricColors.warn)
 }
 
 /** One line of text to change: Cancel and Save. */
 @Composable
-internal fun TextSheet(title: String, initial: String, hint: String?, onDismiss: () -> Unit, note: String? = null, onSave: (String) -> Unit) {
+internal fun TextSheet(
+    title: String,
+    initial: String,
+    hint: String?,
+    onDismiss: () -> Unit,
+    note: String? = null,
+    onSave: (String) -> Unit,
+) {
     var text by rememberSaveable { mutableStateOf(initial) }
     HaloSheet(onDismiss, title, note, footer = { SaveButtons(onDismiss) { onSave(text.trim()) } }) {
         PageField(text, { text = it }, label = null, placeholder = hint)

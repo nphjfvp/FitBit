@@ -132,10 +132,10 @@ private fun MarksGroup(state: HealthState, report: HealthCheck.Report, onMark: (
         val day = state.day
         val given = state.marks[day]
         when {
-            given != null -> RowNote(stringResource(R.string.halo_mark_given, stringResource(given.label)))
+            given != null -> NoteInRows(stringResource(R.string.halo_mark_given, stringResource(given.label)))
             report.pattern != Pattern.Normal && day != null ->
                 Mark.entries.forEachIndexed { i, m -> ActionRow(stringResource(m.label), { onMark(day, m) }, divider = i > 0) }
-            else -> RowNote(stringResource(R.string.halo_mark_none))
+            else -> NoteInRows(stringResource(R.string.halo_mark_none))
         }
     }
 }

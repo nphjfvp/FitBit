@@ -1,5 +1,5 @@
-// The keyed effect reads the history anew each time the page opens.
-@file:Suppress("UnnecessaryLaunchedEffect")
+// The keyed effect reads the history anew each time the page opens, and each group of the page is a function of its own.
+@file:Suppress("UnnecessaryLaunchedEffect", "TooManyFunctions")
 
 package org.openstrap.app.ui.halo
 
@@ -85,9 +85,8 @@ private fun NowCard(s: MedState) {
             listOf(
                 percent(s.level).toString() to stringResource(R.string.halo_med_fig_level),
                 s.caffeine.roundToInt().toString() to stringResource(R.string.halo_med_caffeine_lesson),
-                s.takenMg.toString() to stringResource(R.string.halo_med_fig_taken),
             ),
-            units = listOf(PCT, MG, MG),
+            units = listOf(PCT, MG),
         )
         HaloNote(
             if (s.max != null) stringResource(R.string.halo_med_taken, s.takenMg, s.max)
@@ -129,7 +128,7 @@ private fun CurveGroup(s: MedState, onCurves: () -> Unit) {
     PageGroup(heading = stringResource(R.string.halo_med_curve_group), footnote = stringResource(R.string.halo_med_curve_note)) {
         val d = s.day
         if (d == null) {
-            RowNote(stringResource(R.string.halo_med_curve_none))
+            NoteInRows(stringResource(R.string.halo_med_curve_none))
         } else {
             NavRow(
                 stringResource(R.string.halo_med_onset), d.onset?.let(::timeText) ?: stringResource(R.string.halo_med_onset_none),
@@ -147,7 +146,7 @@ private fun CurveGroup(s: MedState, onCurves: () -> Unit) {
             )
         }
         NavRow(stringResource(R.string.halo_med_caffeine_stop), timeText(s.caffeineStop))
-        if (d?.lateCaffeine == true) RowNote(
+        if (d?.lateCaffeine == true) NoteInRows(
             stringResource(R.string.halo_med_caffeine_late, timeText(s.caffeineStop)), color = MetricColors.warn,
         )
         NavRow(stringResource(R.string.halo_curves_open), onClick = onCurves, icon = AppIcons.ChartBar)

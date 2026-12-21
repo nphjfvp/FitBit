@@ -37,7 +37,7 @@ internal fun ExtrasGroup(
         SwitchRow(stringResource(R.string.halo_find_on), stringResource(R.string.halo_find_note), findPhone, onFindPhone)
         if (gesture == null || gesture.phase == GesturePhase.Done) ActionRow(stringResource(R.string.halo_gesture_start), onGestureTest)
         gesture?.let { t ->
-            RowNote(if (t.phase == GesturePhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
+            NoteInRows(if (t.phase == GesturePhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
         }
     }
 }

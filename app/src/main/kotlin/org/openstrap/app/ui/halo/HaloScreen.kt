@@ -24,11 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
-import org.openstrap.app.ui.alarms.DAY_LETTERS
-import org.openstrap.app.ui.alarms.DAY_NAMES
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.TimeWheels
 import org.openstrap.app.ui.alarms.Wheel
-import org.openstrap.app.ui.alarms.daysLabel
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.ChipSize
@@ -48,6 +46,9 @@ import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.protocol.services.Alarm
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** What Halo has the strap do, opened from the Strap page and the journal: smart alarm, time buzz, workouts and extras. */
 @Composable
@@ -95,11 +96,13 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
 @Composable
 private fun SmartAlarmGroup(alarm: SmartAlarmConfig, onChange: (SmartAlarmConfig) -> Unit, onSheet: (HaloSheetKind) -> Unit) {
     val clock = alarm.mode == SmartAlarmConfig.Mode.Clock
-    PageGroup(heading = stringResource(R.string.halo_alarm_group), footnote = stringResource(R.string.halo_alarm_footnote)) {
+    val footnote = if (clock) R.string.halo_alarm_footnote_clock else R.string.halo_alarm_footnote_length
+    PageGroup(heading = stringResource(R.string.halo_alarm_group), footnote = if (alarm.enabled) stringResource(footnote) else null) {
         SwitchRow(
             stringResource(R.string.halo_alarm_group), stringResource(R.string.halo_alarm_on_note), alarm.enabled,
             { onChange(alarm.copy(enabled = it)) }, divider = false,
         )
+        if (!alarm.enabled) return@PageGroup
         NavRow(
             stringResource(R.string.halo_alarm_mode),
             stringResource(if (clock) R.string.halo_mode_clock else R.string.halo_mode_length),
@@ -118,7 +121,7 @@ private fun SmartAlarmGroup(alarm: SmartAlarmConfig, onChange: (SmartAlarmConfig
                 onClick = { onSheet(HaloSheetKind.SleepLength) },
             )
         }
-        NavRow(stringResource(R.string.halo_alarm_days), daysLabel(alarm.days), onClick = { onSheet(HaloSheetKind.Days) })
+        NavRow(stringResource(R.string.halo_alarm_days), daysText(alarm.days), onClick = { onSheet(HaloSheetKind.Days) })
         NavRow(stringResource(R.string.halo_alarm_window), minutesText(alarm.windowMinutes), onClick = { onSheet(HaloSheetKind.Window) })
         if (!clock) {
             ItemRow(
@@ -137,15 +140,17 @@ private fun TimeBuzzGroup(buzz: TimeBuzzConfig, onChange: (TimeBuzzConfig) -> Un
             stringResource(R.string.halo_time_on), stringResource(R.string.halo_time_on_note), buzz.enabled,
             { onChange(buzz.copy(enabled = it)) }, divider = false,
         )
-        NavRow(stringResource(R.string.halo_time_from), clockText(buzz.fromHour, 0), onClick = { onSheet(HaloSheetKind.From) })
-        NavRow(stringResource(R.string.halo_time_to), clockText(buzz.toHour, 0), onClick = { onSheet(HaloSheetKind.To) })
-        NavRow(
-            stringResource(R.string.halo_time_every), minutesText(buzz.everyMinutes),
-            onClick = {
-                val next = (EVERY_CHOICES.indexOf(buzz.everyMinutes) + 1) % EVERY_CHOICES.size
-                onChange(buzz.copy(everyMinutes = EVERY_CHOICES[next]))
-            },
-        )
+        if (buzz.enabled) {
+            NavRow(stringResource(R.string.halo_time_from), clockText(buzz.fromHour, 0), onClick = { onSheet(HaloSheetKind.From) })
+            NavRow(stringResource(R.string.halo_time_to), clockText(buzz.toHour, 0), onClick = { onSheet(HaloSheetKind.To) })
+            NavRow(
+                stringResource(R.string.halo_time_every), minutesText(buzz.everyMinutes),
+                onClick = {
+                    val next = (EVERY_CHOICES.indexOf(buzz.everyMinutes) + 1) % EVERY_CHOICES.size
+                    onChange(buzz.copy(everyMinutes = EVERY_CHOICES[next]))
+                },
+            )
+        }
         ActionRow(stringResource(R.string.halo_time_test), onTest)
     }
 }
@@ -172,7 +177,7 @@ private fun TrainingGroup(
             ActionRow(stringResource(R.string.halo_gym_set), onSetGym)
         }
         if (gymSet && !backgroundLocation) {
-            RowNote(stringResource(R.string.halo_gym_background), color = MetricColors.warn)
+            NoteInRows(stringResource(R.string.halo_gym_background), color = MetricColors.warn)
             ActionRow(stringResource(R.string.halo_gym_allow), onAllowAlways)
         }
     }
@@ -249,13 +254,13 @@ private fun NumberSheet(
 private fun DaysSheet(initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var days by remember { mutableIntStateOf(initial) }
     HaloSheet(onDismiss, stringResource(R.string.halo_alarm_days)) {
-        HaloNote(daysLabel(days))
+        HaloNote(daysText(days))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-            DAY_LETTERS.forEachIndexed { i, d ->
+            for (i in 0 until WEEK) {
                 val bit = 1 shl i
                 HaloChip(
-                    stringResource(d), { days = days xor bit }, Modifier.weight(1f), ChipVariant.Choice, ChipSize.Main,
-                    selected = days and bit != 0, description = stringResource(DAY_NAMES[i]),
+                    dayName(i, TextStyle.NARROW), { days = days xor bit }, Modifier.weight(1f), ChipVariant.Choice, ChipSize.Main,
+                    selected = days and bit != 0, description = dayName(i, TextStyle.FULL),
                 )
             }
         }
@@ -263,6 +268,15 @@ private fun DaysSheet(initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit
         SaveButtons(onDismiss) { onSave(if (days == 0) Alarm.EVERY_DAY else days) }
     }
 }
+
+private const val WEEK = 7
+
+/** The day at bit [i] of the alarm's days, Monday first. */
+private fun dayName(i: Int, style: TextStyle) = DayOfWeek.of(i + 1).getDisplayName(style, Locale.GERMAN)
+
+private fun daysText(days: Int) =
+    if (days == 0 || days == Alarm.EVERY_DAY) Strings.app.get(R.string.halo_days_all)
+    else (0 until WEEK).filter { days and (1 shl it) != 0 }.joinToString { dayName(it, TextStyle.SHORT) }
 
 private val EVERY_CHOICES = listOf(30, 60, 120)
 

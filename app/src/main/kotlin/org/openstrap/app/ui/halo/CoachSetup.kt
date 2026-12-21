@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +52,9 @@ internal fun CoachSetup(vm: CoachViewModel, contentPadding: PaddingValues, onBac
         item { HaloPageHeader(stringResource(R.string.halo_coach_title), onBack) }
         if (problem != null && ask == null) item { CoachBanner(null, problem) }
         item {
-            PageGroup(heading = stringResource(R.string.halo_coach_setup_group), footnote = stringResource(R.string.halo_coach_setup_note)) {
+            PageGroup(
+                heading = stringResource(R.string.halo_coach_setup_group), footnote = stringResource(R.string.halo_coach_setup_note),
+            ) {
                 NavRow(
                     stringResource(R.string.halo_coach_provider), providerName(provider), below = true, divider = false,
                     // A change takes the key and the model away, so it asks once there is one.
@@ -156,11 +159,11 @@ private fun ModelSheet(vm: CoachViewModel, onDismiss: () -> Unit) {
                 )
             }
             when {
-                hits.size > MODELS_SHOWN -> RowNote(stringResource(R.string.halo_coach_models_more, hits.size - MODELS_SHOWN))
-                !hasKey -> RowNote(stringResource(R.string.halo_coach_models_key))
-                problem != null -> problem?.let { RowNote(stringResource(it)) }
-                models == null -> RowNote(stringResource(R.string.halo_curves_loading))
-                hits.isEmpty() -> RowNote(stringResource(R.string.halo_search_none))
+                hits.size > MODELS_SHOWN -> NoteInRows(stringResource(R.string.halo_coach_models_more, hits.size - MODELS_SHOWN))
+                !hasKey -> NoteInRows(stringResource(R.string.halo_coach_models_key))
+                problem != null -> problem?.let { NoteInRows(stringResource(it)) }
+                models == null -> NoteInRows(stringResource(R.string.halo_curves_loading))
+                hits.isEmpty() -> NoteInRows(stringResource(R.string.halo_search_none))
             }
         }
     }
@@ -201,6 +204,7 @@ private val Coach.Provider.other get() = when (this) {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun providerName(p: Coach.Provider): String =
     stringResource(if (p == Coach.Provider.Venice) R.string.halo_coach_venice else R.string.halo_coach_openrouter)
 

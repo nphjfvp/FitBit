@@ -1,4 +1,4 @@
-@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding")
+@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding", "MatchingDeclarationName")
 
 package org.openstrap.app.ui.halo
 
@@ -75,7 +75,7 @@ internal fun JournalScreen(
         item {
             PageGroup {
                 HaloRow(
-                    stringResource(R.string.halo_journal_strap), lead = RowLead.tile(AppIcons.Vibrate),
+                    stringResource(R.string.halo_title), lead = RowLead.tile(AppIcons.Vibrate),
                     line = { RowLine(stringResource(R.string.halo_row_note)) }, trail = { RowTrail.Chevron() },
                     onClick = { onOpen(PageRowKeys.HALO) }, divider = false,
                 )
@@ -198,5 +198,6 @@ private fun bloodText(values: List<Blood.Value>): String {
     if (newest.isEmpty()) return Strings.app.get(R.string.halo_blood_row_note)
     val out = newest.count { it.flag != null }
     val day = newest.maxOf { it.date }.format(DAY)
-    return if (out == 0) Strings.app.format(R.string.halo_journal_blood_fine, day) else Strings.app.format(R.string.halo_journal_blood, day, out)
+    return if (out == 0) Strings.app.format(R.string.halo_journal_blood_fine, day)
+    else Strings.app.format(R.string.halo_journal_blood, day, out)
 }

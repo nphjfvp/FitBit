@@ -27,6 +27,7 @@ import org.openstrap.app.halo.TimeBuzzConfig
 data class HealthState(val report: HealthCheck.Report?, val marks: Map<Long, HealthCheck.Mark>, val day: Long?)
 
 /** Halo's settings page: the smart alarm, the time buzz, the workout threshold and the gym. */
+@Suppress("TooManyFunctions") // One setter a setting.
 class HaloViewModel(
     private val settings: HaloSettings,
     private val scheduler: HaloScheduler,

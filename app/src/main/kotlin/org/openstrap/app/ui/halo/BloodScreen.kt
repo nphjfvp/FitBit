@@ -121,8 +121,10 @@ private fun ValuesGroup(vm: BloodViewModel) {
             )
             if (open == key) {
                 // shortcut: readings are spaced evenly, not by date; draw them on a time axis once there are many.
-                if (g.size > 1) PlainLine(g.map { it.value.toFloat() }, Color.White, CHART_HEIGHT.dp, Modifier.inRows(), dots = LineDots.Ends)
-                rangeText(last)?.let { RowNote(it) }
+                if (g.size > 1) PlainLine(
+                    g.map { it.value.toFloat() }, Color.White, CHART_HEIGHT.dp, Modifier.inRows(), dots = LineDots.Ends,
+                )
+                rangeText(last)?.let { NoteInRows(it) }
                 for (v in g.asReversed()) {
                     val delete = stringResource(R.string.halo_med_delete)
                     ItemRow(v.date.format(DAY), valueText(v), action = delete, onAction = { vm.remove(v) })

@@ -74,7 +74,9 @@ internal fun LiftsWorkout(
     var picked by rememberSaveable(start) { mutableStateOf<String?>(null) }
     val w = log?.firstOrNull { it.start == start }
     if (w == null) {
-        HaloPageList(contentPadding, variant = PageVariant.Tab) { item { HaloPageHeader(stringResource(R.string.halo_lifts_title), onBack) } }
+        HaloPageList(contentPadding, variant = PageVariant.Tab) {
+            item { HaloPageHeader(stringResource(R.string.halo_lifts_title), onBack) }
+        }
         return
     }
     val running = w.end == null
@@ -118,7 +120,8 @@ internal fun LiftsWorkout(
                     HaloButtonVariant.Primary, HaloButtonSize.Main,
                 )
                 if (!running && active == null) HaloButton(
-                    stringResource(R.string.halo_lifts_repeat), { vm.start(w) }, Modifier.fillMaxWidth(), icon = AppIcons.ArrowCounterClockwise,
+                    stringResource(R.string.halo_lifts_repeat), { vm.start(w) }, Modifier.fillMaxWidth(),
+                    icon = AppIcons.ArrowCounterClockwise,
                 )
                 HaloButton(
                     stringResource(R.string.halo_lifts_delete_workout), { ask = Ask.Delete }, Modifier.fillMaxWidth(),
@@ -221,8 +224,11 @@ private fun ExerciseCard(
         if (!open) return@HaloCard
         val before = remember(log, w.start, e.name) { Lifts.lastTime(log.orEmpty(), e.name, w) }
         val then = before?.exercises.orEmpty().filter { it.name.equals(e.name, ignoreCase = true) }.flatMap { it.lifts }
-        if (before != null) RowNote(stringResource(R.string.halo_lifts_last_time, dayText(before.date, vm.today()), setsText(then)))
-        if (next != null) RowNote(whyText(next.why))
+        val notes = listOfNotNull(
+            before?.let { stringResource(R.string.halo_lifts_last_time, dayText(it.date, vm.today()), setsText(then)) },
+            next?.let { stringResource(R.string.halo_lifts_goal_why, bloodNumber(it.kg), it.reps, whyText(it.why)) },
+        )
+        if (notes.isNotEmpty()) NoteInRows(notes.joinToString("\n"))
         e.lifts.forEachIndexed { j, l ->
             val rest = e.lifts.getOrNull(j - 1)?.at?.takeIf { it > 0 && l.at > it }?.let { stopwatch(l.at - it) }
             val record = records[index to j]

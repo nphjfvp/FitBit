@@ -11,6 +11,7 @@ import java.time.ZoneId
  * a provider offers, and an intake from a tool call. Venice runs without its own system prompt on its private models
  * (nothing kept); OpenRouter is asked for providers that keep nothing (zdr) and don't train on the data.
  */
+@Suppress("TooManyFunctions") // One API's requests and replies, small and kept together.
 object Coach {
     enum class Provider(val base: String) { Venice("https://api.venice.ai/api/v1"), OpenRouter("https://openrouter.ai/api/v1") }
 
@@ -90,7 +91,7 @@ object Coach {
         return if (m != null) msgOf(m) else Msg("assistant", null, error = error)
     }
 
-    /** What went wrong with the messages an [org.openstrap.app.halo.CoachAgent.ask] gave: its error, [EMPTY] when no words came, or null. */
+    /** What went wrong with the messages [added] by an ask: the last one's error, [EMPTY] when no words came, or null. */
     fun problem(added: List<Msg>): String? {
         val last = added.lastOrNull()
         return last?.error ?: EMPTY.takeIf { last?.role != "assistant" || last.text.isNullOrBlank() }

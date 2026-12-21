@@ -105,7 +105,7 @@ private fun ChartGroup(vm: CurvesViewModel) {
             }
         }
         if (day == null) {
-            RowNote(stringResource(R.string.halo_curves_loading))
+            NoteInRows(stringResource(R.string.halo_curves_loading))
             return@PageGroup
         }
         val lines = CurveLine.entries.filter { it.name in shown }
@@ -133,7 +133,7 @@ private fun ChartGroup(vm: CurvesViewModel) {
         Row(Modifier.inRows(), horizontalArrangement = Arrangement.SpaceBetween) {
             for (h in HOUR_LABELS) Text(h.toString(), color = GlowType.noteColor, style = GlowType.secondary)
         }
-        RowNote(at?.let { readout(day, it, lines) } ?: stringResource(R.string.halo_curves_drag))
+        NoteInRows(at?.let { readout(day, it, lines) } ?: stringResource(R.string.halo_curves_drag))
     }
 }
 

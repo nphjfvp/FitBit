@@ -1,3 +1,6 @@
+// The set being typed and the fields that type it; the keyed effect asks for the keyboard once.
+@file:Suppress("MatchingDeclarationName", "UnnecessaryLaunchedEffect")
+
 package org.openstrap.app.ui.halo
 
 import androidx.compose.foundation.background

@@ -51,6 +51,8 @@ import org.openstrap.app.halo.HaloScheduler
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.halo.SmartAlarmConfig
+import org.openstrap.app.halo.TimeBuzzConfig
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.idleStrap
 import org.openstrap.app.testing.inMemoryDb
@@ -59,6 +61,9 @@ import org.openstrap.app.testing.profile
 import org.openstrap.app.ui.components.FloatingNavBar
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.app.ui.dashboard.DayPicker
+import org.openstrap.app.ui.dashboard.MomentHeader
+import org.openstrap.app.ui.dashboard.StrapChip
 import org.openstrap.app.ui.root.Tab
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.app.ui.theme.OpenStrapTheme
@@ -136,9 +141,12 @@ class HaloPagesTest {
             }
         }
         val pad = PaddingValues(bottom = 80.dp)
+        val header: @Composable () -> Unit = {
+            MomentHeader("Tagebuch", TODAY, StrapChip("82%", StrapChip.Dot.Fine, "", 82), {}, {}, DayPicker(), {}, {}, null, days = false)
+        }
         val journal: @Composable () -> Unit = {
             Box(Modifier.height(PHONE_H.dp)) {
-                JournalScreen(JournalModels(med, lifts, blood, halo), showing = true, header = {}, pad, onOpen = {})
+                JournalScreen(JournalModels(med, lifts, blood, halo), showing = true, header, pad, onOpen = {})
                 FloatingNavBar(tabItems(), Tab.entries.indexOf(Tab.Journal), {}, Modifier.align(Alignment.BottomCenter), HazeState())
             }
         }
@@ -150,7 +158,13 @@ class HaloPagesTest {
         shoot("coach-setup") { CoachScreen(coach, pad) {} }
         shoot("coach-today") { TodayCoach(coach, {}) }
         shoot("coach-chat", "Wie war meine Nacht?") { Box(Modifier.height(PHONE_H.dp)) { CoachChat(coach, pad, {}, {}) } }
-        shoot("settings") { HaloScreen(halo, pad) {} }
+        shoot("settings", "Smarter Wecker") { HaloScreen(halo, pad) {} }
+        runBlocking {
+            settings.setSmartAlarm(SmartAlarmConfig(enabled = true, days = 0b0011111))
+            settings.setTimeBuzz(TimeBuzzConfig(enabled = true))
+        }
+        shoot("settings-on", "Weckzeit") { HaloScreen(halo, pad) {} }
+        shoot("settings-days", tap = "Tage") { HaloScreen(halo, pad) {} }
         shoot("gym", "Training starten") { LiftsScreen(lifts, pad) {} }
         shoot("gym-exercise", "Bankdrücken") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }
         shoot("gym-done", "Bankdrücken") { LiftsWorkout(lifts, at(3), pad, {}, {}) }

@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // One small function a kind of value.
+
 package org.openstrap.app.ui.halo
 
 import androidx.compose.runtime.Composable

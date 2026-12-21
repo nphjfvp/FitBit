@@ -75,7 +75,7 @@ class AppNavStateTest {
                     assertEquals("state from $s", expected, nav.snapshot())
                     checked++
                 }
-        assertEquals(30_720, checked)
+        assertEquals(38_400, checked)
     }
 
     @Test
