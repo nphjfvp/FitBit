@@ -10,8 +10,9 @@ object HaloBackup {
     const val LIFTS = "lifts"
     const val BLOOD = "blood"
     const val MED_LOG = "med_log"
+    const val MUSCLES = "muscles"
     val TEXTS = setOf(
-        LIFTS, BLOOD, MED_LOG, "smart_alarm", "time_buzz", "health_marks", "coach_provider", "coach_model", "coach_history", "coach_notes",
+        LIFTS, BLOOD, MED_LOG, MUSCLES, "smart_alarm", "time_buzz", "health_marks", "coach_provider", "coach_model", "coach_history", "coach_notes",
     )
     val NUMBERS = setOf("workout_threshold", "med_dose", "med_max", "lifts_rest")
     val SWITCHES = setOf("move_reminder", "find_phone")
@@ -50,6 +51,7 @@ object HaloBackup {
         }
         BLOOD -> Blood.format(Blood.merge(Blood.parse(saved), Blood.parse(here)))
         MED_LOG -> MedPlan.format((MedPlan.parse(here) + MedPlan.parse(saved)).distinct().sortedBy { it.at })
+        MUSCLES -> Muscles.format(Muscles.parse(saved) + Muscles.parse(here))
         else -> null
     }
 }

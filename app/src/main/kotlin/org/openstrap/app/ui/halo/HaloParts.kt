@@ -1,8 +1,12 @@
 package org.openstrap.app.ui.halo
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -14,17 +18,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import org.openstrap.app.R
 import org.openstrap.app.halo.Blood
 import org.openstrap.app.halo.Coach
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.ButtonPair
+import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloBanner
 import org.openstrap.app.ui.glow.HaloIconButton
 import org.openstrap.app.ui.glow.HaloIconVariant
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.app.ui.glow.LineDots
 import org.openstrap.app.ui.glow.PageField
+import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.rowSides
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
@@ -117,6 +125,17 @@ internal fun TextSheet(
 @Composable
 internal fun SaveButtons(onDismiss: () -> Unit, enabled: Boolean = true, onSave: () -> Unit) =
     ButtonPair(stringResource(R.string.halo_cancel), onDismiss, stringResource(R.string.halo_save), onSave, rightEnabled = enabled)
+
+/** Readings of a few [days] (oldest first) as a line on a time axis, its first and last day under it. */
+@Composable
+internal fun DatedLine(days: List<LocalDate>, values: List<Float>, color: Color, height: Dp, modifier: Modifier = Modifier) {
+    Column(modifier, Arrangement.spacedBy(Space.S4)) {
+        PlainLine(values, color, height, dots = LineDots.Ends, days = days.map { it.toEpochDay() })
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            for (d in listOf(days.first(), days.last())) Text(d.format(DAY), color = GlowType.noteColor, style = GlowType.secondary)
+        }
+    }
+}
 
 private const val ASK_LINES = 5
 

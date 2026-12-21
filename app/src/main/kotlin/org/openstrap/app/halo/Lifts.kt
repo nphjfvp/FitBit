@@ -99,7 +99,7 @@ object Lifts {
     /** Epley's estimate of the one-rep max. */
     fun oneRm(kg: Double, reps: Int): Double = if (reps <= 1) kg else kg * (1 + reps / EPLEY)
 
-    private fun working(e: Exercise) = e.lifts.filter { it.kind != Kind.Warmup }
+    internal fun working(e: Exercise) = e.lifts.filter { it.kind != Kind.Warmup }
 
     private fun key(name: String) = name.trim().lowercase()
 

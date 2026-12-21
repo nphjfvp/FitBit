@@ -22,6 +22,7 @@ import org.openstrap.app.halo.Coach
 import org.openstrap.app.halo.CoachAgent
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
+import org.openstrap.app.halo.Muscles
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -36,6 +37,10 @@ class LiftsStrap(
     val beats: suspend (Long, Long) -> List<Int> = { _, _ -> emptyList() },
     /** Buzzes in so many seconds, in place of a buzz still to come; 0 for none. */
     val rest: (Int) -> Unit = {},
+    /** Records a strength workout begun at an epoch second ([org.openstrap.app.halo.GymRecording]). */
+    val record: suspend (Long) -> Unit = {},
+    /** Ends that recording: kept, or deleted with the log's workout. */
+    val stop: suspend (at: Long, keep: Boolean) -> Unit = { _, _ -> },
 )
 
 /** A workout's heart rate in bpm. */
@@ -62,6 +67,14 @@ class LiftsViewModel(
     /** The workout under way, if one is. */
     val active: StateFlow<Lifts.Workout?> =
         settings.lifts.map { l -> l.lastOrNull { it.end == null } }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The muscle picked for an exercise, by its name in lower case. */
+    val muscles: StateFlow<Map<String, Muscles.Muscle>> =
+        settings.muscles.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    fun setMuscle(exercise: String, m: Muscles.Muscle) {
+        viewModelScope.launch { settings.setMuscle(exercise, m) }
+    }
 
     private val data = MutableStateFlow(LiftsData())
 
@@ -102,18 +115,26 @@ class LiftsViewModel(
 
     /** Begins a workout, with the exercises of [like] but none of its sets. */
     fun start(like: Lifts.Workout? = null) {
-        val exercises = like?.exercises.orEmpty().map { it.copy(lifts = emptyList()) }
-        viewModelScope.launch { settings.startWorkout(Lifts.Workout(seconds(), today(), exercises)) }
+        if (active.value != null) return
+        val w = Lifts.Workout(seconds(), today(), like?.exercises.orEmpty().map { it.copy(lifts = emptyList()) })
+        viewModelScope.launch {
+            settings.startWorkout(w)
+            strap.record(w.start)
+        }
     }
 
     /** Ends the workout begun at [start]; one without a set is dropped. */
     fun finish(start: Long) {
         strap.rest(0)
         edit(start) { Lifts.finished(it, seconds()) }
+        viewModelScope.launch { strap.stop(start, true) }
     }
 
     fun removeWorkout(start: Long) {
-        if (active.value?.start == start) strap.rest(0)
+        if (active.value?.start == start) {
+            strap.rest(0)
+            viewModelScope.launch { strap.stop(start, false) }
+        }
         edit(start) { null }
     }
 

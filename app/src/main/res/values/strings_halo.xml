@@ -379,5 +379,26 @@
         <item quantity="other">%d Sätze</item>
     </plurals>
     <!-- Exercises to pick before the log has its own, a comma between two. -->
+    <string name="halo_muscles_title">Muskeln</string>
+    <string name="halo_muscles_week">7 Tage</string>
+    <string name="halo_muscles_month">4 Wochen</string>
+    <string name="halo_muscles_short">Zu kurz kommt: %1$s</string>
+    <string name="halo_muscles_fine">Kein Muskel kommt zu kurz.</string>
+    <string name="halo_muscles_unknown">Ohne Muskel: %1$s. Tippe die Übung unten an und wähle ihn aus.</string>
+    <string name="halo_muscles_note">Sätze pro Woche ohne Aufwärmsätze, das Ziel ist etwa %1$d. Hilft ein Muskel nur mit, zählt der Satz halb.</string>
+    <string name="halo_muscle">Muskel</string>
+    <string name="halo_muscle_pick_note">Halo erkennt ihn am Namen der Übung. Stimmt das nicht, wähle hier den richtigen.</string>
+    <string name="halo_muscle_none">Nicht erkannt, tippe zum Auswählen</string>
+    <string name="halo_muscle_also">%1$s, dazu %2$s</string>
+    <string name="halo_muscle_chest">Brust</string>
+    <string name="halo_muscle_back">Rücken</string>
+    <string name="halo_muscle_shoulders">Schultern</string>
+    <string name="halo_muscle_biceps">Bizeps</string>
+    <string name="halo_muscle_triceps">Trizeps</string>
+    <string name="halo_muscle_quads">Beine vorn</string>
+    <string name="halo_muscle_hamstrings">Beine hinten</string>
+    <string name="halo_muscle_glutes">Gesäß, Hüfte</string>
+    <string name="halo_muscle_calves">Waden</string>
+    <string name="halo_muscle_core">Bauch</string>
     <string name="halo_exercises">Bankdrücken, Schrägbankdrücken, Kurzhantel-Bankdrücken, Kurzhantel-Schrägbankdrücken, Enges Bankdrücken, Brustpresse, Butterfly, Fliegende am Kabel, Dips, Liegestütze, Schulterdrücken, Kurzhantel-Schulterdrücken, Schulterpresse, Seitheben, Seitheben am Kabel, Frontheben, Reverse Butterfly, Face Pulls, Klimmzüge, Latzug, Latzug eng, Rudern am Kabel, Rudermaschine, Langhantelrudern, Kurzhantelrudern, Überzüge am Kabel, Kreuzheben, Rumänisches Kreuzheben, Rückenstrecker, Shrugs, Kniebeugen, Frontkniebeugen, Kniebeugen an der Multipresse, Hackenschmidt-Kniebeugen, Beinpresse, Ausfallschritte, Bulgarische Kniebeugen, Beinstrecker, Beinbeuger sitzend, Beinbeuger liegend, Hip Thrust, Adduktoren, Abduktoren, Wadenheben stehend, Wadenheben sitzend, Bizepscurls Langhantel, Bizepscurls Kurzhantel, Bizepscurls am Kabel, Hammercurls, Scottcurls, Trizepsdrücken am Kabel, Trizepsdrücken über Kopf, French Press, Crunches, Crunch-Maschine, Crunches am Kabel, Beinheben hängend, Russian Twist</string>
 </resources>

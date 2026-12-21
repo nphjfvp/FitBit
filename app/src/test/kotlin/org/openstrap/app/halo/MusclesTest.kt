@@ -1,0 +1,70 @@
+package org.openstrap.app.halo
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.openstrap.app.halo.Lifts.Exercise
+import org.openstrap.app.halo.Lifts.Kind
+import org.openstrap.app.halo.Lifts.Lift
+import org.openstrap.app.halo.Lifts.Workout
+import org.openstrap.app.halo.Muscles.Muscle
+import java.io.File
+import java.time.LocalDate
+
+class MusclesTest {
+    private val day = LocalDate.of(2026, 3, 18)
+
+    @Test fun `names in German and English find their muscle`() {
+        val cases = mapOf(
+            "Bankdrücken" to Muscle.Chest, "Kurzhantel-Schrägbankdrücken" to Muscle.Chest, "Enges Bankdrücken" to Muscle.Triceps,
+            "Butterfly" to Muscle.Chest, "Reverse Butterfly" to Muscle.Shoulders, "Latzug zur Brust" to Muscle.Back,
+            "Latzug breiter Griff am Kabelturm" to Muscle.Back, "Aufrechtes Rudern" to Muscle.Shoulders, "Barbell Row" to Muscle.Back,
+            "Narrow Grip Bench Press" to Muscle.Chest, "Beinbeuger sitzend" to Muscle.Hamstrings, "Lying Leg Curl" to Muscle.Hamstrings,
+            "Hammercurls" to Muscle.Biceps, "Rumänisches Kreuzheben" to Muscle.Hamstrings, "Kreuzheben" to Muscle.Back,
+            "Trizepsdrücken über Kopf" to Muscle.Triceps, "Beinheben hängend" to Muscle.Core, "Beinstrecker" to Muscle.Quads,
+            "Hip Thrust" to Muscle.Glutes, "Wadenheben stehend" to Muscle.Calves, "Seitheben am Kabel" to Muscle.Shoulders,
+        )
+        assertEquals(cases, cases.mapValues { Muscles.trained(it.key)?.main })
+        assertNull(Muscles.trained("Zirkel"))
+    }
+
+    @Test fun `every exercise the app suggests has a muscle`() {
+        val strings = File(System.getProperty("openstrap.srcRoot") ?: "src/main", "res/values/strings_halo.xml").readText()
+        val names = Regex("name=\"halo_exercises\">([^<]+)<").find(strings)!!.groupValues[1].split(", ")
+        assertEquals(emptyList<String>(), names.filter { Muscles.trained(it) == null })
+    }
+
+    @Test fun `what the user picked wins`() {
+        val own = mapOf("bankdrücken" to Muscle.Triceps)
+        assertEquals(Muscle.Triceps, Muscles.trained("Bankdrücken", own)?.main)
+        assertEquals(own, Muscles.parse(Muscles.format(own)))
+        assertEquals(emptyMap<String, Muscle>(), Muscles.parse("{\"a\":\"Tail\"}"))
+        assertEquals(emptyMap<String, Muscle>(), Muscles.parse("broken"))
+    }
+
+    @Test fun `working sets count, half for a muscle that helps`() {
+        val w = Workout(
+            1, day,
+            listOf(
+                Exercise("Bankdrücken", listOf(Lift(Kind.Warmup, 40.0, 12), Lift(Kind.Normal, 80.0, 8), Lift(Kind.Failure, 80.0, 7))),
+                Exercise("Trizepsdrücken", listOf(Lift(Kind.Normal, 30.0, 12))),
+                Exercise("Zirkel", listOf(Lift(Kind.Normal, 0.0, 12))),
+            ),
+            end = 2,
+        )
+        val sets = Muscles.sets(listOf(w, w.copy(date = day.minusDays(8))), day.minusDays(6)..day)
+        assertEquals(Muscle.entries.toSet(), sets.keys)
+        assertEquals(2.0, sets.getValue(Muscle.Chest), 0.0)
+        assertEquals(2.0, sets.getValue(Muscle.Triceps), 0.0)
+        assertEquals(1.0, sets.getValue(Muscle.Shoulders), 0.0)
+        assertEquals(0.0, sets.getValue(Muscle.Quads), 0.0)
+    }
+
+    @Test fun `the short ones are those with under half the weekly sets, once a week is logged`() {
+        val old = Workout(1, day.minusDays(20), emptyList(), end = 2)
+        val w = Workout(3, day, listOf(Exercise("Beinpresse", List(6) { Lift(Kind.Normal, 100.0, 10) })), end = 4)
+        assertEquals(emptyList<Muscle>(), Muscles.short(listOf(w), day))
+        val short = Muscles.short(listOf(old, w), day)
+        assertEquals(Muscle.entries - Muscle.Quads, short)
+    }
+}

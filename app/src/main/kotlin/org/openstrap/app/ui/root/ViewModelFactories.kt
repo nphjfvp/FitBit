@@ -18,6 +18,7 @@ import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.halo.CoachAgent
 import org.openstrap.app.halo.CoachContext
+import org.openstrap.app.halo.GymRecording
 import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.ui.halo.CoachViewModel
 import org.openstrap.app.ui.halo.BloodViewModel
@@ -113,6 +114,7 @@ internal object ViewModelFactories {
     fun lifts(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer {
             val dao = c.database.healthDao()
+            val recording = GymRecording(c.workout)
             val strap = LiftsStrap(
                 data = {
                     val today = Today.on(java.time.Clock.systemDefaultZone())
@@ -121,6 +123,9 @@ internal object ViewModelFactories {
                 },
                 beats = { from, to -> dao.activityOnce(from, to).mapNotNull { m -> m.heartRate?.takeIf { it > 0 } } },
                 rest = { if (it > 0) c.halo.startRest(it) else c.halo.stopRest() },
+                // Without a strap there is nothing to record.
+                record = { if (c.settings.pairedDevice.first() != null) recording.start(it) },
+                stop = recording::stop,
             )
             LiftsViewModel(c.haloSettings, CoachAgent(c.haloSettings, tools(c)), Strings.app.get(R.string.halo_lifts_prompt), strap)
         }

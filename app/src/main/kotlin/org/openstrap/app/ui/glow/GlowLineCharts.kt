@@ -331,6 +331,7 @@ enum class LineDots { None, Last, Ends, Highest }
  * A plain line (chart kit): readings edge to edge in [color], no grid and no numbers, the low and high 4 dp in from the
  * foot and the top. Gaps are bridged. [smooth] bends it through the midpoints, each reading the control point, so it
  * never overshoots, else it runs straight from reading to reading. [dots] marks readings in the colour at full strength.
+ * [days] puts each reading at its own day, so a break shows as one; without it they stand evenly apart.
  */
 @Composable
 // The readings arrive whole with each update and never change in place.
@@ -342,6 +343,7 @@ fun PlainLine(
     smooth: Boolean = true,
     dots: LineDots = LineDots.None,
     stroke: Dp = 2.5.dp,
+    days: List<Long>? = null,
 ) {
     val points = values.withIndex().mapNotNull { (i, v) -> v?.let { i to it } }
     if (points.size < 2) return
@@ -352,7 +354,8 @@ fun PlainLine(
             val lo = points.minOf { it.second }
             val hi = points.maxOf { it.second }.let { if (it - lo < 1f) lo + 1f else it }
             val p = points.map { (i, v) ->
-                Offset(inset + i / (values.size - 1f) * (size.width - 2 * inset), inset + (hi - v) / (hi - lo) * (size.height - 2 * inset))
+                val x = lineShare(i, values.size, days)
+                Offset(inset + x * (size.width - 2 * inset), inset + (hi - v) / (hi - lo) * (size.height - 2 * inset))
             }
             val path = Path().apply {
                 moveTo(p[0].x, p[0].y)
@@ -378,6 +381,12 @@ fun PlainLine(
             }
         },
     )
+}
+
+/** How far along a line of [count] readings the one at [i] stands, 0 to 1: by its day when [days] has more than one. */
+internal fun lineShare(i: Int, count: Int, days: List<Long>?): Float {
+    val span = days?.let { it.last() - it.first() } ?: 0
+    return if (days != null && span > 0) (days[i] - days.first()).toFloat() / span else i / (count - 1f)
 }
 
 /**

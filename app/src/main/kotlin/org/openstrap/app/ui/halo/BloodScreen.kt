@@ -34,10 +34,8 @@ import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloRow
 import org.openstrap.app.ui.glow.ItemRow
-import org.openstrap.app.ui.glow.LineDots
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.RowLead
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.glow.RowTrail
@@ -120,10 +118,7 @@ private fun ValuesGroup(vm: BloodViewModel) {
                 trail = { RowTrail.Down() }, onClick = { open = key.takeIf { it != open } }, divider = i > 0,
             )
             if (open == key) {
-                // shortcut: readings are spaced evenly, not by date; draw them on a time axis once there are many.
-                if (g.size > 1) PlainLine(
-                    g.map { it.value.toFloat() }, Color.White, CHART_HEIGHT.dp, Modifier.inRows(), dots = LineDots.Ends,
-                )
+                if (g.size > 1) DatedLine(g.map { it.date }, g.map { it.value.toFloat() }, Color.White, CHART_HEIGHT.dp, Modifier.inRows())
                 rangeText(last)?.let { NoteInRows(it) }
                 for (v in g.asReversed()) {
                     val delete = stringResource(R.string.halo_med_delete)

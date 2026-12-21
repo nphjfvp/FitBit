@@ -66,6 +66,7 @@ class HaloSettings(context: Context) {
     private val bloodKey = stringPreferencesKey(HaloBackup.BLOOD)
     private val liftsKey = stringPreferencesKey(HaloBackup.LIFTS)
     private val restKey = intPreferencesKey("lifts_rest")
+    private val musclesKey = stringPreferencesKey(HaloBackup.MUSCLES)
 
     val coachProvider: Flow<Coach.Provider> =
         read { p -> Coach.Provider.entries.firstOrNull { it.name == p[coachProviderKey] } ?: Coach.Provider.Venice }
@@ -135,6 +136,13 @@ class HaloSettings(context: Context) {
 
     suspend fun setRestSeconds(s: Int) {
         store.edit { it[restKey] = s }
+    }
+
+    /** The muscle the user picked for an exercise, by its name in lower case, where [Muscles] reads it wrong or not at all. */
+    val muscles: Flow<Map<String, Muscles.Muscle>> = read { Muscles.parse(it[musclesKey]) }
+
+    suspend fun setMuscle(exercise: String, m: Muscles.Muscle) {
+        store.edit { p -> p[musclesKey] = Muscles.format(Muscles.parse(p[musclesKey]) + (exercise.trim().lowercase() to m)) }
     }
 
     private suspend fun editLifts(change: (List<Lifts.Workout>) -> List<Lifts.Workout>) {

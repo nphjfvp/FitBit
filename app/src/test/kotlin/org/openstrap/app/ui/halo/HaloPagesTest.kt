@@ -165,8 +165,9 @@ class HaloPagesTest {
         }
         shoot("settings-on", "Weckzeit") { HaloScreen(halo, pad) {} }
         shoot("settings-days", tap = "Tage") { HaloScreen(halo, pad) {} }
-        shoot("gym", "Training starten") { LiftsScreen(lifts, pad) {} }
+        shoot("gym", "Training starten", "Muskeln", "Zu kurz kommt") { LiftsScreen(lifts, pad) {} }
         shoot("gym-exercise", "Bankdrücken") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }
+        shoot("gym-muscle", "Beine vorn", tap = "Brust, dazu") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }
         shoot("gym-done", "Bankdrücken") { LiftsWorkout(lifts, at(3), pad, {}, {}) }
 
         runBlocking { settings.startWorkout(running()) }

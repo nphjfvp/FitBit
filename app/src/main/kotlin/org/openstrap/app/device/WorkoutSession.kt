@@ -356,6 +356,8 @@ class WorkoutSession(
         logSets: Boolean = false, structure: String? = null,
         /** Strength: false records no sets or rest. */
         trackSets: Boolean = true,
+        /** Starts as the capsule, not the full live screen. */
+        small: Boolean = false,
     ): Deferred<StartResult> = scope.async {
         // The row's own write failing counts too: nothing was started then.
         catching {
@@ -387,7 +389,7 @@ class WorkoutSession(
                 stepTotals = listOfNotNull(seedSteps?.let { w.start to it })
                 window = emptyList()
                 askSince = w.start
-                minimized.value = false
+                minimized.value = small
                 // Half started is not started: begin undid what it took, and the row goes too.
                 val begun = catching { begin(w, maxHeartRate(), seed) { it.copy(logSets = logSets, trackSets = trackSets) } }.onFailure {
                     log("workout not started: $it")

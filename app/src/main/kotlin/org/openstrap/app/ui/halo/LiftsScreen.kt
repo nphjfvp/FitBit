@@ -104,6 +104,7 @@ private fun Overview(
                 item { StartCard(vm, onWorkout) }
                 if (all.any { it.end != null }) {
                     item { WeekCard(vm) }
+                    item { MusclesCard(vm) }
                     item { WorkoutsGroup(vm, onWorkout) }
                     item { ExercisesGroup(vm, onExercise) }
                 } else {

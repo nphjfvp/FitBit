@@ -24,10 +24,8 @@ import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloRow
 import org.openstrap.app.ui.glow.HaloTitle
-import org.openstrap.app.ui.glow.LineDots
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
@@ -63,6 +61,7 @@ internal fun LiftsExercise(
         }
         if (points.isEmpty()) {
             item { HaloCard { HaloNote(stringResource(R.string.halo_lifts_no_sets)) } }
+            item { MuscleGroup(vm, name) }
             return@HaloPageList
         }
         item {
@@ -79,8 +78,7 @@ internal fun LiftsExercise(
         }
         if (points.size > 1) item {
             HaloCard(title = { HaloTitle(stringResource(R.string.halo_lifts_chart)) }) {
-                // shortcut: workouts are spaced evenly, not by date; draw them on a time axis once there are many.
-                PlainLine(points.map { it.oneRm.toFloat() }, MetricColors.load, CHART_HEIGHT.dp, dots = LineDots.Ends)
+                DatedLine(points.map { it.date }, points.map { it.oneRm.toFloat() }, MetricColors.load, CHART_HEIGHT.dp)
                 HaloNote(stringResource(R.string.halo_lifts_chart_note))
             }
         }
@@ -92,6 +90,7 @@ internal fun LiftsExercise(
                 HaloNote(whyText(next.why))
             }
         }
+        item { MuscleGroup(vm, name) }
         item { TimesGroup(vm, name) }
     }
 }
