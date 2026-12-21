@@ -1,11 +1,17 @@
 package org.openstrap.app.halo
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
+import android.hardware.Sensor
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +25,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +40,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.AudioDeviceInfoBuilder
+import org.robolectric.shadows.SensorEventBuilder
+import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowTextToSpeech
 import java.time.LocalDateTime
 import java.util.Locale
@@ -51,6 +60,8 @@ class MandarinCoachTest {
         val workout = WorkoutSession(app, dao, SettingsStore(app), strap, max, scope = scope)
         MandarinCoach(app, settings, strap, GymTracker(app, settings, strap, dao, workout, max, scope), { null }, "", scope)
     }
+    private val accelerometer = ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER)
+    private val sensors = shadowOf(app.getSystemService(SensorManager::class.java)).also { it.addSensor(accelerometer) }
     private val day = Mandarin.day(LocalDateTime.now())
     private val jump by lazy { coach.phrases.first { it.move == Mandarin.Move.Jump } }
 
@@ -99,6 +110,66 @@ class MandarinCoachTest {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         assertEquals("only while the app is open isn't enough", LearningProblem.NotAllowed, pumped { coach.learn(15) })
         assertNull(coach.learning.value)
+    }
+
+    @Test fun `a lesson at home shows the phrase, says it only over headphones and brings the quiz`() {
+        val still = coach.phrases.filter { it.move == Mandarin.Move.Still }.map { it.hanzi }
+        val audio = shadowOf(app.getSystemService(AudioManager::class.java))
+        homeAnd(48.1)
+        audio.setOutputDevices(listOf(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER).build()))
+        lieStill()
+        assertTrue(coach.learning.value?.phrase?.hanzi in still)
+        assertEquals("nobody around hears it", emptyList<String>(), spoken())
+        audio.setOutputDevices(listOf(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_BLE_HEADSET).build()))
+        lieStill()
+        until { spoken().isNotEmpty() }
+        assertTrue(spoken().first() in still)
+        coach.stop()
+        until { coach.learning.value == null }
+        assertEquals("the phone's sensors rest again", 0, sensors.listeners.size)
+        until { shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.isNotEmpty() }
+    }
+
+    @Test fun `away from home it doesn't start`() {
+        homeAnd(48.2)
+        assertEquals(LearningProblem.Away, pumped { coach.learn(15) })
+        assertNull(coach.learning.value)
+    }
+
+    /** Home is saved and everything allowed, with the phone at this [latitude] now. */
+    private fun homeAnd(latitude: Double) {
+        runBlocking { settings.setHome(GymPlace(48.1, 11.5)) }
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        val locations = shadowOf(app.getSystemService(LocationManager::class.java))
+        locations.setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+        val here = Location(LocationManager.NETWORK_PROVIDER)
+        here.latitude = latitude
+        here.longitude = 11.5
+        here.accuracy = 20f
+        here.elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+        locations.setLastKnownLocation(LocationManager.NETWORK_PROVIDER, here)
+    }
+
+    /** Starts a lesson with the phone lying still for half a minute, until it has a phrase for that. */
+    private fun lieStill() {
+        assertNull(pumped { coach.learn(15) })
+        until { coach.learning.value != null && sensors.listeners.isNotEmpty() }
+        for (i in 0..1_500L) {
+            val at = (100_000L + i * 20) * 1_000_000
+            sensors.sendSensorEventToListeners(
+                SensorEventBuilder.newBuilder().setSensor(accelerometer).setTimestamp(at).setValues(floatArrayOf(0f, 0f, 9.81f)).build(),
+            )
+        }
+        until { coach.learning.value?.phrase != null }
+    }
+
+    private fun until(done: () -> Boolean) {
+        val end = System.nanoTime() + WAIT_NS
+        while (!done()) {
+            assertTrue("waited too long", System.nanoTime() < end)
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(POLL_MS)
+        }
     }
 
     @Test fun `the quiz is told about once, and only after a day with phrases`() = runBlocking {
@@ -150,5 +221,6 @@ class MandarinCoachTest {
     private companion object {
         const val POLL_MS = 10L
         const val ROUNDS = 30
+        const val WAIT_NS = 20_000_000_000L
     }
 }

@@ -33,8 +33,9 @@ object Mandarin {
     /** The phrases of res/raw/mandarin.txt: a line each, its move, characters, pinyin and meaning. */
     fun phrases(text: String): List<Phrase> = text.lines().mapNotNull { line ->
         val parts = line.split('|')
-        val move = Move.entries.firstOrNull { it.key == parts[0] }
-        if (move == null || parts.size != PHRASE_PARTS) null else Phrase(move, parts[1], parts[2], parts[3])
+        if (parts.size != PHRASE_PARTS) return@mapNotNull null
+        val (key, hanzi, pinyin, german) = parts
+        Move.entries.firstOrNull { it.key == key }?.let { Phrase(it, hanzi, pinyin, german) }
     }
 
     /** The phrase to say for [move]: one three times before the next is new, and a mistaken one sooner again. */

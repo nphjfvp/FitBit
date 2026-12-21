@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +27,7 @@ import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.Muscles
 import org.openstrap.app.halo.Muscles.Muscle
 import org.openstrap.app.halo.label
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
@@ -119,12 +119,7 @@ internal fun MuscleGroup(vm: LiftsViewModel, exercise: String) {
     }
 }
 
-@Composable
-@ReadOnlyComposable
-private fun musclesText(muscles: Collection<Muscle>): String {
-    val names = muscles.map { stringResource(it.label) }
-    return names.joinToString()
-}
+private fun musclesText(muscles: Collection<Muscle>): String = muscles.joinToString { Strings.app.get(it.label) }
 
 private const val MONTH_WEEKS = 4
 private const val SHORT_SHOWN = 3

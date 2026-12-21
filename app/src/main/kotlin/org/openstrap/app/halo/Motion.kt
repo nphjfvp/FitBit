@@ -64,16 +64,18 @@ class Motion {
             moment = null
             return it
         }
-        return gait() ?: Move.Still.takeIf { now - restless >= STILL_MS }
+        return felt() ?: counted() ?: Move.Still.takeIf { now - restless >= STILL_MS }
     }
 
-    private fun gait(): Move? {
-        val first = peaks.firstOrNull()
-        val last = peaks.lastOrNull()
-        if (first != null && last != null && peaks.size >= MIN_STEPS && now - last.at <= STEP_GAP_MS) {
-            val hard = peaks.map { it.height }.sorted()[peaks.size / 2] >= HARD
-            return gait((peaks.size - 1) * MINUTE_MS / (last.at - first.at), hard)
-        }
+    /** The steps the phone feels. */
+    private fun felt(): Move? {
+        if (peaks.size < MIN_STEPS || now - peaks.last().at > STEP_GAP_MS) return null
+        val hard = peaks.map { it.height }.sorted()[peaks.size / 2] >= HARD
+        return gait((peaks.size - 1) * MINUTE_MS / (peaks.last().at - peaks.first().at), hard)
+    }
+
+    /** The steps the strap counts, for a phone that lies on the table. */
+    private fun counted(): Move? {
         val (from, before) = counts.firstOrNull() ?: return null
         val (to, after) = counts.last()
         val fresh = to - from >= STRAP_SPAN_MS && now - to <= STRAP_FRESH_MS
