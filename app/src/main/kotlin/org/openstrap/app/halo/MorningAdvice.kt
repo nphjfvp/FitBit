@@ -3,14 +3,11 @@ package org.openstrap.app.halo
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.catching
@@ -76,18 +73,13 @@ class MorningAdvice(
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, app.getString(R.string.halo_morning_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
-        val open = PendingIntent.getActivity(
-            app, ID, Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_JOURNAL, "")
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val lines = hints.map { app.getString(R.string.halo_morning_line, spanText(it.span), tipText(it)) }
         manager.notify(
             ID,
             NotificationCompat.Builder(app, CHANNEL).setSmallIcon(R.drawable.ic_stat_unstrap)
                 .setContentTitle(app.getString(R.string.halo_morning_title)).setContentText(lines.first())
                 .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n\n")))
-                .setAutoCancel(true).setContentIntent(open).build(),
+                .setAutoCancel(true).setContentIntent(journalIntent(app, "")).build(),
         )
     }
 

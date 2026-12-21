@@ -403,6 +403,8 @@ class HaloReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED -> Unit
             GymTracker.ACTION_GYM -> container.gym.onProximity(intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false))
+            MandarinCoach.ACTION_STOP -> container.mandarin.stop()
+            MandarinCoach.ACTION_QUIZ -> container.mandarin.onQuiz()
             HaloScheduler.ACTION_FIND_STOP -> container.phoneRinger.stop()
             else -> container.halo.onAlarm(intent)
         }

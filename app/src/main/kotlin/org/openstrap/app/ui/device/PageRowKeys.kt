@@ -23,6 +23,7 @@ internal object PageRowKeys {
     const val BLOOD = "Blutwerte"
     const val LIFTS = "Gym-Log"
     const val CURVES = "Kurven"
+    const val MANDARIN = "Mandarin"
     const val HEALTH_CHECK = "Gesundheits-Check"
     const val PHONE_ALERTS = "Phone alerts"
     const val HEALTH_ALERTS = "Health alerts"

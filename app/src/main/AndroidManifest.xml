@@ -86,6 +86,10 @@
         <intent>
             <action android:name="androidx.health.ACTION_MANAGE_HEALTH_DATA" />
         </intent>
+        <!-- The voice that says the Mandarin phrases. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application

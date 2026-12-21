@@ -63,6 +63,7 @@ enum class Page(
     Blood(PageRowKeys.BLOOD),
     Lifts(PageRowKeys.LIFTS),
     Curves(PageRowKeys.CURVES),
+    Mandarin(PageRowKeys.MANDARIN),
     HealthCheck(PageRowKeys.HEALTH_CHECK),
     PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),

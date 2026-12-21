@@ -12,10 +12,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
+import java.time.LocalDate
 
 private val Context.haloStore by preferencesDataStore(name = "halo")
 
-/** Where the gym is, for the proximity alert. */
+/** Where the gym or home is. */
 data class GymPlace(val latitude: Double, val longitude: Double)
 
 /**
@@ -50,6 +51,9 @@ class HaloSettings(context: Context) {
     private val timeBuzzKey = stringPreferencesKey("time_buzz")
     private val thresholdKey = intPreferencesKey("workout_threshold")
     private val gymKey = stringPreferencesKey("gym")
+    private val homeKey = stringPreferencesKey("home")
+    private val mandarinKey = stringPreferencesKey(HaloBackup.MANDARIN)
+    private val mandarinQuizKey = intPreferencesKey("mandarin_quiz")
     private val visitsKey = stringPreferencesKey("gym_visits")
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
     private val moveKey = booleanPreferencesKey("move_reminder")
@@ -252,8 +256,34 @@ class HaloSettings(context: Context) {
         store.edit { if (bpm != null) it[thresholdKey] = bpm else it.remove(thresholdKey) }
     }
 
-    val gym: Flow<GymPlace?> = read { p ->
-        p[gymKey]?.split(',')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 }?.let { GymPlace(it[0], it[1]) }
+    val gym: Flow<GymPlace?> = read { placeOf(it[gymKey]) }
+
+    /** Home, the only place a learning time runs at ([MandarinCoach]). */
+    val home: Flow<GymPlace?> = read { placeOf(it[homeKey]) }
+
+    suspend fun setHome(h: GymPlace?) {
+        store.edit { if (h != null) it[homeKey] = "${h.latitude},${h.longitude}" else it.remove(homeKey) }
+    }
+
+    /** What is known of each phrase, by its characters. */
+    val mandarin: Flow<Map<String, Mandarin.Known>> = read { Mandarin.parse(it[mandarinKey]) }
+
+    suspend fun heard(hanzi: String, day: LocalDate) = editKnown(hanzi) { it.heardOn(day) }
+
+    suspend fun answered(hanzi: String, right: Boolean) = editKnown(hanzi) { it.answered(right) }
+
+    private suspend fun editKnown(hanzi: String, change: (Mandarin.Known) -> Mandarin.Known) {
+        store.edit { p ->
+            val known = Mandarin.parse(p[mandarinKey])
+            p[mandarinKey] = Mandarin.format(known + (hanzi to change(known[hanzi] ?: Mandarin.Known())))
+        }
+    }
+
+    /** The day whose quiz was last done or told about, as its epoch day. */
+    val mandarinQuiz: Flow<Int?> = read { it[mandarinQuizKey] }
+
+    suspend fun setMandarinQuiz(day: LocalDate) {
+        store.edit { it[mandarinQuizKey] = day.toEpochDay().toInt() }
     }
 
     suspend fun setGym(g: GymPlace?) {
@@ -293,6 +323,9 @@ class HaloSettings(context: Context) {
         const val DEFAULT_DOSE = 30
         const val DEFAULT_REST_S = 90
         const val DAY_S = 86_400L
+
+        fun placeOf(raw: String?): GymPlace? =
+            raw?.split(',')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 }?.let { GymPlace(it[0], it[1]) }
 
         fun visitsOf(raw: String?): List<LongRange> = raw.orEmpty().split(';').mapNotNull { v ->
             val parts = v.split('-')

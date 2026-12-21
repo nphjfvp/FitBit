@@ -1,0 +1,22 @@
+still|我在休息|wǒ zài xiūxi|Ich ruhe mich aus
+still|我没有动|wǒ méiyǒu dòng|Ich bewege mich nicht
+still|我在家|wǒ zài jiā|Ich bin zu Hause
+still|我很放松|wǒ hěn fàngsōng|Ich bin entspannt
+still|我有时间|wǒ yǒu shíjiān|Ich habe Zeit
+walk|我在走路|wǒ zài zǒulù|Ich gehe gerade
+walk|我走了几步|wǒ zǒu le jǐ bù|Ich bin ein paar Schritte gegangen
+walk|我喜欢走路|wǒ xǐhuan zǒulù|Ich gehe gern zu Fuß
+walk|我在家里走来走去|wǒ zài jiāli zǒu lái zǒu qù|Ich laufe in der Wohnung hin und her
+walk|我不累|wǒ bú lèi|Ich bin nicht müde
+jog|我在慢跑|wǒ zài mànpǎo|Ich jogge gerade
+jog|我喜欢慢跑|wǒ xǐhuan mànpǎo|Ich jogge gern
+jog|我跑得不快|wǒ pǎo de bú kuài|Ich laufe nicht schnell
+run|我在跑步|wǒ zài pǎobù|Ich renne gerade
+run|我跑得很快|wǒ pǎo de hěn kuài|Ich renne schnell
+run|我很累|wǒ hěn lèi|Ich bin müde
+stand|我站起来|wǒ zhàn qǐlái|Ich stehe auf
+stand|现在我站着|xiànzài wǒ zhànzhe|Jetzt stehe ich
+stand|我要走了|wǒ yào zǒu le|Ich gehe jetzt los
+jump|我跳|wǒ tiào|Ich springe
+jump|我又跳了|wǒ yòu tiào le|Ich bin wieder gesprungen
+jump|我跳得很高|wǒ tiào de hěn gāo|Ich springe hoch

@@ -132,6 +132,10 @@ class AppContainer(val app: Application) {
         recovery = { day -> org.openstrap.app.data.RecoveryEngine(database.healthDao()).compute(day, settings.profile.first()) },
         steps = { from, to -> health.dailySteps(from, to).first() }, scope = appScope,
     )
+    val mandarin = org.openstrap.app.halo.MandarinCoach(
+        app, haloSettings, strap, places = gym, usualBed = health::usualBedtime,
+        page = org.openstrap.app.ui.device.PageRowKeys.MANDARIN, scope = appScope,
+    )
     val phoneRinger = org.openstrap.app.halo.PhoneRinger(app, haloSettings, strap, appScope)
 
     /** The home screen widgets' refreshes. Built last: it watches the strap, the workout and settings. */
@@ -169,6 +173,7 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         container.halo.start()
         container.gym.start()
         container.morning.start()
+        container.mandarin.start()
         container.phoneRinger.start()
         org.openstrap.app.widget.HaloWidget.follow(this, container.appScope)
     }

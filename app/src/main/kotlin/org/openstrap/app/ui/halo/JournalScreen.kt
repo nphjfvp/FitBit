@@ -198,6 +198,10 @@ private fun ReviewRows(models: JournalModels, onOpen: (String) -> Unit) {
             stringResource(R.string.halo_blood_title), bloodText(values), AppIcons.Drop, MetricColors.heart, { onOpen(PageRowKeys.BLOOD) },
         )
         ReviewRow(
+            stringResource(R.string.halo_mandarin_title), stringResource(R.string.halo_mandarin_row_note), AppIcons.PersonArmsSpread,
+            MetricColors.steps, { onOpen(PageRowKeys.MANDARIN) },
+        )
+        ReviewRow(
             stringResource(R.string.halo_coach_title), stringResource(R.string.halo_coach_row_note), AppIcons.Brain02,
             MetricColors.spo2, { onOpen(PageRowKeys.COACH) },
         )

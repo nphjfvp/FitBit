@@ -28,6 +28,7 @@ import org.openstrap.app.ui.halo.LiftsStrap
 import org.openstrap.app.ui.halo.LiftsViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.halo.MedData
+import org.openstrap.app.ui.halo.MandarinViewModel
 import org.openstrap.app.ui.halo.MedViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
@@ -141,6 +142,10 @@ internal object ViewModelFactories {
     }
 
     private fun tools(c: AppContainer) = c.app.resources.openRawResource(R.raw.coach_tools).bufferedReader().use { it.readText() }
+
+    fun mandarin(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { MandarinViewModel(c.haloSettings, c.mandarin) }
+    }
 
     fun med(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { MedViewModel(c.haloSettings, load = { from, to -> medData(c, from, to) }) }

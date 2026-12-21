@@ -53,6 +53,7 @@ import org.openstrap.app.ui.halo.MedScreen
 import org.openstrap.app.ui.halo.CoachScreen
 import org.openstrap.app.ui.halo.BloodScreen
 import org.openstrap.app.ui.halo.LiftsScreen
+import org.openstrap.app.ui.halo.MandarinScreen
 import org.openstrap.app.ui.halo.CurvesScreen
 import org.openstrap.app.ui.halo.HealthScreen
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
@@ -172,8 +173,8 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.Halo, Page.Med, Page.Coach, Page.Blood, Page.Lifts, Page.Curves, Page.HealthCheck,
-            Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount,
+            Page.Strap, Page.Alarms, Page.Halo, Page.Med, Page.Coach, Page.Blood, Page.Lifts, Page.Curves, Page.Mandarin,
+            Page.HealthCheck, Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount,
             -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
@@ -219,6 +220,8 @@ private fun StrapPage(
         Page.HealthCheck -> HealthScreen(viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close)
         Page.Coach -> CoachScreen(viewModel(key = "coach", factory = ViewModelFactories.coach(container)), padding, onBack = close)
         Page.Lifts -> LiftsScreen(viewModel(key = "lifts", factory = ViewModelFactories.lifts(container)), padding, onBack = close)
+        Page.Mandarin ->
+            MandarinScreen(viewModel(key = "mandarin", factory = ViewModelFactories.mandarin(container)), padding, onBack = close)
         Page.Blood -> BloodScreen(viewModel(key = "blood", factory = ViewModelFactories.blood(container)), padding, onBack = close)
         Page.Med -> MedScreen(
             viewModel(key = "med", factory = ViewModelFactories.med(container)), padding, onBack = close, onCurves = { open(Page.Curves) },

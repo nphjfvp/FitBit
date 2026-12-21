@@ -61,7 +61,7 @@ class GymTracker(
 
     /** Saves where the phone is now as the gym; false when the location isn't allowed or can't be had. */
     suspend fun setGymHere(): Boolean {
-        val here = currentLocation() ?: return false
+        val here = here(indoors = false) ?: return false
         settings.setGym(GymPlace(here.latitude, here.longitude))
         return true
     }
@@ -80,10 +80,12 @@ class GymTracker(
         if (g != null && hasLocation) locations.addProximityAlert(g.latitude, g.longitude, RADIUS_M, NO_EXPIRY, proximity)
     }
 
+    /** Where the phone is now; null when that isn't allowed or can't be told. [indoors], the Wi-Fi around knows it better than GPS. */
     // Checked through hasLocation, which lint can't follow.
     @SuppressLint("MissingPermission")
-    private suspend fun currentLocation(): Location? {
-        val provider = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+    suspend fun here(indoors: Boolean): Location? {
+        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+        val provider = (if (indoors) providers.reversed() else providers)
             .firstOrNull { hasLocation && locations.isProviderEnabled(it) } ?: return null
         return suspendCancellableCoroutine { done ->
             locations.getCurrentLocation(provider, null, app.mainExecutor) { done.resume(it) }

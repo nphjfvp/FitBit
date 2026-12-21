@@ -46,10 +46,12 @@ import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.halo.Blood
 import org.openstrap.app.halo.Coach
 import org.openstrap.app.halo.CoachAgent
+import org.openstrap.app.halo.GymPlace
 import org.openstrap.app.halo.GymTracker
 import org.openstrap.app.halo.HaloScheduler
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
+import org.openstrap.app.halo.MandarinCoach
 import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.halo.MorningAdvice
 import org.openstrap.app.halo.SmartAlarmConfig
@@ -111,14 +113,17 @@ class HaloPagesTest {
         settings, agent, "",
         LiftsStrap(data = { LiftsData(mapOf(TODAY to 7.4), 71) }, beats = { _, _ -> listOf(96, 118, 143, 131) }), clock,
     )
+    private lateinit var mandarin: MandarinViewModel
     private val halo by lazy {
         val dao = db.healthDao()
         val strap = idleStrap()
         val store = SettingsStore(app)
         val max = MaxHeartRates(dao, flowOf(profile()), scope)
         val workout = WorkoutSession(app, dao, store, strap, max, scope = scope)
+        val places = GymTracker(app, settings, strap, dao, workout, max, scope)
+        mandarin = MandarinViewModel(settings, MandarinCoach(app, settings, strap, places, { null }, "", scope), clock)
         HaloViewModel(
-            settings, HaloScheduler(app, settings, strap, dao, workout, scope), GymTracker(app, settings, strap, dao, workout, max, scope),
+            settings, HaloScheduler(app, settings, strap, dao, workout, scope), places,
             { recovery() },
             { MorningAdvice(app, settings, strap, { recovery() }, ::steps, scope).tips(it) },
         )
@@ -157,6 +162,10 @@ class HaloPagesTest {
         shoot("health", "Gesundheits-Check") { HealthScreen(halo, pad) {} }
         shoot("blood", "Blutwerte", "Ferritin") { BloodScreen(blood, pad) {} }
         shoot("blood-open", "Referenz", tap = "Ferritin") { BloodScreen(blood, pad) {} }
+        shoot("mandarin", "Lernzeit starten", "Quiz starten", "Schon gehört", "wǒ tiào") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin-quiz", "Frage 1 von 5", tap = "Quiz starten") { MandarinScreen(mandarin, pad) {} }
+        mandarin.answer(mandarin.quiz.value!!.question!!.options.first { it != mandarin.quiz.value!!.question!!.phrase })
+        shoot("mandarin-answer", "Falsch", "Richtig", "Weiter") { MandarinScreen(mandarin, pad) {} }
         shoot("curves", "Kurven") { CurvesScreen(curves, coach, pad, {}, {}) }
         shoot("coach-setup") { CoachScreen(coach, pad) {} }
         shoot("coach-today") { TodayCoach(coach, {}) }
@@ -205,6 +214,8 @@ class HaloPagesTest {
     }
 
     private suspend fun seed() {
+        settings.setHome(GymPlace(48.1, 11.5))
+        for (hanzi in listOf("我在休息", "我在走路", "我走了几步", "我站起来", "我跳")) settings.heard(hanzi, TODAY)
         settings.setMedDose(50)
         settings.setMedMax(70)
         for (d in 14 downTo 1) {
