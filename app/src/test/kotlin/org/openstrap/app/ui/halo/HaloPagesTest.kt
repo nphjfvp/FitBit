@@ -18,7 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -33,6 +34,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +93,7 @@ class HaloPagesTest {
     private val db = inMemoryDb()
     private val settings = HaloSettings(app)
     private val host = GlassHost()
+    private val missing = mutableListOf<String>()
     private var page by mutableStateOf<(@Composable () -> Unit)?>(null)
 
     private val agent = CoachAgent(settings, "[]", zone)
@@ -157,18 +160,22 @@ class HaloPagesTest {
         shoot("gym-running", "Training läuft", "Satz speichern") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
         shoot("gym-set", "Satz ändern", tap = "80 kg × 9") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
         shoot("gym-add", "Übung suchen oder neu eingeben", tap = "Übung hinzufügen") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
+        assertEquals(emptyList<String>(), missing)
     }
 
-    /** Draws [content], taps [tap] if given, checks that each of [texts] is there, and stores the picture [name]. */
+    /** Draws [content], taps [tap] if given, stores the picture [name], and notes which of [texts] aren't there. */
     private fun shoot(name: String, vararg texts: String, tap: String? = null, content: @Composable () -> Unit) {
         page = content
         settle()
         tap?.let {
-            rules.compose.onAllNodesWithText(it, substring = true).onFirst().performClick()
+            rules.compose.onAllNodes(hasText(it, substring = true)).onFirst().performClick()
             settle()
         }
-        for (t in texts) rules.compose.onAllNodesWithText(t, substring = true).onFirst().assertExists("$name lacks $t")
         rules.compose.onNodeWithTag(TAG).captureRoboImage("build/halo-shots/$name.png")
+        // A page's title is a content description.
+        missing += texts.filter {
+            rules.compose.onAllNodes(hasText(it, substring = true) or hasContentDescription(it, substring = true)).fetchSemanticsNodes().isEmpty()
+        }.map { "$name: $it" }
     }
 
     /** The view models read on their own threads, so the page gets real time as well as the compose clock's. */

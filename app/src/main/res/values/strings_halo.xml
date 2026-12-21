@@ -150,7 +150,7 @@
     <string name="halo_med_entry_elvanse">Elvanse %d mg</string>
     <string name="halo_med_delete">Löschen</string>
     <string name="halo_med_blocked">Das ginge über deine Tagesobergrenze von %d mg. Nichts eingetragen.</string>
-    <string name="halo_med_taken">Heute %1$d mg von %2$d mg</string>
+    <string name="halo_med_taken">Heute %1$d von %2$d mg</string>
     <string name="halo_med_taken_open">Heute %d mg, keine Obergrenze eingestellt</string>
     <string name="halo_med_curve_group">Wirkkurve, gerechnet</string>
     <string name="halo_med_curve_none">Sobald du Elvanse einträgst, rechnet Halo hier die Kurve für heute.</string>

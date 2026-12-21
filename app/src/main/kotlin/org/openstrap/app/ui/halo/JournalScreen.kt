@@ -170,18 +170,18 @@ private fun ReviewRows(models: JournalModels, onOpen: (String) -> Unit) {
     PageGroup {
         ReviewRow(
             stringResource(R.string.halo_health_group), healthTitle(health), AppIcons.Heartbeat,
-            if (stands) MetricColors.warn else MetricColors.heart, { onOpen(PageRowKeys.HEALTH_CHECK) }, divider = false,
+            if (stands) MetricColors.warn else MetricColors.readiness, { onOpen(PageRowKeys.HEALTH_CHECK) }, divider = false,
         )
         ReviewRow(
             stringResource(R.string.halo_curves_title), stringResource(R.string.halo_curves_row_note), AppIcons.ChartBar,
             MetricColors.sleepRem, { onOpen(PageRowKeys.CURVES) },
         )
         ReviewRow(
-            stringResource(R.string.halo_blood_title), bloodText(values), AppIcons.Drop, MetricColors.load, { onOpen(PageRowKeys.BLOOD) },
+            stringResource(R.string.halo_blood_title), bloodText(values), AppIcons.Drop, MetricColors.heart, { onOpen(PageRowKeys.BLOOD) },
         )
         ReviewRow(
             stringResource(R.string.halo_coach_title), stringResource(R.string.halo_coach_row_note), AppIcons.Brain02,
-            MetricColors.readiness, { onOpen(PageRowKeys.COACH) },
+            MetricColors.spo2, { onOpen(PageRowKeys.COACH) },
         )
     }
 }
