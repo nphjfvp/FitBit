@@ -75,4 +75,12 @@ class CoachTest {
         assertNull(Coach.intakeOf(JSONObject("""{"kind":"elvanse","time":"18:00"}"""), 30, zone, now))
         assertNull(Coach.intakeOf(JSONObject("""{"kind":"wine","time":"12:00"}"""), 30, zone, now))
     }
+
+    @Test fun `an answer without words is a problem, not silence`() {
+        val call = Coach.Msg("assistant", null, listOf(Coach.Call("1", "add_note", "{}")))
+        assertEquals(Coach.EMPTY, Coach.problem(listOf(Coach.Msg("assistant", " "))))
+        assertEquals(Coach.EMPTY, Coach.problem(listOf(call, Coach.Msg("tool", "{}", callId = "1"))))
+        assertEquals("bad key", Coach.problem(listOf(Coach.Msg("assistant", null, error = "bad key"))))
+        assertNull(Coach.problem(listOf(call, Coach.Msg("tool", "{}", callId = "1"), Coach.Msg("assistant", "Notiert."))))
+    }
 }

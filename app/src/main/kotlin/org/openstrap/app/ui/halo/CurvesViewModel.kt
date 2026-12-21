@@ -48,9 +48,7 @@ class CurvesViewModel(
         if (!next.isAfter(today())) _date.value = next
     }
 
-    fun isToday(d: LocalDate) = d == today()
-
-    private fun today() = clock.instant().atZone(zone).toLocalDate()
+    fun today(): LocalDate = clock.instant().atZone(zone).toLocalDate()
 
     private companion object {
         const val STOP_MS = 5_000L

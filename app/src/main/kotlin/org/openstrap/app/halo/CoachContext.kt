@@ -97,7 +97,8 @@ object CoachContext {
         MedPlan.day(byDay[today].orEmpty(), dose, bedtime)?.let { d ->
             e.put(
                 "curve_today_modelled",
-                JSONObject().put("onset", clock(d.onset, zone)).put("peak", clock(d.peak, zone)).put("fading", clock(d.fading, zone))
+                JSONObject().put("onset", d.onset?.let { clock(it, zone) } ?: JSONObject.NULL)
+                    .put("peak", clock(d.peak, zone)).put("fading", clock(d.fading, zone))
                     .put("bedtime", clock(bedtime, zone)).put("level_at_bed_pct", (d.bedLevel * PERCENT).toInt())
                     .put("normal_day_level_at_bed_pct", (d.usualBedLevel * PERCENT).toInt()),
             )

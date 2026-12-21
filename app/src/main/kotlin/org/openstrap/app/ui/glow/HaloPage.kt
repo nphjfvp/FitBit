@@ -136,7 +136,8 @@ internal fun HaloPageList(
         val side = GlowLayout.pageSide(maxWidth, column, gutter)
         // The status bar gets an opaque strip so cards don't scroll underneath the clock.
         LazyColumn(
-            Modifier.fillMaxSize().background(Color.Black).statusBarsPadding(),
+            // It ends at the keyboard, so a field low on the page can scroll above it.
+            Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().imePadding(),
             state = state,
             contentPadding = PaddingValues(
                 start = side, end = side,

@@ -182,6 +182,20 @@ object AppIcons {
     val SkipFill: ImageVector by lazy { solid("SkipFill", "M5 6.2C5 4.7 6.6 3.8 7.9 4.6L15.6 10.3C16.8 11.1 16.8 12.9 15.6 13.7L7.9 19.4C6.6 20.2 5 19.3 5 17.8Z", "M17.5 5.5C17.5 4.7 18.1 4 19 4C19.9 4 20.5 4.7 20.5 5.5V18.5C20.5 19.3 19.9 20 19 20C18.1 20 17.5 19.3 17.5 18.5Z") }
     /** All sports: three dots in a circle, "more" at the end of the sport tiles, apart from All metrics' grid. */
     val MoreHorizontalCircle01: ImageVector by lazy { line("MoreHorizontalCircle01", "M21 12C21 11.1716 20.3284 10.5 19.5 10.5C18.6716 10.5 18 11.1716 18 12C18 12.8284 18.6716 13.5 19.5 13.5C20.3284 13.5 21 12.8284 21 12Z", "M13.5 12C13.5 11.1716 12.8284 10.5 12 10.5C11.1716 10.5 10.5 11.1716 10.5 12C10.5 12.8284 11.1716 13.5 12 13.5C12.8284 13.5 13.5 12.8284 13.5 12Z", "M6 12C6 11.1716 5.32843 10.5 4.5 10.5C3.67157 10.5 3 11.1716 3 12C3 12.8284 3.67157 13.5 4.5 13.5C5.32843 13.5 6 12.8284 6 12Z") }
+
+    // Drawn for Halo on the same grid, as the free set's own shapes for these aren't in this file.
+
+    /** The log tab. */
+    val Notebook: ImageVector by lazy { line("Notebook", "M7 3H17A3 3 0 0 1 20 6V18A3 3 0 0 1 17 21H7A3 3 0 0 1 4 18V6A3 3 0 0 1 7 3Z", "M8.5 3V21", "M12.5 8H16M12.5 12H16") }
+
+    /** Elvanse: a capsule. */
+    val Capsule: ImageVector by lazy { line("Capsule", "M4.2 12.7L12.7 4.2A5.02 5.02 0 0 1 19.8 11.3L11.3 19.8A5.02 5.02 0 0 1 4.2 12.7Z", "M8.45 8.45L15.55 15.55") }
+
+    /** Caffeine: a cup. */
+    val Cup: ImageVector by lazy { line("Cup", "M4 9H17V15.5A5 5 0 0 1 12 20.5H9A5 5 0 0 1 4 15.5Z", "M17 11H18.2A2.4 2.4 0 0 1 18.2 15.8H17", "M8 3.5V5.5M12.5 3.5V5.5") }
+
+    /** Send a message. */
+    val ArrowUp: ImageVector by lazy { line("ArrowUp", "M12 19V5", "M6 11L12 5L18 11") }
 }
 
 /** Hugeicons' own stroke, and the bolder one that marks a selected tab. */

@@ -23,6 +23,7 @@ import org.openstrap.app.ui.halo.CoachViewModel
 import org.openstrap.app.ui.halo.BloodViewModel
 import org.openstrap.app.ui.halo.CurvesViewModel
 import org.openstrap.app.ui.halo.LiftsData
+import org.openstrap.app.ui.halo.LiftsStrap
 import org.openstrap.app.ui.halo.LiftsViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.halo.MedData
@@ -111,11 +112,17 @@ internal object ViewModelFactories {
 
     fun lifts(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer {
-            LiftsViewModel(c.haloSettings, CoachAgent(c.haloSettings, tools(c)), Strings.app.get(R.string.halo_lifts_prompt), load = {
-                val today = Today.on(java.time.Clock.systemDefaultZone())
-                val r = RecoveryEngine(c.database.healthDao()).compute(today, c.settings.profile.first())
-                LiftsData(CoachContext.slept(r, java.time.ZoneId.systemDefault()), r.readiness.score)
-            })
+            val dao = c.database.healthDao()
+            val strap = LiftsStrap(
+                data = {
+                    val today = Today.on(java.time.Clock.systemDefaultZone())
+                    val r = RecoveryEngine(dao).compute(today, c.settings.profile.first())
+                    LiftsData(CoachContext.slept(r, java.time.ZoneId.systemDefault()), r.readiness.score)
+                },
+                beats = { from, to -> dao.activityOnce(from, to).mapNotNull { m -> m.heartRate?.takeIf { it > 0 } } },
+                rest = { if (it > 0) c.halo.startRest(it) else c.halo.stopRest() },
+            )
+            LiftsViewModel(c.haloSettings, CoachAgent(c.haloSettings, tools(c)), Strings.app.get(R.string.halo_lifts_prompt), strap)
         }
     }
 

@@ -47,6 +47,7 @@ class HaloSettings(context: Context) {
     private val coachNotesKey = stringPreferencesKey("coach_notes")
     private val bloodKey = stringPreferencesKey("blood")
     private val liftsKey = stringPreferencesKey("lifts")
+    private val restKey = intPreferencesKey("lifts_rest")
 
     val coachProvider: Flow<Coach.Provider> =
         read { p -> Coach.Provider.entries.firstOrNull { it.name == p[coachProviderKey] } ?: Coach.Provider.Venice }
@@ -97,10 +98,26 @@ class HaloSettings(context: Context) {
     // shortcut: the whole log is one JSON value rewritten on each set, fine for a few years of workouts; move to Room past that.
     val lifts: Flow<List<Lifts.Workout>> = read { Lifts.parse(it[liftsKey]) }
 
-    /** Keeps [w], in place of a workout begun at the same second. */
-    suspend fun saveWorkout(w: Lifts.Workout) = editLifts { all -> (all.filter { it.start != w.start } + w).sortedBy { it.start } }
+    /** Begins [w], unless one is under way already. */
+    suspend fun startWorkout(w: Lifts.Workout) = editLifts { all -> if (all.any { it.end == null }) all else all + w }
 
-    suspend fun removeWorkout(start: Long) = editLifts { all -> all.filter { it.start != start } }
+    /** Adds a workout read from another app ([Lifts.place]). */
+    suspend fun importWorkout(w: Lifts.Workout) = editLifts { all -> Lifts.place(all, w) }
+
+    /** Changes the workout begun at [start] as it's stored now, so two quick changes never undo each other; null removes it. */
+    suspend fun editWorkout(start: Long, change: (Lifts.Workout) -> Lifts.Workout?) =
+        editLifts { all -> all.mapNotNull { if (it.start == start) change(it) else it } }
+
+    suspend fun removeWorkout(start: Long) = editWorkout(start) { null }
+
+    suspend fun renameExercise(from: String, to: String) = editLifts { all -> Lifts.rename(all, from, to) }
+
+    /** Seconds of rest after a set until the strap buzzes; 0 for no buzz. */
+    val restSeconds: Flow<Int> = read { it[restKey] ?: DEFAULT_REST_S }
+
+    suspend fun setRestSeconds(s: Int) {
+        store.edit { it[restKey] = s }
+    }
 
     private suspend fun editLifts(change: (List<Lifts.Workout>) -> List<Lifts.Workout>) {
         store.edit { p -> p[liftsKey] = Lifts.format(change(Lifts.parse(p[liftsKey]))) }
@@ -232,6 +249,7 @@ class HaloSettings(context: Context) {
         const val MED_DAYS = 120
         const val COACH_KEPT = 60
         const val DEFAULT_DOSE = 30
+        const val DEFAULT_REST_S = 90
         const val DAY_S = 86_400L
 
         fun visitsOf(raw: String?): List<LongRange> = raw.orEmpty().split(';').mapNotNull { v ->

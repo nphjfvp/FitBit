@@ -28,12 +28,12 @@ object MedPlan {
     data class Intake(val at: Long, val kind: Kind, val mg: Int)
 
     /**
-     * Today's modelled curve: when it starts to work ([onset]), its [peak] and [peakLevel], when it starts [fading]
+     * Today's modelled curve: when it starts to work ([onset], null when it never gets that high), its [peak] and [peakLevel], when it starts [fading]
      * (below 80 % of the peak), its level at bedtime against a day with one full dose at the same first time
      * ([usualBedLevel]), and the [caffeineStop].
      */
     data class Day(
-        val onset: Long,
+        val onset: Long?,
         val peak: Long,
         val peakLevel: Float,
         val fading: Long,
@@ -108,7 +108,7 @@ object MedPlan {
         val top = levels.indices.maxBy { levels[it] }
         val stop = bedtime - CAFFEINE_STOP_S
         return Day(
-            onset = times[levels.indexOfFirst { it >= ONSET }.coerceAtLeast(0)],
+            onset = times.getOrNull(levels.indexOfFirst { it >= ONSET }),
             peak = times[top],
             peakLevel = levels[top],
             fading = times[(top until times.size).firstOrNull { levels[it] < levels[top] * FADING } ?: times.lastIndex],

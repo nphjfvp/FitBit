@@ -50,8 +50,9 @@ class HaloViewModel(
 
     private val recovery = MutableStateFlow<RecoveryResult?>(null)
 
-    init {
-        viewModelScope.launch(work) { recovery.value = catching { loadRecovery() }.getOrNull() }
+    /** Reads the nights for the health check anew: the view model outlives the night. */
+    fun refreshHealth() {
+        viewModelScope.launch(work) { recovery.value = catching { loadRecovery() }.getOrNull() ?: recovery.value }
     }
 
     /** The health check over the model's nights, the marks given so far, and the newest night's day; null while loading. */

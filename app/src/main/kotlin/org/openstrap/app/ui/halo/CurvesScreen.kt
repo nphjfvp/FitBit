@@ -7,9 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -30,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
@@ -43,17 +42,16 @@ import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloChip
-import org.openstrap.app.ui.glow.HaloNote
+import org.openstrap.app.ui.glow.HaloIconButton
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageField
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.draw.ChartInk
+import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /** A curve that can be laid over the others, in its colour. */
@@ -88,16 +86,16 @@ private fun ChartGroup(vm: CurvesViewModel) {
     var at by rememberSaveable(date) { mutableStateOf<Int?>(null) }
     val day = loaded?.takeIf { it.date == date }
     PageGroup(footnote = stringResource(R.string.halo_curves_note)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = Space.S8), Arrangement.spacedBy(Space.S8), Alignment.CenterVertically) {
-            HaloChip(stringResource(R.string.halo_curves_before), { vm.shift(-1) }, variant = ChipVariant.Outline)
+        val today = vm.today()
+        Row(Modifier.inRows(), Arrangement.spacedBy(Space.S8), Alignment.CenterVertically) {
+            HaloIconButton(AppIcons.CaretLeft, stringResource(R.string.halo_curves_before), { vm.shift(-1) })
             Text(
-                if (vm.isToday(date)) stringResource(R.string.halo_curves_today) else date.format(DAY),
-                Modifier.weight(1f), color = Color.White, style = GlowType.body,
+                if (date == today) stringResource(R.string.halo_curves_today) else dayText(date, today),
+                Modifier.weight(1f), color = Color.White, style = GlowType.body, textAlign = TextAlign.Center,
             )
-            val after = stringResource(R.string.halo_curves_after)
-            HaloChip(after, { vm.shift(1) }, variant = ChipVariant.Outline, enabled = !vm.isToday(date))
+            HaloIconButton(AppIcons.CaretRight, stringResource(R.string.halo_curves_after), { vm.shift(1) }, enabled = date < today)
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
+        Row(Modifier.inRows(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             for (line in CurveLine.entries) {
                 val on = line.name in shown
                 HaloChip(
@@ -107,12 +105,12 @@ private fun ChartGroup(vm: CurvesViewModel) {
             }
         }
         if (day == null) {
-            HaloNote(stringResource(R.string.halo_curves_loading))
+            RowNote(stringResource(R.string.halo_curves_loading))
             return@PageGroup
         }
         val lines = CurveLine.entries.filter { it.name in shown }
         var width by remember { mutableFloatStateOf(1f) }
-        val chart = Modifier.fillMaxWidth().height(CHART_DP.dp).padding(vertical = Space.S8)
+        val chart = Modifier.inRows().height(CHART_DP.dp)
             .onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
             // Lifting the finger keeps the last reading on screen.
             .scrub(day) { x -> x?.let { at = (it.coerceIn(0f, width) / width * (Curves.STEPS - 1)).roundToInt() } }
@@ -132,10 +130,10 @@ private fun ChartGroup(vm: CurvesViewModel) {
                 drawLine(Color.White, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.inRows(), horizontalArrangement = Arrangement.SpaceBetween) {
             for (h in HOUR_LABELS) Text(h.toString(), color = GlowType.noteColor, style = GlowType.secondary)
         }
-        HaloNote(at?.let { readout(day, it, lines) } ?: stringResource(R.string.halo_curves_drag))
+        RowNote(at?.let { readout(day, it, lines) } ?: stringResource(R.string.halo_curves_drag))
     }
 }
 
@@ -143,20 +141,14 @@ private fun ChartGroup(vm: CurvesViewModel) {
 private fun AskGroup(vm: CurvesViewModel, coach: CoachViewModel, onCoach: () -> Unit) {
     val day by vm.day.collectAsStateWithLifecycle()
     val busy by coach.busy.collectAsStateWithLifecycle()
-    var text by rememberSaveable { mutableStateOf("") }
     val ask = { q: String ->
         day?.let { coach.send(q, Curves.json(it)) }
-        text = ""
         onCoach()
     }
-    PageGroup(Modifier.padding(top = Space.S8), heading = stringResource(R.string.halo_curves_ask_group)) {
+    PageGroup(heading = stringResource(R.string.halo_curves_ask_group)) {
         val quick = stringResource(R.string.halo_curves_ask_quick)
         ActionRow(quick, { ask(quick) }, enabled = day != null && !busy, divider = false)
-        PageField(
-            text, { text = it }, label = null, placeholder = stringResource(R.string.halo_curves_ask_hint),
-            modifier = Modifier.padding(vertical = Space.S8),
-        )
-        ActionRow(stringResource(R.string.halo_coach_send), { ask(text) }, enabled = day != null && !busy && text.isNotBlank(), busy = busy)
+        AskField(stringResource(R.string.halo_curves_ask_hint), busy || day == null, ask, Modifier.inRows())
     }
 }
 
@@ -222,7 +214,6 @@ private fun lineName(line: CurveLine) = stringResource(
     },
 )
 
-private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d.M.uuuu")
 private val HOUR_LABELS = listOf(0, 6, 12, 18, 24)
 private const val CHART_DP = 240
 private const val STROKE_DP = 2

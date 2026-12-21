@@ -18,8 +18,17 @@ object Lifts {
 
     data class Exercise(val name: String, val lifts: List<Lift>)
 
-    /** A workout begun at [start] (epoch second; for an import, its date's), [end] once it's done. */
-    data class Workout(val start: Long, val date: LocalDate, val exercises: List<Exercise>, val end: Long? = null)
+    /** A workout begun at [start] (epoch second; for an import, its date's), [end] once it's done, with the user's [note]. */
+    data class Workout(
+        val start: Long,
+        val date: LocalDate,
+        val exercises: List<Exercise>,
+        val end: Long? = null,
+        val note: String = "",
+    )
+
+    /** How much was done: the [workouts] with a working set, their working [sets] and the [kg] moved (kg times reps). */
+    data class Tally(val workouts: Int, val sets: Int, val kg: Double)
 
     enum class Record { Volume, OneRm, Weight }
 
@@ -38,6 +47,53 @@ object Lifts {
     fun add(exercises: List<Exercise>, e: Exercise): List<Exercise> {
         val i = exercises.indexOfLast { key(it.name) == key(e.name) }
         return if (i < 0) exercises + e else exercises.toMutableList().also { it[i] = it[i].copy(lifts = it[i].lifts + e.lifts) }
+    }
+
+    /**
+     * [all] with the import [w] added. An import only knows its day, so one of a day that has one already begins a second
+     * later rather than replace it; the very same workout read again changes nothing.
+     */
+    fun place(all: List<Workout>, w: Workout): List<Workout> {
+        if (all.any { it.date == w.date && it.exercises == w.exercises }) return all
+        val taken = all.map { it.start }.toSet()
+        val start = generateSequence(w.start) { it + 1 }.first { it !in taken }
+        return (all + w.copy(start = start, end = w.end?.plus(start - w.start))).sortedBy { it.start }
+    }
+
+    /** [history] with [from] called [to] everywhere, its sets joined to an exercise already called so. */
+    fun rename(history: List<Workout>, from: String, to: String): List<Workout> {
+        val name = to.trim()
+        if (name.isEmpty()) return history
+        return history.map { w ->
+            if (w.exercises.none { key(it.name) == key(from) }) return@map w
+            val named = w.exercises.map { if (key(it.name) == key(from)) it.copy(name = name) else it }
+            w.copy(exercises = named.fold(emptyList(), ::add))
+        }
+    }
+
+    /** The newest workout with a working set of [name], from those begun before [before]. */
+    fun lastTime(history: List<Workout>, name: String, before: Workout): Workout? =
+        ordered(history).lastOrNull { w -> before(w, before) && w.exercises.any { key(it.name) == key(name) && working(it).isNotEmpty() } }
+
+    /** The finished workouts to do again: the newest of each different set of exercises, newest first. */
+    fun routines(history: List<Workout>): List<Workout> = ordered(history).asReversed()
+        .filter { it.end != null && it.exercises.isNotEmpty() }
+        .distinctBy { w -> w.exercises.map { key(it.name) }.toSet() }
+
+    /**
+     * [w] as it's kept once done [now] (epoch second): without exercises that got no set, null when none did. One nobody
+     * ended for [FORGOTTEN_S] after its last set ended with that set.
+     */
+    fun finished(w: Workout, now: Long): Workout? {
+        val done = w.exercises.filter { it.lifts.isNotEmpty() }
+        val last = done.flatMap { it.lifts }.maxOfOrNull { it.at } ?: return null
+        return w.copy(exercises = done, end = if (last > 0 && now - last > FORGOTTEN_S) last else now)
+    }
+
+    /** What was done on [days]. */
+    fun tally(history: List<Workout>, days: ClosedRange<LocalDate>): Tally {
+        val sets = history.filter { it.date in days }.map { w -> w.exercises.flatMap(::working) }.filter { it.isNotEmpty() }
+        return Tally(sets.size, sets.sumOf { it.size }, sets.sumOf { s -> s.sumOf { it.kg * it.reps } })
     }
 
     /** Epley's estimate of the one-rep max. */
@@ -84,11 +140,12 @@ object Lifts {
      * The weight to try next for [name], by double progression on the last time's first set at its top weight: at
      * [REP_TOP] reps or more, about 5 % more; from [REP_LOW], one more rep; under it, 10 % less, unless the night before
      * that workout ([sleptBefore], hours by date) was short, when it was an off day. A short night ([sleptToday], hours)
-     * or a low [readiness] today holds the weight instead of adding. Null when [name] was never done.
+     * or a low [readiness] today holds the weight instead of adding. The workout under way isn't the last time. Null when
+     * [name] was never done.
      */
     fun advice(history: List<Workout>, name: String, sleptBefore: Map<LocalDate, Double>, sleptToday: Double?, readiness: Int?): Advice? {
-        val last = ordered(history).lastOrNull { w -> w.exercises.any { key(it.name) == key(name) && working(it).isNotEmpty() } }
-            ?: return null
+        val last = ordered(history)
+            .lastOrNull { w -> w.end != null && w.exercises.any { key(it.name) == key(name) && working(it).isNotEmpty() } } ?: return null
         val sets = last.exercises.filter { key(it.name) == key(name) }.flatMap(::working)
         val top = sets.maxOf { it.kg }
         val reps = sets.first { it.kg == top }.reps
@@ -124,17 +181,20 @@ object Lifts {
         val o = Blood.objectIn(answer) ?: return null
         val date = Blood.dateOf(o.optString("date"), today) ?: today
         val a = o.optJSONArray("exercises") ?: JSONArray()
-        val exercises = (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let(::exerciseOf) }
+        val exercises = objects(a).mapNotNull(::exerciseOf).fold(emptyList(), ::add)
         return if (exercises.isEmpty()) null else Workout(date.toEpochDay() * DAY_S, date, exercises)
     }
 
     /** An exercise as the model writes one: its name and sets, each with a type (W, F or a number), kg and reps. */
-    fun exerciseOf(o: JSONObject): Exercise? {
+    fun exerciseOf(o: JSONObject): Exercise? = named(o)?.takeIf { it.lifts.isNotEmpty() }
+
+    /** As [exerciseOf], but one just added to a workout has no set yet. */
+    private fun named(o: JSONObject): Exercise? {
         val name = o.optString("name").trim()
-        val a = o.optJSONArray("sets") ?: JSONArray()
-        val lifts = (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let(::liftOf) }
-        return if (name.isEmpty() || lifts.isEmpty()) null else Exercise(name, lifts)
+        return if (name.isEmpty()) null else Exercise(name, objects(o.optJSONArray("sets") ?: JSONArray()).mapNotNull(::liftOf))
     }
+
+    private fun objects(a: JSONArray): List<JSONObject> = (0 until a.length()).mapNotNull(a::optJSONObject)
 
     private fun liftOf(o: JSONObject): Lift? {
         val kg = Blood.number(o.opt("kg"))?.takeIf { it >= 0 }
@@ -150,7 +210,7 @@ object Lifts {
 
     fun format(workouts: List<Workout>): String = JSONArray(
         workouts.map { w ->
-            JSONObject().put("start", w.start).put("date", w.date.toString()).put("end", w.end ?: JSONObject.NULL).put(
+            JSONObject().put("start", w.start).put("date", w.date.toString()).put("end", w.end ?: JSONObject.NULL).put("note", w.note).put(
                 "exercises",
                 JSONArray(
                     w.exercises.map { e ->
@@ -166,18 +226,18 @@ object Lifts {
 
     private fun liftJson(l: Lift) = JSONObject().put("type", l.kind.name).put("kg", l.kg).put("reps", l.reps).put("at", l.at)
 
-    fun parse(raw: String?): List<Workout> = runCatching {
-        val a = JSONArray(raw.orEmpty())
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
-            val ex = o.getJSONArray("exercises")
-            Workout(
-                o.getLong("start"), LocalDate.parse(o.getString("date")),
-                (0 until ex.length()).mapNotNull { exerciseOf(ex.getJSONObject(it)) },
-                if (o.isNull("end")) null else o.getLong("end"),
-            )
+    /** The log as stored. A workout that can't be read is left out alone, so it never empties the rest. */
+    fun parse(raw: String?): List<Workout> =
+        objects(runCatching { JSONArray(raw.orEmpty()) }.getOrDefault(JSONArray())).mapNotNull { o ->
+            runCatching {
+                Workout(
+                    o.getLong("start"), LocalDate.parse(o.getString("date")),
+                    // One entry a name: the page and its actions go by it.
+                    objects(o.getJSONArray("exercises")).mapNotNull(::named).fold(emptyList(), ::add),
+                    if (o.isNull("end")) null else o.getLong("end"), o.optString("note"),
+                )
+            }.getOrNull()
         }
-    }.getOrDefault(emptyList())
 
     const val REP_TOP = 12
     const val REP_LOW = 6
@@ -190,4 +250,5 @@ object Lifts {
     private const val LOW_READINESS = 35
     private const val EPLEY = 30.0
     private const val DAY_S = 86_400L
+    private const val FORGOTTEN_S = 3_600L
 }

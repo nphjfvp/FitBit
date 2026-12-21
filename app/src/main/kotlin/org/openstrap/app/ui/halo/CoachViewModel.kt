@@ -40,7 +40,7 @@ class CoachViewModel(
 
     private val _error = MutableStateFlow<String?>(null)
 
-    /** The provider's or the network's own words when an answer failed, or [Coach.SETUP]. */
+    /** The provider's or the network's own words when an answer failed, or [Coach.SETUP] or [Coach.EMPTY]. */
     val error: StateFlow<String?> = _error.asStateFlow()
 
     private val _models = MutableStateFlow<List<Coach.Model>?>(null)
@@ -66,6 +66,7 @@ class CoachViewModel(
         if (curves != null) this.curves = curves
         _busy.value = true
         _error.value = null
+        _problem.value = null
         viewModelScope.launch(work) {
             val asked = settings.coachHistory.first() + Coach.Msg("user", text.trim())
             settings.setCoachHistory(asked)
@@ -78,7 +79,7 @@ class CoachViewModel(
             val added = catching { agent.ask(system(data), recent) }
                 .getOrElse { listOf(Coach.Msg("assistant", null, error = it.message ?: it.javaClass.simpleName)) }
             settings.setCoachHistory(asked + added.filter { it.error == null })
-            _error.value = added.lastOrNull()?.error
+            _error.value = Coach.problem(added)
             _busy.value = false
         }
     }

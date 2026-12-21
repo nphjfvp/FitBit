@@ -1,6 +1,7 @@
 package org.openstrap.app.halo
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,5 +72,12 @@ class HealthCheckTest {
 
     @Test fun `too few nights give no report yet`() {
         assertNull(HealthCheck.report(nights().takeLast(15), steady))
+    }
+
+    @Test fun `no training at all is not a lot of training`() {
+        val tired = calm().copy(hrvLn = 3.8f)
+        val r = HealthCheck.report(nights(List(7) { tired }), List(30) { 0f })!!
+        assertFalse(r.loadHigh)
+        assertEquals(Pattern.Unclear, r.pattern)
     }
 }

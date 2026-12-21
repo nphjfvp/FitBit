@@ -143,7 +143,8 @@ internal fun RowNameValue(
 
 /**
  * A text field in the tile style (HaloRewardsSettingsRules board, B5: #17181C, a squircle), the [label] over it in
- * Secondary, the text in Body, an optional [unit] after it. [error] draws an amber hairline round it.
+ * Secondary, the text in Body, an optional [unit] after it. [error] draws an amber hairline round it. It grows with what's
+ * typed up to [maxLines].
  */
 @Composable
 fun PageField(
@@ -157,6 +158,7 @@ fun PageField(
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    maxLines: Int = 1,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier.alpha(if (enabled) 1f else 0.45f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
@@ -173,7 +175,7 @@ fun PageField(
                 }
                 BasicTextField(
                     value, onValueChange, Modifier.fillMaxWidth(), enabled = enabled,
-                    textStyle = GlowType.body.copy(color = Color.White), singleLine = true,
+                    textStyle = GlowType.body.copy(color = Color.White), singleLine = maxLines == 1, maxLines = maxLines,
                     keyboardOptions = keyboardOptions, visualTransformation = visualTransformation,
                     cursorBrush = SolidColor(Color.White),
                 )

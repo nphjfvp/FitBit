@@ -77,4 +77,24 @@ class BloodTest {
         assertEquals("data:image/jpeg;base64,QUJD", content.getJSONObject(1).getJSONObject("image_url").getString("url"))
         assertTrue(!o.has("tools") && o.getJSONObject("provider").getBoolean("zdr"))
     }
+
+    @Test fun `a thousands point before a decimal comma is read as one`() {
+        assertEquals(1234.5, Blood.number("1.234,5")!!, 0.0)
+        assertEquals(1234.5, Blood.number("1,234.5")!!, 0.0)
+        assertEquals(12.5, Blood.number("12,5")!!, 0.0)
+        assertEquals(4.75, Blood.number("4.75")!!, 0.0)
+    }
+
+    @Test fun `one damaged value doesn't take the others with it`() {
+        val v = listOf(Value(today.minusDays(1), "A", 1.0, ""), Value(today, "B", 2.0, ""))
+        assertEquals(listOf(v[1]), Blood.parse(Blood.format(v).replaceFirst(today.minusDays(1).toString(), "kaputt")))
+    }
+
+    @Test fun `a date can be typed with whatever marks the keyboard has`() {
+        val d = LocalDate.of(2026, 3, 4)
+        for (typed in listOf("4.3.2026", "04,03,2026", "4/3/2026", "4 3 2026", "04032026", "2026-03-04")) {
+            assertEquals(typed, d, Blood.dateOf(typed, today))
+        }
+        assertNull(Blood.dateOf("4.3", today))
+    }
 }

@@ -18,12 +18,13 @@ import org.openstrap.app.ui.dashboard.TabNav
 import org.openstrap.app.ui.dashboard.openBeside
 import org.openstrap.app.ui.device.PageRowKeys
 
-/** The four tabs, in the bar's order. Their icons and colours are in [tabItems]. */
+/** The tabs, in the bar's order. Their icons and colours are in [tabItems]. */
 enum class Tab(@StringRes private val labelRes: Int) {
     Today(R.string.day_tab_today),
     Recovery(R.string.day_tab_recovery),
     Sleep(R.string.day_tab_sleep),
     Activity(R.string.day_tab_activity),
+    Journal(R.string.halo_tab),
     ;
 
     /** The tab's name in the bar, in the app's language. */
@@ -32,7 +33,7 @@ enum class Tab(@StringRes private val labelRes: Int) {
 
 /**
  * The pages that open over whichever tab is showing and close back to it (spec 3.3): the You page and what it opens,
- * and the Strap page and what it opens. Shallowest first.
+ * the Strap page and what it opens, and the journal's pages. Shallowest first.
  */
 enum class Page(
     /**
@@ -62,6 +63,7 @@ enum class Page(
     Blood(PageRowKeys.BLOOD),
     Lifts(PageRowKeys.LIFTS),
     Curves(PageRowKeys.CURVES),
+    HealthCheck(PageRowKeys.HEALTH_CHECK),
     PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),
     Firmware(PageRowKeys.FIRMWARE),

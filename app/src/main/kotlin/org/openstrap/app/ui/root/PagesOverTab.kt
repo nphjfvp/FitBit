@@ -54,6 +54,7 @@ import org.openstrap.app.ui.halo.CoachScreen
 import org.openstrap.app.ui.halo.BloodScreen
 import org.openstrap.app.ui.halo.LiftsScreen
 import org.openstrap.app.ui.halo.CurvesScreen
+import org.openstrap.app.ui.halo.HealthScreen
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
@@ -171,8 +172,8 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.Halo, Page.Med, Page.Coach, Page.Blood, Page.Lifts, Page.Curves, Page.HealthAlerts,
-            Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount,
+            Page.Strap, Page.Alarms, Page.Halo, Page.Med, Page.Coach, Page.Blood, Page.Lifts, Page.Curves, Page.HealthCheck,
+            Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount,
             -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
@@ -194,7 +195,7 @@ private fun OverPages(
     }
 }
 
-/** The Strap page and what it opens: alarms, Halo, health alerts, phone alerts, firmware and the Zepp account. */
+/** The Strap page and what it opens (alarms, Halo, health alerts, phone alerts, firmware, the Zepp account), and the journal's pages. */
 @Composable
 private fun StrapPage(
     shown: Page,
@@ -214,11 +215,8 @@ private fun StrapPage(
     when (shown) {
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
         Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
-        Page.Halo -> HaloScreen(
-            viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close,
-            onPlanner = { open(Page.Med) }, onCoach = { open(Page.Coach) }, onBlood = { open(Page.Blood) },
-            onLifts = { open(Page.Lifts) }, onCurves = { open(Page.Curves) },
-        )
+        Page.Halo -> HaloScreen(viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close)
+        Page.HealthCheck -> HealthScreen(viewModel(key = "halo", factory = ViewModelFactories.halo(container)), padding, onBack = close)
         Page.Coach -> CoachScreen(viewModel(key = "coach", factory = ViewModelFactories.coach(container)), padding, onBack = close)
         Page.Lifts -> LiftsScreen(viewModel(key = "lifts", factory = ViewModelFactories.lifts(container)), padding, onBack = close)
         Page.Blood -> BloodScreen(viewModel(key = "blood", factory = ViewModelFactories.blood(container)), padding, onBack = close)

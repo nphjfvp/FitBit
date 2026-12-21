@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.SwitchRow
 
@@ -38,7 +37,7 @@ internal fun ExtrasGroup(
         SwitchRow(stringResource(R.string.halo_find_on), stringResource(R.string.halo_find_note), findPhone, onFindPhone)
         if (gesture == null || gesture.phase == GesturePhase.Done) ActionRow(stringResource(R.string.halo_gesture_start), onGestureTest)
         gesture?.let { t ->
-            HaloNote(if (t.phase == GesturePhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
+            RowNote(if (t.phase == GesturePhase.Done) stringResource(t.phase.text) else stringResource(t.phase.text, t.secondsLeft))
         }
     }
 }

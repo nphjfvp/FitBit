@@ -10,10 +10,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
 import org.openstrap.app.halo.Coach
@@ -22,22 +24,40 @@ import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
 import java.time.Clock
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /** What the advice reads from the strap: hours asleep by the morning's date, and today's readiness. */
 data class LiftsData(val slept: Map<LocalDate, Double> = emptyMap(), val readiness: Int? = null)
 
-/** The gym log: a workout under way set by set, the next weight per exercise, imports from screenshots, the history. */
+/** What the gym log asks of the strap. */
+class LiftsStrap(
+    val data: suspend () -> LiftsData = { LiftsData() },
+    /** The heart rates between two epoch seconds. */
+    val beats: suspend (Long, Long) -> List<Int> = { _, _ -> emptyList() },
+    /** Buzzes in so many seconds, in place of a buzz still to come; 0 for none. */
+    val rest: (Int) -> Unit = {},
+)
+
+/** A workout's heart rate in bpm. */
+data class Pulse(val mean: Int, val top: Int)
+
+/**
+ * The gym log: a workout set by set, the rest between them, the next weight per exercise, imports from screenshots and
+ * the history. A workout is named by its start and an exercise by its name, so an action never hits the wrong one when
+ * the list changed meanwhile.
+ */
 @Suppress("TooManyFunctions") // One page's actions on one log.
 class LiftsViewModel(
     private val settings: HaloSettings,
     private val agent: CoachAgent,
     /** What the model is asked about screenshots (R.string.halo_lifts_prompt). */
     private val prompt: String,
-    private val load: suspend () -> LiftsData = { LiftsData() },
+    private val strap: LiftsStrap = LiftsStrap(),
     private val clock: Clock = Clock.systemDefaultZone(),
     private val work: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
-    val log: StateFlow<List<Lifts.Workout>> = settings.lifts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** Every workout, oldest first; null until it's read. */
+    val log: StateFlow<List<Lifts.Workout>?> = settings.lifts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** The workout under way, if one is. */
     val active: StateFlow<Lifts.Workout?> =
@@ -50,13 +70,16 @@ class LiftsViewModel(
         Lifts.names(l).mapNotNull { n -> Lifts.advice(l, n, d.slept, d.slept[today()], d.readiness)?.let { n.lowercase() to it } }.toMap()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /** The epoch second, each second while shown, for the rest since the last set. */
+    /** The epoch second, each second while shown. */
     val now: StateFlow<Long> = flow {
         while (true) {
-            emit(clock.instant().epochSecond)
+            emit(seconds())
             delay(TICK_MS)
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), clock.instant().epochSecond)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), seconds())
+
+    /** Seconds of rest until the strap buzzes; 0 for no buzz. */
+    val rest: StateFlow<Int> = settings.restSeconds.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     private val _review = MutableStateFlow<Lifts.Workout?>(null)
 
@@ -72,50 +95,77 @@ class LiftsViewModel(
     private val _problem = MutableStateFlow<Int?>(null)
     val problem: StateFlow<Int?> = _problem.asStateFlow()
 
-    init {
-        viewModelScope.launch(work) { data.value = catching { load() }.getOrDefault(LiftsData()) }
+    /** Reads last night and today's readiness anew: the view model outlives the night. */
+    fun refresh() {
+        viewModelScope.launch(work) { data.value = catching { strap.data() }.getOrDefault(LiftsData()) }
     }
 
-    fun start() {
-        if (active.value != null) return
-        val at = clock.instant().epochSecond
-        save(Lifts.Workout(at, today(), emptyList()))
+    /** Begins a workout, with the exercises of [like] but none of its sets. */
+    fun start(like: Lifts.Workout? = null) {
+        val exercises = like?.exercises.orEmpty().map { it.copy(lifts = emptyList()) }
+        viewModelScope.launch { settings.startWorkout(Lifts.Workout(seconds(), today(), exercises)) }
     }
 
-    /** Ends the workout under way; one without a set is dropped. */
-    fun finish() {
-        val w = active.value ?: return
-        viewModelScope.launch {
-            val kept = w.exercises.filter { it.lifts.isNotEmpty() }
-            val end = clock.instant().epochSecond
-            if (kept.isEmpty()) settings.removeWorkout(w.start) else settings.saveWorkout(w.copy(exercises = kept, end = end))
-        }
-    }
-
-    fun addExercise(name: String) = editActive { Lifts.add(it, Lifts.Exercise(name.trim(), emptyList())) }
-
-    fun addSet(exercise: Int, kind: Lifts.Kind, kg: Double, reps: Int) {
-        val set = Lifts.Lift(kind, kg, reps, clock.instant().epochSecond)
-        editActive { ex -> ex.mapIndexed { i, e -> if (i == exercise) e.copy(lifts = e.lifts + set) else e } }
-    }
-
-    fun removeSet(exercise: Int, set: Int) = editActive { ex ->
-        ex.mapIndexed { i, e -> if (i == exercise) e.copy(lifts = e.lifts.filterIndexed { j, _ -> j != set }) else e }
-    }
-
-    fun removeExercise(exercise: Int) = editActive { ex -> ex.filterIndexed { i, _ -> i != exercise } }
-
-    private fun editActive(change: (List<Lifts.Exercise>) -> List<Lifts.Exercise>) {
-        val w = active.value ?: return
-        save(w.copy(exercises = change(w.exercises)))
+    /** Ends the workout begun at [start]; one without a set is dropped. */
+    fun finish(start: Long) {
+        strap.rest(0)
+        edit(start) { Lifts.finished(it, seconds()) }
     }
 
     fun removeWorkout(start: Long) {
-        viewModelScope.launch { settings.removeWorkout(start) }
+        if (active.value?.start == start) strap.rest(0)
+        edit(start) { null }
     }
 
-    private fun save(w: Lifts.Workout) {
-        viewModelScope.launch { settings.saveWorkout(w) }
+    fun addExercise(start: Long, name: String) {
+        if (name.isNotBlank()) edit(start) { it.copy(exercises = Lifts.add(it.exercises, Lifts.Exercise(name.trim(), emptyList()))) }
+    }
+
+    fun removeExercise(start: Long, name: String) =
+        edit(start) { w -> w.copy(exercises = w.exercises.filterNot { it.name.equals(name, ignoreCase = true) }) }
+
+    /** Adds a set. In the workout under way it's done now and the rest begins; a past one's set has no time. */
+    fun addSet(start: Long, exercise: String, set: Lifts.Lift) {
+        edit(start) { w ->
+            val done = set.copy(at = if (w.end == null) seconds() else 0)
+            w.copy(exercises = Lifts.add(w.exercises, Lifts.Exercise(exercise, listOf(done))))
+        }
+        if (active.value?.start == start) viewModelScope.launch { strap.rest(settings.restSeconds.first()) }
+    }
+
+    /** Puts [to] in place of the set at [index], or takes it out when null. */
+    fun changeSet(start: Long, exercise: String, index: Int, to: Lifts.Lift?) = edit(start) { w ->
+        w.copy(
+            exercises = w.exercises.map { e ->
+                if (!e.name.equals(exercise, ignoreCase = true)) return@map e
+                e.copy(lifts = e.lifts.flatMapIndexed { i, l -> if (i == index) listOfNotNull(to) else listOf(l) })
+            },
+        )
+    }
+
+    fun setNote(start: Long, note: String) = edit(start) { it.copy(note = note) }
+
+    /** Calls an exercise something else in every workout. */
+    fun rename(from: String, to: String) {
+        viewModelScope.launch { settings.renameExercise(from, to) }
+    }
+
+    /** Sets how long to rest, for the rest under way too. */
+    fun setRest(seconds: Int) {
+        val last = active.value?.exercises.orEmpty().flatMap { it.lifts }.maxOfOrNull { it.at } ?: 0
+        strap.rest(if (seconds > 0 && last > 0) (last + seconds - seconds()).toInt().coerceAtLeast(0) else 0)
+        viewModelScope.launch { settings.setRestSeconds(seconds) }
+    }
+
+    /** The heart rate during [w]; null when the strap has none, or [w] is an import that only knows its day. */
+    suspend fun pulse(w: Lifts.Workout): Pulse? {
+        val end = w.end?.takeIf { it > w.start } ?: return null
+        val beats = withContext(work) { catching { strap.beats(w.start, end) }.getOrDefault(emptyList()) }
+        return if (beats.isEmpty()) null else Pulse(beats.average().roundToInt(), beats.max())
+    }
+
+    private fun edit(start: Long, change: (Lifts.Workout) -> Lifts.Workout?) {
+        viewModelScope.launch { settings.editWorkout(start, change) }
     }
 
     /** Reads a workout from screenshots of another app, each given as a way to get it as a JPEG. */
@@ -144,20 +194,22 @@ class LiftsViewModel(
 
     fun setReviewDate(date: LocalDate) {
         if (date.isAfter(today())) return
-        _review.value = _review.value?.let { it.copy(date = date, start = date.toEpochDay() * DAY_S, end = date.toEpochDay() * DAY_S) }
+        _review.value = _review.value?.copy(date = date, start = date.toEpochDay() * DAY_S)
     }
 
     fun saveReview() {
         val w = _review.value ?: return
         _review.value = null
-        viewModelScope.launch { settings.saveWorkout(w.copy(end = w.end ?: w.start)) }
+        viewModelScope.launch { settings.importWorkout(w.copy(end = w.start)) }
     }
 
     fun cancelReview() {
         _review.value = null
     }
 
-    private fun today() = clock.instant().atZone(clock.zone).toLocalDate()
+    fun today(): LocalDate = clock.instant().atZone(clock.zone).toLocalDate()
+
+    private fun seconds() = clock.instant().epochSecond
 
     private companion object {
         const val TICK_MS = 1_000L

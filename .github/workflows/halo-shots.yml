@@ -1,0 +1,27 @@
+# Draws every Halo page with a sample day and prints the pictures into the log as base64 (one "SHOT name" line, then
+# "IMG" lines), as where this branch is written there is no Android SDK and no way to download artifacts. By hand only.
+name: Halo pictures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+
+      - name: Draw
+        run: ./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true --tests 'org.openstrap.app.ui.halo.*'
+
+      - name: Print
+        if: always()
+        run: |
+          for f in app/build/halo-shots/*.png; do
+            echo "SHOT $(basename "$f" .png)"
+            base64 -w 4000 "$f" | sed 's/^/IMG /'
+          done

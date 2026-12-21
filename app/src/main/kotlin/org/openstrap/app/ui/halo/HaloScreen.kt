@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +31,6 @@ import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.daysLabel
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
 import org.openstrap.app.ui.glow.GlowSwitch
@@ -44,25 +42,16 @@ import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.ItemRow
 import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.NoteVariant
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
+import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.protocol.services.Alarm
 
-/** Halo's own settings, opened from the Strap page: the smart alarm, the time buzz and workouts. */
+/** What Halo has the strap do, opened from the Strap page and the journal: smart alarm, time buzz, workouts and extras. */
 @Composable
-internal fun HaloScreen(
-    vm: HaloViewModel,
-    contentPadding: PaddingValues,
-    onBack: () -> Unit,
-    onPlanner: () -> Unit = {},
-    onCoach: () -> Unit = {},
-    onBlood: () -> Unit = {},
-    onLifts: () -> Unit = {},
-    onCurves: () -> Unit = {},
-) {
+internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val alarm by vm.smartAlarm.collectAsStateWithLifecycle()
     val buzz by vm.timeBuzz.collectAsStateWithLifecycle()
@@ -72,7 +61,6 @@ internal fun HaloScreen(
     val move by vm.moveReminder.collectAsStateWithLifecycle()
     val findPhone by vm.findPhone.collectAsStateWithLifecycle()
     val gesture by vm.gesture.collectAsStateWithLifecycle()
-    val health by vm.health.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<HaloSheetKind?>(null) }
     val context = LocalContext.current
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -90,19 +78,6 @@ internal fun HaloScreen(
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.halo_title), onBack) }
         error?.let { item { HaloBanner(BannerKind.Warn, stringResource(it)) } }
-        item {
-            PageGroup {
-                NavRow(
-                    stringResource(R.string.halo_med_title), stringResource(R.string.halo_med_row_note),
-                    onClick = onPlanner, divider = false,
-                )
-                NavRow(stringResource(R.string.halo_coach_title), stringResource(R.string.halo_coach_row_note), onClick = onCoach)
-                NavRow(stringResource(R.string.halo_blood_title), stringResource(R.string.halo_blood_row_note), onClick = onBlood)
-                NavRow(stringResource(R.string.halo_lifts_title), stringResource(R.string.halo_lifts_row_note), onClick = onLifts)
-                NavRow(stringResource(R.string.halo_curves_title), stringResource(R.string.halo_curves_row_note), onClick = onCurves)
-            }
-        }
-        item { HealthGroup(health, vm::markHealth) }
         item { SmartAlarmGroup(alarm, vm::setSmartAlarm) { sheet = it } }
         item { TimeBuzzGroup(buzz, vm::setTimeBuzz, vm::testBuzz) { sheet = it } }
         item {
@@ -197,10 +172,8 @@ private fun TrainingGroup(
             ActionRow(stringResource(R.string.halo_gym_set), onSetGym)
         }
         if (gymSet && !backgroundLocation) {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                HaloNote(stringResource(R.string.halo_gym_background), variant = NoteVariant.Footnote)
-                ActionRow(stringResource(R.string.halo_gym_allow), onAllowAlways)
-            }
+            RowNote(stringResource(R.string.halo_gym_background), color = MetricColors.warn)
+            ActionRow(stringResource(R.string.halo_gym_allow), onAllowAlways)
         }
     }
 }
@@ -290,10 +263,6 @@ private fun DaysSheet(initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit
         SaveButtons(onDismiss) { onSave(if (days == 0) Alarm.EVERY_DAY else days) }
     }
 }
-
-@Composable
-private fun SaveButtons(onDismiss: () -> Unit, onSave: () -> Unit) =
-    ButtonPair(stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), onSave)
 
 private val EVERY_CHOICES = listOf(30, 60, 120)
 

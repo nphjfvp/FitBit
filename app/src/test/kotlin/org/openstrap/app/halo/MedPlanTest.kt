@@ -18,7 +18,7 @@ class MedPlanTest {
         val d = MedPlan.day(listOf(Intake(eight, Kind.Elvanse, 30)), dose = 30, bedtime = bed)!!
         assertEquals(4.1f, (d.peak - eight) / 3600f, 0.2f)
         assertEquals(1f, d.peakLevel, 0.01f)
-        assertEquals(1.0f, (d.onset - eight) / 3600f, 0.3f)
+        assertEquals(1.0f, (d.onset!! - eight) / 3600f, 0.3f)
         assertEquals(9f, (d.fading - eight) / 3600f, 0.5f)
         assertEquals(d.usualBedLevel, d.bedLevel, 0.001f)
         assertTrue(d.bedLevel in 0.4f..0.6f)
@@ -27,6 +27,10 @@ class MedPlanTest {
     @Test fun `a top-up in the afternoon leaves more at bedtime than a normal day`() {
         val d = MedPlan.day(listOf(Intake(eight, Kind.Elvanse, 30), Intake(14 * h, Kind.Elvanse, 15)), 30, bed)!!
         assertTrue(d.bedLevel > d.usualBedLevel + 0.3f)
+    }
+
+    @Test fun `half a dose has no onset, it never gets that high`() {
+        assertNull(MedPlan.day(listOf(Intake(eight, Kind.Elvanse, 15)), dose = 30, bedtime = bed)!!.onset)
     }
 
     @Test fun `no Elvanse today means no curve`() {

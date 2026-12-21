@@ -1,0 +1,276 @@
+package org.openstrap.app.ui.halo
+
+import android.app.Application
+import android.os.Looper
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
+import dev.chrisbanes.haze.HazeState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.openstrap.app.data.MaxHeartRates
+import org.openstrap.app.data.Recovery
+import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.device.WorkoutSession
+import org.openstrap.app.halo.Blood
+import org.openstrap.app.halo.Coach
+import org.openstrap.app.halo.CoachAgent
+import org.openstrap.app.halo.GymTracker
+import org.openstrap.app.halo.HaloScheduler
+import org.openstrap.app.halo.HaloSettings
+import org.openstrap.app.halo.Lifts
+import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.testing.ComposeRules
+import org.openstrap.app.testing.idleStrap
+import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.app.testing.night
+import org.openstrap.app.testing.profile
+import org.openstrap.app.ui.components.FloatingNavBar
+import org.openstrap.app.ui.components.GlassHost
+import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.app.ui.root.Tab
+import org.openstrap.app.ui.root.tabItems
+import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Clock
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import kotlin.math.sin
+
+/**
+ * Every Halo page and its main sheets, drawn with a sample day: a page that crashes or misses its text fails here.
+ * Run with `-Proborazzi.test.record=true` (as .github/workflows/halo-shots.yml does) it also stores their pictures.
+ *
+ * One test method, as the settings are one store a process and the compose rule takes its content once.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "de-rDE-w411dp-h2400dp-hdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HaloPagesTest {
+    @get:Rule val rules = ComposeRules()
+
+    private val app = ApplicationProvider.getApplicationContext<Application>()
+    private val zone = ZoneId.systemDefault()
+    private val clock: Clock = Clock.fixed(ZonedDateTime.of(TODAY, LocalTime.of(15, 20), zone).toInstant(), zone)
+    private val now = clock.instant().epochSecond
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val db = inMemoryDb()
+    private val settings = HaloSettings(app)
+    private val host = GlassHost()
+    private var page by mutableStateOf<(@Composable () -> Unit)?>(null)
+
+    private val agent = CoachAgent(settings, "[]", zone)
+    private val med = MedViewModel(settings, { from, to -> MedData(beats(from, to), usualBed = LocalTime.of(23, 15)) }, clock)
+    private val blood = BloodViewModel(settings, agent, "", clock)
+    private val curves = CurvesViewModel(settings, ::beats, clock, zone)
+    private val coach = CoachViewModel(settings, agent, { "{}" }, { it })
+    private val lifts = LiftsViewModel(
+        settings, agent, "",
+        LiftsStrap(data = { LiftsData(mapOf(TODAY to 7.4), 71) }, beats = { _, _ -> listOf(96, 118, 143, 131) }), clock,
+    )
+    private val halo by lazy {
+        val dao = db.healthDao()
+        val strap = idleStrap()
+        val store = SettingsStore(app)
+        val max = MaxHeartRates(dao, flowOf(profile()), scope)
+        val workout = WorkoutSession(app, dao, store, strap, max, scope = scope)
+        HaloViewModel(
+            settings, HaloScheduler(app, settings, strap, dao, workout, scope), GymTracker(app, settings, strap, dao, workout, max, scope),
+            { recovery() },
+        )
+    }
+
+    @After fun tearDown() {
+        scope.cancel()
+        db.close()
+    }
+
+    @Test fun `every page draws a sample day`() {
+        runBlocking { seed() }
+        rules.compose.mainClock.autoAdvance = false
+        rules.compose.setContent {
+            OpenStrapTheme {
+                CompositionLocalProvider(LocalGlassHost provides host) {
+                    Box(Modifier.fillMaxWidth().background(Color.Black).testTag(TAG)) {
+                        page?.let { key(it) { it() } }
+                        host.layers.forEach { layer -> key(layer) { layer.content.value() } }
+                    }
+                }
+            }
+        }
+        val pad = PaddingValues(bottom = 80.dp)
+        val journal: @Composable () -> Unit = {
+            Box(Modifier.height(PHONE_H.dp)) {
+                JournalScreen(JournalModels(med, lifts, blood, halo), showing = true, header = {}, pad, onOpen = {})
+                FloatingNavBar(tabItems(), Tab.entries.indexOf(Tab.Journal), {}, Modifier.align(Alignment.BottomCenter), HazeState())
+            }
+        }
+        shoot("journal", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
+        shoot("med", "Elvanse-Planer") { MedScreen(med, pad, {}) }
+        shoot("health", "Gesundheits-Check") { HealthScreen(halo, pad) {} }
+        shoot("blood", "Blutwerte", "Ferritin") { BloodScreen(blood, pad) {} }
+        shoot("curves", "Kurven") { CurvesScreen(curves, coach, pad, {}, {}) }
+        shoot("coach-setup") { CoachScreen(coach, pad) {} }
+        shoot("coach-today") { TodayCoach(coach, {}) }
+        shoot("coach-chat", "Wie war meine Nacht?") { Box(Modifier.height(PHONE_H.dp)) { CoachChat(coach, pad, {}, {}) } }
+        shoot("settings") { HaloScreen(halo, pad) {} }
+        shoot("gym", "Training starten") { LiftsScreen(lifts, pad) {} }
+        shoot("gym-exercise", "Bankdrücken") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }
+        shoot("gym-done", "Bankdrücken") { LiftsWorkout(lifts, at(3), pad, {}, {}) }
+
+        runBlocking { settings.startWorkout(running()) }
+        shoot("journal-running", "Training läuft") { journal() }
+        shoot("gym-running", "Training läuft", "Satz speichern") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
+        shoot("gym-set", "Satz ändern", tap = "80 kg × 9") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
+        shoot("gym-add", "Übung suchen oder neu eingeben", tap = "Übung hinzufügen") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
+    }
+
+    /** Draws [content], taps [tap] if given, checks that each of [texts] is there, and stores the picture [name]. */
+    private fun shoot(name: String, vararg texts: String, tap: String? = null, content: @Composable () -> Unit) {
+        page = content
+        settle()
+        tap?.let {
+            rules.compose.onAllNodesWithText(it, substring = true).onFirst().performClick()
+            settle()
+        }
+        for (t in texts) rules.compose.onAllNodesWithText(t, substring = true).onFirst().assertExists("$name lacks $t")
+        rules.compose.onNodeWithTag(TAG).captureRoboImage("build/halo-shots/$name.png")
+    }
+
+    /** The view models read on their own threads, so the page gets real time as well as the compose clock's. */
+    private fun settle() = repeat(ROUNDS) {
+        shadowOf(Looper.getMainLooper()).idle()
+        Snapshot.sendApplyNotifications()
+        rules.compose.mainClock.advanceTimeBy(FRAMES_MS)
+        Thread.sleep(REAL_MS)
+    }
+
+    private suspend fun seed() {
+        settings.setMedDose(50)
+        settings.setMedMax(70)
+        for (d in 14 downTo 1) {
+            settings.addIntake(MedPlan.Intake(at(d, 7, 40), MedPlan.Kind.Elvanse, 50))
+            settings.addIntake(MedPlan.Intake(at(d, 9 + d % 6, 0), MedPlan.Kind.Caffeine, 0))
+        }
+        settings.addIntake(MedPlan.Intake(at(0, 7, 45), MedPlan.Kind.Elvanse, 50))
+        settings.addIntake(MedPlan.Intake(at(0, 10, 10), MedPlan.Kind.Caffeine, 0))
+        settings.addBlood(
+            listOf(
+                Blood.Value(TODAY.minusDays(200), "Ferritin", 22.0, "ng/ml", 30.0, 400.0),
+                Blood.Value(TODAY.minusDays(20), "Ferritin", 27.5, "ng/ml", 30.0, 400.0),
+                Blood.Value(TODAY.minusDays(200), "Vitamin D (25-OH)", 18.0, "ng/ml", 30.0, 100.0),
+                Blood.Value(TODAY.minusDays(20), "Vitamin D (25-OH)", 41.0, "ng/ml", 30.0, 100.0),
+                Blood.Value(TODAY.minusDays(20), "TSH", 1.8, "mU/l", 0.4, 4.0),
+                Blood.Value(TODAY.minusDays(20), "Hämoglobin", 15.1, "g/dl", 13.5, 17.5),
+            ),
+        )
+        settings.setCoachHistory(
+            listOf(
+                Coach.Msg("user", "Wie war meine Nacht?"),
+                Coach.Msg("assistant", "Du hast 7 h 24 min geschlafen, davon 80 min tief. Dein Ruhepuls lag bei 55, das ist dein üblicher Wert."),
+                Coach.Msg("user", "Soll ich heute schwer trainieren?"),
+                Coach.Msg("assistant", "Ja, **deine Erholung passt**. Beim Bankdrücken stehen 80 kg für 9 Wiederholungen an."),
+            ),
+        )
+        settings.setCoachNotes("Trainiert drei Mal die Woche.\nTrinkt den Kaffee am liebsten vormittags.")
+        for ((d, kg) in listOf(24 to 72.5, 17 to 75.0, 10 to 77.5, 3 to 80.0)) settings.importWorkout(done(d, kg))
+        for (d in listOf(20, 13, 6)) settings.importWorkout(legs(d))
+    }
+
+    private fun done(days: Int, kg: Double) = Lifts.Workout(
+        at(days), TODAY.minusDays(days.toLong()),
+        listOf(
+            Lifts.Exercise("Bankdrücken", listOf(set(Lifts.Kind.Warmup, 40.0, 12), set(kg = kg, reps = 9), set(kg = kg, reps = 8), set(Lifts.Kind.Failure, kg, 7))),
+            Lifts.Exercise("Latzug breiter Griff am Kabelturm", listOf(set(kg = kg - 15, reps = 12), set(kg = kg - 15, reps = 10))),
+            Lifts.Exercise("Seitheben", listOf(set(kg = 10.0, reps = 15), set(kg = 10.0, reps = 14))),
+        ),
+        at(days) + 4_200, "Schulter war gut",
+    )
+
+    private fun legs(days: Int) = Lifts.Workout(
+        at(days), TODAY.minusDays(days.toLong()),
+        listOf(
+            Lifts.Exercise("Beinpresse", listOf(set(kg = 140.0, reps = 12), set(kg = 140.0, reps = 12))),
+            Lifts.Exercise("Beinbeuger", listOf(set(kg = 45.0, reps = 10))),
+        ),
+        at(days) + 3_000,
+    )
+
+    private fun running() = Lifts.Workout(
+        now - RUNNING_S, TODAY,
+        listOf(
+            Lifts.Exercise(
+                "Bankdrücken",
+                listOf(Lifts.Lift(Lifts.Kind.Warmup, 40.0, 12, now - 900), Lifts.Lift(Lifts.Kind.Normal, 80.0, 10, now - 600), Lifts.Lift(Lifts.Kind.Normal, 80.0, 9, now - 40)),
+            ),
+            Lifts.Exercise("Latzug breiter Griff am Kabelturm", emptyList()),
+            Lifts.Exercise("Seitheben", emptyList()),
+        ),
+    )
+
+    private fun set(kind: Lifts.Kind = Lifts.Kind.Normal, kg: Double, reps: Int) = Lifts.Lift(kind, kg, reps)
+
+    /** The epoch second [days] ago at [hour]:[minute]. */
+    private fun at(days: Int, hour: Int = 17, minute: Int = 0) =
+        TODAY.minusDays(days.toLong()).atTime(hour, minute).atZone(zone).toEpochSecond()
+
+    /** A heart rate a minute: a slow wave of the day, up to now. */
+    private fun beats(from: Long, to: Long) =
+        (from until minOf(to, now) step 60).map { MedPlan.Beat(it, (72 + 14 * sin((it - from) / 9_000.0)).toInt(), 0) }
+
+    /** Sixty ordinary nights, the last two with a raised heart rate and a warmer skin. */
+    private fun recovery(): RecoveryResult {
+        val last = (TODAY.atStartOfDay(zone).toEpochSecond() / 86_400).toInt()
+        val nights = (last - 59..last).map { i -> if (i > last - 2) night(i, hrv = 38f, rhr = 63f, temp = 34.6f) else night(i, rhr = 54f + i % 3) }
+        return RecoveryResult(
+            TODAY, Recovery.Readiness(71, emptyList(), 30, false, emptyList(), false),
+            Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
+            0f, null, 52f, 190f, true, Recovery.StressThreshold(60, null, 0), nights = nights,
+            dailyLoads = (28 downTo 1).map { TODAY.minusDays(it.toLong()) to 40f + it % 5 },
+        )
+    }
+
+    private companion object {
+        val TODAY: LocalDate = LocalDate.of(2026, 3, 18)
+        const val TAG = "page"
+        const val PHONE_H = 914
+        const val RUNNING_S = 1_900L
+        const val ROUNDS = 25
+        const val FRAMES_MS = 80L
+        const val REAL_MS = 20L
+    }
+}

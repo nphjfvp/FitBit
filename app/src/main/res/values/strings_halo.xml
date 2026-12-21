@@ -7,6 +7,16 @@
     <string name="halo_wake_stop">Aus</string>
     <string name="halo_title">Halo</string>
     <string name="halo_row_note">Smarter Wecker, Uhrzeit, Training</string>
+    <string name="halo_tab">Tagebuch</string>
+    <string name="halo_journal_strap">Band-Funktionen</string>
+    <string name="halo_journal_taken">Heute %1$d mg</string>
+    <string name="halo_journal_until">Am besten bis %1$s</string>
+    <string name="halo_journal_last">Zuletzt %1$s</string>
+    <string name="halo_journal_nothing">Heute noch nichts</string>
+    <string name="halo_journal_cup">Eine Tasse</string>
+    <string name="halo_journal_workout">Zuletzt %1$s: %2$s</string>
+    <string name="halo_journal_blood">Zuletzt %1$s, %2$d außerhalb des Bereichs</string>
+    <string name="halo_journal_blood_fine">Zuletzt %1$s, alle im Bereich</string>
     <string name="halo_alarm_group">Smarter Wecker</string>
     <string name="halo_alarm_on_note">Weckt mit Vibration in einer leichten Schlafphase</string>
     <string name="halo_alarm_mode">Weckart</string>
@@ -94,7 +104,10 @@
     <string name="halo_health_group">Gesundheits-Check</string>
     <string name="halo_health_footnote">Halo vergleicht deine Nachtwerte mit deinem eigenen Normal aus den 4 Wochen davor. Die letzte Woche zählt nicht mit, damit sich ein beginnender Infekt nicht selbst zum Normal macht. Das ist eine Schätzung, keine Diagnose. Wenn du dich krank fühlst, frag eine Ärztin oder einen Arzt.</string>
     <string name="halo_health_loading">Wird berechnet</string>
-    <string name="halo_health_learning">Halo lernt noch dein Normal: Der Check startet ab 14 Nächten mit Daten.</string>
+    <string name="halo_health_learning">Lernt noch dein Normal</string>
+    <string name="halo_health_learning_note">Der Check startet ab 14 Nächten mit Daten.</string>
+    <string name="halo_health_signals">Letzte Nacht</string>
+    <string name="halo_health_marks">Was war los?</string>
     <string name="halo_health_normal">Alles in deinem normalen Bereich</string>
     <string name="halo_health_normal_note">Ruhepuls, Temperatur, Atmung und HRV liegen dort, wo sie bei dir meistens liegen.</string>
     <string name="halo_health_infection">Passt eher zu einem beginnenden Infekt</string>
@@ -105,7 +118,7 @@
     <string name="halo_health_both_note">Temperatur oder Atmung sind erhöht, und deine HRV ist nach viel Training gesunken. Lieber ruhig angehen.</string>
     <string name="halo_health_unclear">Etwas weicht ab, ohne klares Muster</string>
     <string name="halo_health_unclear_note">Ruhepuls oder HRV sind auffällig. Das kann ein Infekt oder Überlastung sein, aber auch Alkohol, Stress, Hitze, eine Reise oder der Zyklus.</string>
-    <string name="halo_health_value">Letzte Nacht %1$s, normal %2$s, 7 Tage %3$s</string>
+    <string name="halo_health_value">Normal %1$s, 7 Tage %2$s</string>
     <string name="halo_health_none">keine Daten</string>
     <string name="halo_health_rhr">Ruhepuls nachts</string>
     <string name="halo_health_temp">Hauttemperatur</string>
@@ -122,15 +135,18 @@
     <string name="halo_mark_other">Alkohol, Stress oder Reise</string>
     <string name="halo_mark_nothing">Nichts davon</string>
     <string name="halo_mark_given">Deine Rückmeldung: %1$s</string>
+    <string name="halo_mark_none">Hier fragt Halo nach, sobald deine Werte wieder abweichen.</string>
     <string name="halo_mark_summary">Deine Rückmeldungen bisher: %1$d× krank, %2$d× Training, %3$d× anderes, %4$d× nichts. Wochen mit „krank“ zählen nicht mehr zu deinem Normal.</string>
     <string name="halo_med_title">Elvanse-Planer</string>
-    <string name="halo_med_row_note">Einnahme, Wirkkurve, Koffein</string>
-    <string name="halo_med_log_group">Heute</string>
+    <string name="halo_med_now">Gerade im Körper</string>
+    <string name="halo_med_fig_level">Elvanse</string>
+    <string name="halo_med_fig_taken">Heute genommen</string>
+    <string name="halo_med_log_group">Eintragen</string>
+    <string name="halo_med_today_group">Heute eingetragen</string>
     <string name="halo_med_take">Elvanse genommen, %d mg</string>
     <string name="halo_med_topup">Nachgelegt, %d mg</string>
     <string name="halo_med_caffeine">Koffein getrunken</string>
     <string name="halo_med_tyrosine">L-Tyrosin genommen</string>
-    <string name="halo_med_none">Heute noch nichts eingetragen</string>
     <string name="halo_med_entry_elvanse">Elvanse %d mg</string>
     <string name="halo_med_delete">Löschen</string>
     <string name="halo_med_blocked">Das ginge über deine Tagesobergrenze von %d mg. Nichts eingetragen.</string>
@@ -139,6 +155,7 @@
     <string name="halo_med_curve_group">Wirkkurve, gerechnet</string>
     <string name="halo_med_curve_none">Sobald du Elvanse einträgst, rechnet Halo hier die Kurve für heute.</string>
     <string name="halo_med_onset">Wirkt ab etwa</string>
+    <string name="halo_med_onset_none">heute unter der Schwelle</string>
     <string name="halo_med_peak">Höhepunkt</string>
     <string name="halo_med_peak_value">%1$s, %2$d %% einer Dosis</string>
     <string name="halo_med_fading">Lässt nach ab etwa</string>
@@ -176,20 +193,21 @@
     <string name="halo_coach_sleep_row">Schlafzusammenfassung</string>
     <string name="halo_coach_setup_group">Einrichten</string>
     <string name="halo_coach_provider">Anbieter</string>
+    <string name="halo_coach_provider_change">Anbieter wechseln</string>
+    <string name="halo_coach_provider_text">Dabei werden der gespeicherte Schlüssel und das Modell gelöscht. Für den anderen Anbieter brauchst du einen eigenen Schlüssel.</string>
+    <string name="halo_coach_provider_go">Wechseln</string>
     <string name="halo_coach_venice">Venice, private Modelle</string>
     <string name="halo_coach_openrouter">OpenRouter, ohne Speicherung</string>
     <string name="halo_coach_key">API-Schlüssel</string>
+    <string name="halo_coach_key_hint">Du findest ihn im Konto deines Anbieters. Hier wird er verschlüsselt gespeichert und nicht mehr angezeigt.</string>
     <string name="halo_coach_key_saved">gespeichert, verschlüsselt</string>
     <string name="halo_coach_key_none">fehlt</string>
-    <string name="halo_coach_key_save">Schlüssel speichern</string>
     <string name="halo_coach_model">Modell</string>
+    <string name="halo_coach_model_hint">Suche in der Liste oder tippe die Modell-ID ganz ein, etwa anthropic/claude-sonnet-4.5, und nimm sie von Hand.</string>
+    <string name="halo_coach_models_key">Die Liste kommt, sobald ein Schlüssel gespeichert ist. Eine Modell-ID kannst du schon eintippen.</string>
     <string name="halo_coach_model_none">keins gewählt</string>
-    <string name="halo_coach_models_load">Modelle laden</string>
-    <string name="halo_coach_model_vision">%s, liest auch Bilder</string>
-    <string name="halo_coach_setup_note">Venice: nur private Modelle, bei denen Venice nichts speichert. OpenRouter: nur Anbieter, die nichts speichern und nicht damit trainieren. Der Schlüssel liegt verschlüsselt im Schlüsselspeicher des Handys. Ein Wechsel des Anbieters löscht Schlüssel und Modell.</string>
-    <string name="halo_coach_chat_group">Chat</string>
-    <string name="halo_coach_you">Du</string>
-    <string name="halo_coach_name">Coach</string>
+    <string name="halo_coach_model_vision">Liest auch Bilder</string>
+    <string name="halo_coach_setup_note">Venice: nur private Modelle, bei denen Venice nichts speichert. OpenRouter: nur Anbieter, die nichts speichern und nicht damit trainieren. Der Schlüssel liegt verschlüsselt im Schlüsselspeicher des Handys.</string>
     <string name="halo_coach_empty">Frag etwas oder starte einen Check-in.</string>
     <string name="halo_coach_input">Nachricht</string>
     <string name="halo_coach_send">Senden</string>
@@ -200,23 +218,23 @@
     <string name="halo_coach_refused_max">Nicht eingetragen, das ginge über die Tagesobergrenze</string>
     <string name="halo_coach_refused">Nicht eingetragen, die Angabe war unklar</string>
     <string name="halo_coach_kind_tyrosine">L-Tyrosin</string>
-    <string name="halo_coach_error">Der Coach hat nicht geantwortet: %s</string>
     <string name="halo_coach_error_setup">Richte erst Schlüssel und Modell ein.</string>
     <string name="halo_coach_error_models">Die Modelle ließen sich nicht laden. Stimmt der Schlüssel?</string>
     <string name="halo_coach_notes_group">Notizblock</string>
-    <string name="halo_coach_notes_empty">Noch leer. Der Coach schreibt hier hinein, was er sich merken soll, und du kannst selbst etwas hinzufügen.</string>
+    <string name="halo_coach_notes_empty">Der Coach schreibt hier hinein, was er sich merken soll, und liest es bei jeder Frage mit. Du kannst selbst etwas hinzufügen.</string>
     <string name="halo_coach_note_add">Notiz hinzufügen</string>
     <string name="halo_coach_notes_clear">Notizblock leeren</string>
+    <string name="halo_coach_notes_clear_text">Alles, was sich der Coach gemerkt hat, wird gelöscht.</string>
     <string name="halo_coach_privacy_group">Was gesendet wird</string>
     <string name="halo_coach_privacy_show">Gesendete Daten ansehen</string>
     <string name="halo_coach_privacy_hide">Ausblenden</string>
     <string name="halo_coach_privacy_note">Mit jeder Nachricht gehen diese Zahlen, der Notizblock und der Chat an den Anbieter. Kein Name, kein Ort.</string>
     <string name="halo_coach_clear">Chat leeren</string>
+    <string name="halo_coach_clear_text">Der ganze Verlauf wird gelöscht. Deine Einträge und der Notizblock bleiben.</string>
     <string name="halo_search_coach">KI, Coach, Chat, Assistent, Fragen, Zusammenfassung, Notizblock, Venice, OpenRouter, AI</string>
     <string name="halo_coach_logged_blood">Eingetragen: %1$s %2$s %3$s vom %4$s</string>
-    <string name="halo_coach_today_setup">Coach einrichten</string>
+    <string name="halo_coach_today_setup">Noch nicht eingerichtet. Dafür brauchst du einen API-Schlüssel und ein Modell.</string>
     <string name="halo_coach_today_hint">Frag den Coach zu Schlaf, Training, Elvanse oder Blutwerten.</string>
-    <string name="halo_coach_open">Ganzen Chat öffnen</string>
     <string name="halo_blood_title">Blutwerte</string>
     <string name="halo_blood_row_note">Befund fotografieren, Verlauf je Wert</string>
     <string name="halo_blood_read_group">Befund lesen</string>
@@ -224,11 +242,10 @@
     <string name="halo_blood_read_note">Die KI des Coachs liest die Werte von den Fotos, bis zu fünf Seiten. Du prüfst sie, bevor sie gespeichert werden. Dafür braucht es im Coach ein Modell, das Bilder liest, und die Fotos gehen dazu an den Anbieter.</string>
     <string name="halo_blood_review_group">Gelesen, bitte prüfen</string>
     <string name="halo_blood_review_note">Stimmt ein Wert nicht, entferne ihn hier und sag dem Coach im Chat den richtigen.</string>
-    <string name="halo_blood_date">Tag der Blutabnahme (TT.MM.JJJJ)</string>
+    <string name="halo_blood_date">Tag der Blutabnahme</string>
     <string name="halo_blood_drop">Entfernen</string>
     <string name="halo_blood_values_group">Verlauf</string>
     <string name="halo_blood_values_note">Tippe auf einen Wert für seinen Verlauf. Alte Befunde kannst du auch fotografieren oder dem Coach im Chat nennen, mit Datum.</string>
-    <string name="halo_blood_none">Noch keine Werte.</string>
     <string name="halo_blood_value">%1$s %2$s</string>
     <string name="halo_blood_high">%1$s, über dem Bereich</string>
     <string name="halo_blood_low">%1$s, unter dem Bereich</string>
@@ -239,45 +256,37 @@
     <string name="halo_blood_unreadable">Die Fotos ließen sich nicht öffnen.</string>
     <string name="halo_blood_prompt">Das sind Fotos eines Laborbefunds. Lies jeden Blutwert ab und antworte nur mit JSON, ohne Text davor oder danach, in dieser Form: {\"date\": \"2026-03-04\", \"values\": [{\"name\": \"Ferritin\", \"value\": 45.5, \"unit\": \"ng/ml\", \"ref_low\": 30, \"ref_high\": 400}]}. date ist der Tag der Blutabnahme, sonst der des Befunds, als JJJJ-MM-TT. Schreib den Namen wie auf dem Befund. Fehlt eine Grenze des Referenzbereichs, setz null. Lass Werte weg, die du nicht sicher lesen kannst, und erfinde keine.</string>
     <string name="halo_search_blood">Blut, Blutwerte, Blutbild, Labor, Befund, Ferritin, Vitamin D, Cholesterin, Werte, blood, lab</string>
-    <string name="halo_lifts_title">Gym-Log</string>
-    <string name="halo_lifts_row_note">Sätze, Rekorde, nächstes Gewicht, Fortschritt</string>
+    <string name="halo_search_health">Gesundheit, krank, Infekt, Überlastung, Ruhepuls, Temperatur, Atmung, HRV, Check, health, sick</string>
+    <string name="halo_lifts_title">Gym-Tagebuch</string>
     <string name="halo_lifts_start">Training starten</string>
     <string name="halo_lifts_import">Aus Screenshots übernehmen</string>
     <string name="halo_lifts_import_note">Screenshots eines Trainings aus einer anderen App, etwa Heavy: die KI des Coachs liest Übungen und Sätze, du prüfst sie. Dafür braucht es ein Modell, das Bilder liest.</string>
-    <string name="halo_lifts_active">Training seit %1$s</string>
-    <string name="halo_lifts_rest">Pause %1$s</string>
     <string name="halo_lifts_finish">Training beenden</string>
     <string name="halo_lifts_add_exercise">Übung hinzufügen</string>
-    <string name="halo_lifts_exercise_name">Name der Übung</string>
     <string name="halo_lifts_remove_exercise">Übung entfernen</string>
-    <string name="halo_lifts_add_set">Satz eintragen</string>
+    <string name="halo_lifts_add_set">Satz speichern</string>
     <string name="halo_lifts_kg">Gewicht</string>
-    <string name="halo_lifts_reps">Wiederholungen</string>
-    <string name="halo_lifts_kind_warmup">W</string>
-    <string name="halo_lifts_kind_normal">Satz</string>
-    <string name="halo_lifts_kind_failure">F</string>
+    <string name="halo_lifts_reps">Wdh.</string>
+    <string name="halo_lifts_kind_warmup">Warm-up</string>
+    <string name="halo_lifts_kind_normal">Normal</string>
+    <string name="halo_lifts_kind_failure">Versagen</string>
     <string name="halo_lifts_set">%1$s kg × %2$d</string>
-    <string name="halo_lifts_set_rest">%1$s kg × %2$d, Pause davor %3$s</string>
-    <string name="halo_lifts_records">%1$s, Rekord: %2$s</string>
     <string name="halo_lifts_record_weight">Gewicht</string>
     <string name="halo_lifts_record_one_rm">1RM</string>
     <string name="halo_lifts_record_volume">Volumen</string>
-    <string name="halo_lifts_up">Ziel %1$s kg × %2$d. Letztes Mal oben bei den Wiederholungen, also mehr Gewicht.</string>
-    <string name="halo_lifts_reps_more">Ziel %1$s kg × %2$d. Gleiches Gewicht, eine Wiederholung mehr.</string>
-    <string name="halo_lifts_tired">Ziel %1$s kg × %2$d. Gewicht halten, Schlaf oder Erholung sind heute knapp.</string>
-    <string name="halo_lifts_off_day">Ziel %1$s kg × %2$d. Gewicht halten, die Nacht vor dem letzten Training war kurz.</string>
-    <string name="halo_lifts_down">Ziel %1$s kg × %2$d. Letztes Mal zu wenige Wiederholungen, also etwas leichter.</string>
-    <string name="halo_lifts_first">Noch kein Verlauf, das erste Mal legt die Basis.</string>
+    <string name="halo_lifts_up">Letztes Mal hast du oben bei den Wiederholungen aufgehört, also mehr Gewicht.</string>
+    <string name="halo_lifts_reps_more">Gleiches Gewicht, eine Wiederholung mehr.</string>
+    <string name="halo_lifts_tired">Gewicht halten, Schlaf oder Erholung sind heute knapp.</string>
+    <string name="halo_lifts_off_day">Gewicht halten, die Nacht vor dem letzten Training war kurz.</string>
+    <string name="halo_lifts_down">Letztes Mal waren es zu wenige Wiederholungen, also etwas leichter.</string>
     <string name="halo_lifts_exercises_group">Übungen</string>
     <string name="halo_lifts_exercises_note">Das Ziel folgt der doppelten Progression: ab 12 Wiederholungen im ersten Satz mehr Gewicht, darunter erst mehr Wiederholungen. Bei kurzem Schlaf oder niedriger Bereitschaft bleibt das Gewicht. Aufwärmsätze zählen nicht.</string>
-    <string name="halo_lifts_best">Bestes geschätztes 1RM %1$s kg, schwerster Satz %2$s kg</string>
     <string name="halo_lifts_history_group">Trainings</string>
-    <string name="halo_lifts_workout">%1$d Übungen, %2$s kg bewegt</string>
     <string name="halo_lifts_delete_workout">Training löschen</string>
-    <string name="halo_lifts_none">Noch keine Trainings.</string>
+    <string name="halo_lifts_none">Hier stehen deine Trainings, sobald du das erste gespeichert hast.</string>
     <string name="halo_lifts_review_group">Gelesen, bitte prüfen</string>
     <string name="halo_lifts_review_note">Stimmt etwas nicht, brich ab und lies die Screenshots noch einmal, oder sag es danach dem Coach im Chat.</string>
-    <string name="halo_lifts_date">Tag des Trainings (TT.MM.JJJJ)</string>
+    <string name="halo_lifts_date">Tag des Trainings</string>
     <string name="halo_lifts_nothing">Auf den Screenshots war kein Training zu lesen. Sind sie scharf, und liest das gewählte Modell Bilder?</string>
     <string name="halo_lifts_prompt">Das sind Screenshots eines Krafttrainings aus einer Gym-App. Lies jede Übung mit all ihren Sätzen ab und antworte nur mit JSON, ohne Text davor oder danach, in dieser Form: {\"date\": \"2026-03-04\", \"exercises\": [{\"name\": \"Beinpresse sitzend\", \"sets\": [{\"type\": \"W\", \"kg\": 69, \"reps\": 10}, {\"type\": \"N\", \"kg\": 109, \"reps\": 15}]}]}. type ist W für einen Aufwärmsatz, F für einen Satz bis zum Versagen und N für einen normalen, nummerierten Satz. Markierungen wie PR, Volumen oder 1RM ignorierst du. Schreib die Namen wie in der App. Steht kein Datum da, lass date weg. Erfinde nichts.</string>
     <string name="halo_coach_logged_exercise">Eingetragen: %1$s, %2$d Sätze am %3$s</string>
@@ -304,6 +313,129 @@
     <string name="halo_search_curves">Kurven, Graph, Diagramm, übereinander, Puls, Herzschlag, Lisdex, Elvanse, Koffein, Kaffee, Verlauf, chart</string>
     <string name="halo_coach_models_filter">Modelle durchsuchen, etwa claude, gpt oder gemini</string>
     <string name="halo_coach_models_more">%1$d weitere, Suche eingrenzen.</string>
-    <string name="halo_coach_model_manual">Modell-ID von Hand, etwa anthropic/claude-sonnet-4.5</string>
-    <string name="halo_coach_model_use">Dieses Modell nehmen</string>
+    <string name="halo_coach_model_use">„%1$s“ von Hand nehmen</string>
+    <string name="halo_cancel">Abbrechen</string>
+    <string name="halo_save">Speichern</string>
+    <string name="halo_date_hint">Etwa 4.3.2026</string>
+    <string name="halo_date_wrong">Das ist kein vergangener Tag. Schreib ihn etwa als 4.3.2026.</string>
+    <string name="halo_coach_error_title">Der Coach hat nicht geantwortet</string>
+    <string name="halo_coach_error_empty">Es kam keine Antwort. Frag noch einmal oder nimm ein anderes Modell.</string>
+    <string name="halo_lifts_again">Wiederholen</string>
+    <string name="halo_lifts_again_note">Übernimmt die Übungen, die Sätze trägst du neu ein.</string>
+    <string name="halo_lifts_running">Training läuft</string>
+    <string name="halo_lifts_since">Seit %1$s</string>
+    <string name="halo_lifts_go_on">Weiter</string>
+    <string name="halo_lifts_week">Diese Woche</string>
+    <string name="halo_lifts_last_week">Letzte Woche: %1$s, %2$s, %3$s kg</string>
+    <string name="halo_lifts_fig_workouts">Trainings</string>
+    <string name="halo_lifts_fig_sets">Sätze</string>
+    <string name="halo_lifts_fig_moved">kg bewegt</string>
+    <string name="halo_lifts_fig_minutes">Dauer</string>
+    <string name="halo_lifts_fig_max">bestes 1RM</string>
+    <string name="halo_lifts_fig_heaviest">schwerster</string>
+    <string name="halo_lifts_all">Alle %1$d anzeigen</string>
+    <string name="halo_lifts_fewer">Weniger anzeigen</string>
+    <string name="halo_lifts_next">Nächstes Mal %1$s kg × %2$d</string>
+    <string name="halo_lifts_import_group">Aus einer anderen App</string>
+    <string name="halo_lifts_rest_title">Pause</string>
+    <string name="halo_lifts_rest_since">%1$s seit dem letzten Satz</string>
+    <string name="halo_lifts_rest_wait">Startet nach jedem Satz. Am Ende vibriert das Band.</string>
+    <string name="halo_lifts_rest_off">Aus</string>
+    <string name="halo_lifts_last_time">Letztes Mal, %1$s: %2$s</string>
+    <string name="halo_lifts_mark_warmup">W</string>
+    <string name="halo_lifts_mark_failure">F</string>
+    <string name="halo_lifts_less">%1$s verringern</string>
+    <string name="halo_lifts_more">%1$s erhöhen</string>
+    <string name="halo_lifts_set_edit">Satz ändern</string>
+    <string name="halo_lifts_set_delete">Satz löschen</string>
+    <string name="halo_lifts_paused">Pause davor %1$s</string>
+    <string name="halo_lifts_record">Rekord: %1$s</string>
+    <string name="halo_lifts_no_sets">Noch kein Satz</string>
+    <string name="halo_lifts_history">Verlauf ansehen</string>
+    <string name="halo_lifts_remove_text">Die Sätze dieser Übung in diesem Training gehen verloren.</string>
+    <string name="halo_lifts_search">Übung suchen oder neu eingeben</string>
+    <string name="halo_lifts_create">„%1$s“ neu anlegen</string>
+    <string name="halo_lifts_note">Notiz</string>
+    <string name="halo_lifts_note_hint">Wie lief es, was war anders</string>
+    <string name="halo_lifts_pulse">Puls im Schnitt %1$d, höchstens %2$d bpm</string>
+    <string name="halo_lifts_delete_text">Das Training vom %1$s mit allen Sätzen wird gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="halo_lifts_rename">Übung umbenennen</string>
+    <string name="halo_lifts_rename_note">Gilt für alle Trainings. Heißt schon eine Übung so, werden beide zusammengelegt.</string>
+    <string name="halo_lifts_chart">Geschätztes 1RM</string>
+    <string name="halo_lifts_chart_note">Das Gewicht, das du für eine Wiederholung schaffen solltest, aus dem besten Satz jedes Trainings gerechnet.</string>
+    <string name="halo_lifts_goal">Nächstes Mal</string>
+    <string name="halo_lifts_today">Heute %1$s kg × %2$d</string>
+    <string name="halo_lifts_rest_every">Band vibriert nach</string>
+    <string name="halo_lifts_add_later">Satz nachtragen</string>
+    <string name="halo_lifts_repeat">Training wiederholen</string>
+    <string name="halo_lifts_minutes">min</string>
+    <plurals name="halo_lifts_workouts">
+        <item quantity="one">%d Training</item>
+        <item quantity="other">%d Trainings</item>
+    </plurals>
+    <plurals name="halo_lifts_sets">
+        <item quantity="one">%d Satz</item>
+        <item quantity="other">%d Sätze</item>
+    </plurals>
+    <!-- Exercises to pick before the log has its own. -->
+    <string-array name="halo_exercises">
+        <item>Bankdrücken</item>
+        <item>Schrägbankdrücken</item>
+        <item>Kurzhantel-Bankdrücken</item>
+        <item>Kurzhantel-Schrägbankdrücken</item>
+        <item>Enges Bankdrücken</item>
+        <item>Brustpresse</item>
+        <item>Butterfly</item>
+        <item>Fliegende am Kabel</item>
+        <item>Dips</item>
+        <item>Liegestütze</item>
+        <item>Schulterdrücken</item>
+        <item>Kurzhantel-Schulterdrücken</item>
+        <item>Schulterpresse</item>
+        <item>Seitheben</item>
+        <item>Seitheben am Kabel</item>
+        <item>Frontheben</item>
+        <item>Reverse Butterfly</item>
+        <item>Face Pulls</item>
+        <item>Klimmzüge</item>
+        <item>Latzug</item>
+        <item>Latzug eng</item>
+        <item>Rudern am Kabel</item>
+        <item>Rudermaschine</item>
+        <item>Langhantelrudern</item>
+        <item>Kurzhantelrudern</item>
+        <item>Überzüge am Kabel</item>
+        <item>Kreuzheben</item>
+        <item>Rumänisches Kreuzheben</item>
+        <item>Rückenstrecker</item>
+        <item>Shrugs</item>
+        <item>Kniebeugen</item>
+        <item>Frontkniebeugen</item>
+        <item>Kniebeugen an der Multipresse</item>
+        <item>Hackenschmidt-Kniebeugen</item>
+        <item>Beinpresse</item>
+        <item>Ausfallschritte</item>
+        <item>Bulgarische Kniebeugen</item>
+        <item>Beinstrecker</item>
+        <item>Beinbeuger sitzend</item>
+        <item>Beinbeuger liegend</item>
+        <item>Hip Thrust</item>
+        <item>Adduktoren</item>
+        <item>Abduktoren</item>
+        <item>Wadenheben stehend</item>
+        <item>Wadenheben sitzend</item>
+        <item>Bizepscurls Langhantel</item>
+        <item>Bizepscurls Kurzhantel</item>
+        <item>Bizepscurls am Kabel</item>
+        <item>Hammercurls</item>
+        <item>Scottcurls</item>
+        <item>Trizepsdrücken am Kabel</item>
+        <item>Trizepsdrücken über Kopf</item>
+        <item>French Press</item>
+        <item>Crunches</item>
+        <item>Crunch-Maschine</item>
+        <item>Crunches am Kabel</item>
+        <item>Beinheben hängend</item>
+        <item>Russian Twist</item>
+    </string-array>
 </resources>

@@ -24,31 +24,31 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The Halo page's wheel sheets: Save hands the picked value back and closes the sheet. */
+/** The Halo page's wheel sheets: Speichern hands the picked value back and closes the sheet. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h2400dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HaloSheetsTest {
     @get:Rule val rules = ComposeRules()
 
-    @Test fun `Save on the window sheet saves and closes it`() {
+    @Test fun `Speichern on the window sheet saves and closes it`() {
         var saved: SmartAlarmConfig? = null
         openWindowSheet(SmartAlarmConfig(windowMinutes = 45)) { saved = it }
         rules.compose.onNodeWithText("Weckfenster").assertExists()
-        rules.compose.onNodeWithText("Save").performScrollTo().performClick()
+        rules.compose.onNodeWithText("Speichern").performScrollTo().performClick()
         rules.compose.waitForIdle()
 
         assertEquals(45, saved?.windowMinutes)
         rules.compose.onNodeWithText("Weckfenster").assertDoesNotExist()
     }
 
-    @Test fun `Save keeps the value the wheel was turned to`() {
+    @Test fun `Speichern keeps the value the wheel was turned to`() {
         var saved: SmartAlarmConfig? = null
         openWindowSheet(SmartAlarmConfig(windowMinutes = 30)) { saved = it }
         // Two blank rows lead the wheel, so row 3 at the top puts its fourth value, 45 min, in the middle.
         rules.compose.onNode(hasScrollToIndexAction()).performScrollToIndex(3)
         rules.compose.waitForIdle()
-        rules.compose.onNodeWithText("Save").performScrollTo().performClick()
+        rules.compose.onNodeWithText("Speichern").performScrollTo().performClick()
         rules.compose.waitForIdle()
 
         assertEquals(45, saved?.windowMinutes)

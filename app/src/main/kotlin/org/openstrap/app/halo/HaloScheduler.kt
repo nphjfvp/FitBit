@@ -94,6 +94,11 @@ class HaloScheduler(
     /** "Test now" on the settings page. */
     suspend fun buzzTimeNow() = strap.buzz(TimeBuzz.pattern(LocalTime.now()))
 
+    /** Buzzes in [seconds], when the rest between two sets is over; a new set starts it anew. */
+    fun startRest(seconds: Int) = setExact(ACTION_REST, System.currentTimeMillis() / MS + seconds)
+
+    fun stopRest() = cancel(ACTION_REST)
+
     fun stopWake() {
         _ringing.value = false
         notifications.cancel(NOTIFICATION_ID)
@@ -114,6 +119,7 @@ class HaloScheduler(
             ACTION_WINDOW -> startWindow(intent.getLongExtra(EXTRA_START, 0), intent.getLongExtra(EXTRA_END, 0))
             ACTION_TIME -> scope.launch { awake(WORK_MS) { catching { onTime() } }.onFailure { log("time buzz: $it") } }
             ACTION_MOVE -> scope.launch { awake(WORK_MS) { catching { onMove() } }.onFailure { log("move: $it") } }
+            ACTION_REST -> scope.launch { awake(WORK_MS) { catching { strap.buzz(REST_PATTERN) } }.onFailure { log("rest: $it") } }
             ACTION_STOP -> stopWake()
         }
     }
@@ -362,7 +368,10 @@ class HaloScheduler(
         const val ACTION_TIME = "io.github.nphjfvp.halo.TIME"
         const val ACTION_STOP = "io.github.nphjfvp.halo.STOP"
         const val ACTION_MOVE = "io.github.nphjfvp.halo.MOVE"
+        const val ACTION_REST = "io.github.nphjfvp.halo.REST"
         const val ACTION_FIND_STOP = "io.github.nphjfvp.halo.FIND_STOP"
+        /** Two firm buzzes, apart from the movement reminder's rising pair. */
+        private val REST_PATTERN = listOf(400, 150, 400)
         private const val EXTRA_DAY = "day"
         private const val EXTRA_START = "start"
         private const val EXTRA_END = "end"

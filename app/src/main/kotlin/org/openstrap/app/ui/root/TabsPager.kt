@@ -67,6 +67,8 @@ import org.openstrap.app.ui.glow.GlowActivityScreen
 import org.openstrap.app.ui.glow.GlowRecoveryScreen
 import org.openstrap.app.ui.glow.GlowSleepScreen
 import org.openstrap.app.ui.halo.CoachViewModel
+import org.openstrap.app.ui.halo.JournalModels
+import org.openstrap.app.ui.halo.JournalScreen
 import org.openstrap.app.ui.halo.TodayCoach
 import org.openstrap.app.ui.glow.GlowTodayScreen
 import org.openstrap.app.ui.glow.HomeTab
@@ -90,6 +92,7 @@ fun tabItems(): List<NavItem> = Tab.entries.map { tab ->
         Tab.Recovery -> NavItem(tab.label, AppIcons.Plant, AppIcons.PlantFill, MetricColors.readiness)
         Tab.Sleep -> NavItem(tab.label, AppIcons.Moon, AppIcons.MoonFill, MetricColors.sleepDeep)
         Tab.Activity -> NavItem(tab.label, AppIcons.SneakerMove, AppIcons.SneakerMoveFill, MetricColors.steps)
+        Tab.Journal -> NavItem(tab.label, AppIcons.Notebook, AppIcons.Notebook, MetricColors.load)
     }
 }
 
@@ -148,7 +151,7 @@ class TodayHooks(
 )
 
 /**
- * The four tabs, every one kept composed so a swipe never builds a whole dashboard mid-gesture (with only the
+ * The tabs, every one kept composed so a swipe never builds a whole dashboard mid-gesture (with only the
  * neighbours kept, crossing halfway built the next one). Glows on tabs off screen, while the pager moves, or under the
  * full-screen workout hold still. Swiping moves between tabs: [nav] owns the tab and the pager follows it. A tap
  * animates the pager there, and only a swipe the user made, once it settles, is another way to pick the tab. Back
@@ -357,6 +360,16 @@ private fun TabRoot(
             onAddWorkout = { nav.setAddingOn(day.date) },
             liveHeartRate = live.bpm, history = histories.daily, wear = shown.wear,
         )
+        Tab.Journal -> JournalScreen(
+            JournalModels(
+                viewModel(key = "med", factory = ViewModelFactories.med(container)),
+                viewModel(key = "lifts", factory = ViewModelFactories.lifts(container)),
+                viewModel(key = "blood", factory = ViewModelFactories.blood(container)),
+                viewModel(key = "halo", factory = ViewModelFactories.halo(container)),
+            ),
+            showing = nav.current == Tab.Journal, header = { TabHeader(Tab.Journal, header) }, contentPadding = padding,
+            onOpen = { key -> Page.entries.firstOrNull { it.row == key }?.let(onOpenPage) },
+        )
     }
 }
 
@@ -432,5 +445,7 @@ private fun TabHeader(t: Tab, h: HeaderHooks) {
         // sheet opens over whatever shows, and no tab hears of it (spec 3.2).
         onOpenAllMetrics = null,
         updateWaiting = updateWaiting,
+        // The journal is about now, whatever day the other tabs show.
+        days = t != Tab.Journal,
     )
 }

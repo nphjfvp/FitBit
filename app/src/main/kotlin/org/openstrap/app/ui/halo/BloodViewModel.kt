@@ -95,5 +95,5 @@ class BloodViewModel(
         viewModelScope.launch { settings.removeBlood(v) }
     }
 
-    private fun today() = clock.instant().atZone(clock.zone).toLocalDate()
+    fun today(): LocalDate = clock.instant().atZone(clock.zone).toLocalDate()
 }

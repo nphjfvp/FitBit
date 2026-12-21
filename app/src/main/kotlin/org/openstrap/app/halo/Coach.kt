@@ -90,6 +90,12 @@ object Coach {
         return if (m != null) msgOf(m) else Msg("assistant", null, error = error)
     }
 
+    /** What went wrong with the messages an [org.openstrap.app.halo.CoachAgent.ask] gave: its error, [EMPTY] when no words came, or null. */
+    fun problem(added: List<Msg>): String? {
+        val last = added.lastOrNull()
+        return last?.error ?: EMPTY.takeIf { last?.role != "assistant" || last.text.isNullOrBlank() }
+    }
+
     fun historyJson(h: List<Msg>): String = JSONArray(h.map(::json)).toString()
 
     fun historyOf(raw: String?): List<Msg> = runCatching {
@@ -143,5 +149,8 @@ object Coach {
 
     /** The [Msg.error] of an answer when no model or key is set. */
     const val SETUP = "setup"
+
+    /** The [problem] of an answer without words. */
+    const val EMPTY = "empty"
     private const val TIME_CHARS = 5
 }

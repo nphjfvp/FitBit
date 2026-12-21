@@ -69,6 +69,8 @@ fun MomentHeader(
     onOpenAllMetrics: (() -> Unit)?,
     /** A new version waits: a dot on the avatar until the Updates page is opened. */
     updateWaiting: Boolean = false,
+    /** False on a tab that isn't about a day: only the [title] in the middle. */
+    days: Boolean = true,
 ) {
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
     if (calendarOpen) DayCalendarSheet(date, picker.available, picker.onPick, onDismiss = { calendarOpen = false })
@@ -89,7 +91,10 @@ fun MomentHeader(
                     )
                 }
             },
-            centre = { DaySwitcher(title, date, hasNext, onPrev, onNext, { calendarOpen = true }, Modifier) },
+            centre = {
+                if (days) DaySwitcher(title, date, hasNext, onPrev, onNext, { calendarOpen = true }, Modifier)
+                else Text(title, color = Color.White, style = GlowType.headerDate, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
             end = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onOpenAllMetrics != null) {

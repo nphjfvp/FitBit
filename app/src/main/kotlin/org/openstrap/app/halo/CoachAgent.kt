@@ -118,8 +118,9 @@ class CoachAgent(
         val date = args.optString("date").ifEmpty { null }.let { if (it == null) today else Blood.dateOf(it, today) }
         if (e == null || date == null) return refused("bad_name_sets_or_date")
         val start = if (date == today) now.epochSecond else date.atStartOfDay(zone).toEpochSecond()
-        val w = settings.lifts.first().lastOrNull { it.date == date } ?: Lifts.Workout(start, date, emptyList(), start)
-        settings.saveWorkout(w.copy(exercises = Lifts.add(w.exercises, e)))
+        val w = settings.lifts.first().lastOrNull { it.date == date }
+        if (w == null) settings.importWorkout(Lifts.Workout(start, date, listOf(e), start))
+        else settings.editWorkout(w.start) { it.copy(exercises = Lifts.add(it.exercises, e)) }
         return JSONObject().put("action", "logged_exercise").put("name", e.name).put("sets", e.lifts.size).put("date", date.toString())
     }
 

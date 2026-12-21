@@ -61,14 +61,25 @@ object Blood {
     /** A number as a lab writes it: "45,5", "<0,5" or 4; null for "n.b." and the like. */
     internal fun number(v: Any?): Double? = when (v) {
         is Number -> v.toDouble()
-        is String -> v.replace(',', '.').trim().trimStart('<', '>', '=', ' ').toDoubleOrNull()
+        is String -> v.trim().trimStart('<', '>', '=', ' ').let { s ->
+            // With both marks the later one is the decimal mark and the other groups thousands: "1.234,5".
+            val mark = if (',' in s && '.' in s) s.lastIndexOfAny(charArrayOf(',', '.')) else -1
+            val plain = if (mark < 0) s else s.filterIndexed { i, c -> i == mark || (c != ',' && c != '.') }
+            plain.replace(',', '.').toDoubleOrNull()
+        }
         else -> null
     }
 
     private val german = DateTimeFormatter.ofPattern("d.M.uuuu")
+    private val digits = DateTimeFormatter.ofPattern("ddMMuuuu")
 
+    /** A day as 2026-03-04 or in German order, with any marks between or none (a number keyboard may lack the dot). Null after [today]. */
     internal fun dateOf(raw: String, today: LocalDate): LocalDate? {
-        val d = runCatching { LocalDate.parse(raw.trim()) }.getOrNull() ?: runCatching { LocalDate.parse(raw.trim(), german) }.getOrNull()
+        val s = raw.trim()
+        val dotted = s.replace(Regex("[ ,/-]+"), ".")
+        val d = sequenceOf(
+            { LocalDate.parse(s) }, { LocalDate.parse(dotted, german) }, { LocalDate.parse(s, digits) },
+        ).firstNotNullOfOrNull { runCatching(it).getOrNull() }
         return d?.takeUnless { it.isAfter(today) }
     }
 
@@ -90,13 +101,15 @@ object Blood {
         },
     ).toString()
 
-    fun parse(raw: String?): List<Value> = runCatching {
-        val a = JSONArray(raw.orEmpty())
-        (0 until a.length()).mapNotNull { i ->
-            val o = a.getJSONObject(i)
-            val date = LocalDate.parse(o.getString("date"))
-            val value = number(o.opt("value")) ?: return@mapNotNull null
-            Value(date, o.getString("name"), value, o.optString("unit"), number(o.opt("ref_low")), number(o.opt("ref_high")))
+    /** The values as stored. One that can't be read is left out alone, so it never empties the rest. */
+    fun parse(raw: String?): List<Value> {
+        val a = runCatching { JSONArray(raw.orEmpty()) }.getOrDefault(JSONArray())
+        return (0 until a.length()).mapNotNull { i ->
+            val o = a.optJSONObject(i)
+            val date = o?.let { runCatching { LocalDate.parse(it.optString("date")) }.getOrNull() }
+            val value = number(o?.opt("value"))
+            if (date == null || value == null) null
+            else Value(date, o.optString("name"), value, o.optString("unit"), number(o.opt("ref_low")), number(o.opt("ref_high")))
         }
-    }.getOrDefault(emptyList())
+    }
 }

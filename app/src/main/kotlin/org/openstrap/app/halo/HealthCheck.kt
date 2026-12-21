@@ -100,7 +100,7 @@ object HealthCheck {
         val feverish = up(temp, BodySignals.TEMP_FLAG_C) { it.temp } || up(breath, BodySignals.RR_FLAG_PER_MIN) { it.breath }
         val rhrUp = up(rhr, BodySignals.RHR_FLAG_BPM) { it.rhr }
         val hrvTrendDown = hrv?.let { (s, b) -> s.week != null && s.week < b.centre - SWC * b.scale } == true
-        val loadHigh = loads.size >= MIN_LOAD_DAYS && loads.takeLast(WEEK).average() >= LOAD_RATIO * loads.dropLast(WEEK).average()
+        val loadHigh = loads.size >= MIN_LOAD_DAYS && loads.takeLast(WEEK).average() > LOAD_RATIO * loads.dropLast(WEEK).average()
         val overload = hrvTrendDown && loadHigh
 
         val pattern = when {
