@@ -217,7 +217,8 @@ class HaloPagesTest {
         )
         val hr = (start..end step 5).map { AppWorkoutHeartRate(start, it, 108 + ((it - start) / 60).toInt(), false) }
         return PhoneSummary(
-            WorkoutRecorder.analyse(w, hr, MAX_HR, HeartZones.STANDARD), hr.map { WorkoutHeartRate(start, it.timestamp, it.bpm) }, start, end, null,
+            WorkoutRecorder.analyse(w, hr, MAX_HR, HeartZones.STANDARD), hr.map { WorkoutHeartRate(start, it.timestamp, it.bpm) },
+            start, end, null, distanceMeters = w.distanceMeters, distanceFromSteps = true,
         )
     }
 
