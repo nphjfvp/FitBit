@@ -285,7 +285,8 @@ class HaloPagesTest {
 
     /** Draws [content], taps [tap] if given (or one after the other, parted by |), stores the picture [name], and notes which of [texts] aren't there. */
     private fun shoot(name: String, vararg texts: String, tap: String? = null, content: @Composable () -> Unit) {
-        page = content
+        // A lambda of its own, so the page starts afresh.
+        page = { content() }
         settle()
         tap?.split('|')?.forEach {
             rules.compose.onAllNodes(hasText(it, substring = true)).onFirst().performClick()
