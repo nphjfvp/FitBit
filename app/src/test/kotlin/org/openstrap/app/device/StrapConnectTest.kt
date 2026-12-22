@@ -12,12 +12,14 @@ import android.bluetooth.BluetoothProfile
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -237,6 +239,23 @@ class StrapConnectTest {
         assertTrue(strap.log.value.joinToString("\n"), strap.log.value.none { it.contains("connecting to") })
     }
 
+    /** Cancelled in the very moment the connect times out: that timeout is nobody's any more, so nothing comes out of it. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun aDisconnectAsTheConnectTimesOutIsNotAFailure() = runTest {
+        val address = "AA:BB:CC:00:00:0A"
+        pair(address)
+        val strap = StrapManager(context, settings, db.healthDao(), backgroundScope)
+        strap.connect()
+        strap.connection.first { it == ConnectionState.Connecting }
+        // Up to the timeout, which is due next, and the disconnect right behind it.
+        advanceTimeBy(CONNECT_TIMEOUT_MS)
+        strap.disconnect()
+        strap.connection.first { it == ConnectionState.Disconnected }
+        assertTrue(strap.log.value.joinToString("\n"), strap.log.value.none { it.contains("connect failed") })
+        assertTrue(open(address).isEmpty())
+    }
+
     @Test
     fun forgettingTheStrapShowsNotPaired() = runTest {
         pair("AA:BB:CC:00:00:08")
@@ -284,5 +303,8 @@ class StrapConnectTest {
     private companion object {
         const val THREADS = 8
         const val CALLS = 25
+
+        /** [GattClient.connect]'s own. */
+        const val CONNECT_TIMEOUT_MS = 30_000L
     }
 }

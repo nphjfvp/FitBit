@@ -208,7 +208,7 @@ internal class ConnectionManager(
         context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.isEnabled == false
 
     /** On the lane, so the cancel and the new job are one step that nothing else can come between. */
-    // The catch-all rethrows whenever this job is cancelled, by asking the job rather than the exception's type (C1).
+    // The catch-all ends whenever this job is cancelled, by asking the job rather than the exception's type (C1).
     @Suppress("SuspendFunSwallowedCancellation", "TooGenericExceptionCaught")
     private fun startConnect() {
         connectJob?.cancel()
@@ -263,9 +263,10 @@ internal class ConnectionManager(
                 // Asks the coroutine, not the exception: a timeout is a failure to report, only a cancelled job unwinds.
                 if (!currentCoroutineContext().isActive) {
                     // Whoever cancelled this (Disconnect, a newer connect, the lost link) owns the state now. A client
-                    // it didn't take over is closed here, so it can't keep a GATT slot.
+                    // it didn't take over is closed here, so it can't keep a GATT slot. Ended, not rethrown: a timeout in
+                    // the same moment as the cancel would come out of the scope as an uncaught failure.
                     if (gatt !== client) client.close()
-                    throw e
+                    return@onLane
                 }
                 log("connect failed: $e")
                 connection.value = ConnectionState.Failed(ConnectErrors.reason(e))
