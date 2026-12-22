@@ -25,25 +25,34 @@ class DiaryTest {
 
     private fun at(day: LocalDate, hour: Int) = day.atTime(LocalTime.of(hour, 0)).toEpochSecond(ZoneOffset.UTC)
 
-    @Test fun `what isn't tapped is a no once the day has an entry`() {
+    @Test fun `once something is tapped the rest is a no`() {
         val one = Diary.toggle(emptyList(), today, tags, "Alkohol")
         assertEquals(listOf(Entry(today, null, mapOf("Alkohol" to true, "Viel Stress" to false))), one)
         assertEquals(listOf("Alkohol"), one.single().yes)
-        val two = Diary.mood(one, today, tags, 2)
-        assertEquals(Entry(today, 2, one.single().answers), two.single())
-        assertEquals("a good day without anything", listOf(false, false), Diary.mood(emptyList(), today, tags, 5).single().answers.values.toList())
+        assertEquals(Entry(today, 2, one.single().answers), Diary.mood(one, today, 2).single())
+    }
+
+    @Test fun `a mood alone answers no question`() {
+        val mood = Diary.mood(emptyList(), today, 5)
+        assertEquals(listOf(Entry(today, 5)), mood)
+        assertFalse(mood.single().nothing)
+        val none = Diary.nothing(mood, today, tags)
+        assertTrue(none.single().nothing)
+        assertEquals(listOf(false, false), none.single().answers.values.toList())
+        assertEquals("tapped again it's taken back", mood, Diary.nothing(none, today, tags))
+        assertEquals("a yes after all", listOf("Alkohol"), Diary.toggle(none, today, tags, "Alkohol").single().yes)
     }
 
     @Test fun `taking everything back leaves no entry`() {
         val one = Diary.toggle(emptyList(), today, tags, "Alkohol")
-        assertEquals(emptyList<Entry>(), Diary.toggle(one, today, tags, "Alkohol"))
-        val two = Diary.mood(one, today, tags, 2)
-        assertEquals(1, Diary.toggle(two, today, tags, "Alkohol").size)
-        assertEquals(emptyList<Entry>(), Diary.mood(Diary.toggle(two, today, tags, "Alkohol"), today, tags, null))
+        assertEquals("a slip isn't a day without", emptyList<Entry>(), Diary.toggle(one, today, tags, "Alkohol"))
+        val two = Diary.toggle(Diary.mood(one, today, 2), today, tags, "Alkohol")
+        assertEquals(listOf(Entry(today, 2)), two)
+        assertEquals(emptyList<Entry>(), Diary.mood(two, today, null))
     }
 
     @Test fun `yesterday can follow today, and a new question counts from then on`() {
-        val log = Diary.mood(Diary.mood(emptyList(), today, tags, 4), day(1), tags, 3)
+        val log = Diary.nothing(Diary.mood(emptyList(), today, 4), day(1), tags)
         assertEquals(listOf(day(1), today), log.map { it.day })
         val more = Diary.toggle(log, today, tags + "Sauna", "Sauna")
         assertNull("not asked that day", more.first().answers["Sauna"])
@@ -51,7 +60,7 @@ class DiaryTest {
     }
 
     @Test fun `the log survives saving, and a broken entry only loses itself`() {
-        val log = Diary.toggle(Diary.mood(emptyList(), day(1), tags, 3), today, tags, "Viel Stress")
+        val log = Diary.toggle(Diary.mood(emptyList(), day(1), 3), today, tags, "Viel Stress")
         assertEquals(log, Diary.parse(Diary.format(log)))
         assertEquals(emptyList<Entry>(), Diary.parse("nonsense"))
         assertEquals(log.takeLast(1), Diary.parse(Diary.format(log).replace(day(1).toString(), "x")))
@@ -60,10 +69,16 @@ class DiaryTest {
     @Test fun `it knows trainings, steps and late coffee by itself, but no coffee logged is no answer`() {
         val nights = listOf(night(day(3)), night(day(2)), night(day(1)))
         val coffee = listOf(at(day(3), 9), at(day(3), 19), at(day(2), 9)).map { MedPlan.Intake(it, MedPlan.Kind.Caffeine, 80) }
-        val known = Diary.known(today, trained = setOf(day(3), day(1)), mapOf(day(2) to 9_000, day(1) to 4_000), 8_000, coffee, nights)
-        assertEquals(mapOf(day(3) to true, day(2) to false, day(1) to true, today to false), known.getValue(Known.Training))
+        val known = Diary.known(today, trained = setOf(day(3), day(1)), mapOf(day(2) to 9_000, day(1) to 4_000, today to 3_000), 8_000, coffee, nights)
+        assertEquals("today can still bring one", mapOf(day(3) to true, day(2) to false, day(1) to true), known.getValue(Known.Training))
         assertEquals(mapOf(day(2) to true, day(1) to false), known.getValue(Known.Steps))
         assertEquals(mapOf(day(3) to true, day(2) to false), known.getValue(Known.LateCoffee))
+    }
+
+    @Test fun `what is reached today counts at once`() {
+        val known = Diary.known(today, setOf(today), mapOf(today to 8_000), 8_000, emptyList(), emptyList())
+        assertEquals(mapOf(today to true), known.getValue(Known.Training))
+        assertEquals(mapOf(today to true), known.getValue(Known.Steps))
     }
 
     @Test fun `a day's sleep is the night after it`() {

@@ -148,7 +148,8 @@ object CoachContext {
     }
 
     private fun diary(e: Diary.Entry) =
-        JSONObject().put("date", e.day.toString()).put("mood_1_to_5", e.mood ?: JSONObject.NULL).put("happened", JSONArray(e.yes))
+        JSONObject().put("date", e.day.toString()).put("mood_1_to_5", e.mood ?: JSONObject.NULL)
+            .put("happened", if (e.answers.isEmpty()) JSONObject.NULL else JSONArray(e.yes))
 
     /** Each blood value's last few readings, with its unit and the lab's range. */
     private fun blood(values: List<Blood.Value>) = JSONArray(

@@ -62,9 +62,11 @@ class DiaryViewModel(
         viewModelScope.launch(work) { catching { load() }.getOrNull()?.let { data.value = it } }
     }
 
-    fun setMood(day: LocalDate, mood: Int?) = edit { Diary.mood(it, day, tags.value, mood) }
+    fun setMood(day: LocalDate, mood: Int?) = edit { Diary.mood(it, day, mood) }
 
     fun toggle(day: LocalDate, tag: String) = edit { Diary.toggle(it, day, tags.value, tag) }
+
+    fun nothing(day: LocalDate) = edit { Diary.nothing(it, day, tags.value) }
 
     fun addTag(name: String) {
         val tag = name.replace('\n', ' ').trim()

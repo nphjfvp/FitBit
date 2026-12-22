@@ -172,7 +172,7 @@ class HaloPagesTest {
             }
         }
         shoot("journal", "Heute besser machen", "Letzter Tag", "Wie war dein Tag?", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
-        shoot("diary", "6 Tage mit, 14 ohne", "statt", "Schlaf danach", "Kein klarer Unterschied") { DiaryScreen(diary, pad) {} }
+        shoot("diary", "Nichts davon", "6 Tage mit, 14 ohne", "statt", "Schlaf danach", "Kein klarer Unterschied") { DiaryScreen(diary, pad) {} }
         shoot("diary-questions", "Eigenes hinzufügen", tap = "Auswahl ändern") { DiaryScreen(diary, pad) {} }
         val breath = { state: Breathing.State? -> @Composable { BreathPage(state, pad, {}, {}, {}) } }
         shoot("breath", "Atmen", "5 min", "Starten", content = breath(null))

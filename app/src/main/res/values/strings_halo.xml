@@ -466,7 +466,8 @@
     <string name="halo_diary_happened">Was war dabei?</string>
     <!-- What the diary asks before you change it, a comma between two. -->
     <string name="halo_diary_usual">Alkohol, Spät gegessen, Viel Stress, Handy im Bett, Freunde getroffen, Draußen gewesen</string>
-    <string name="halo_diary_note">Sobald du etwas eingetragen hast, zählt alles nicht Angetippte als nein.</string>
+    <string name="halo_diary_note">Tippst du etwas an, zählt der Rest als nein. Ein Tag ohne alles hilft genauso beim Vergleichen.</string>
+    <string name="halo_diary_nothing">Nichts davon</string>
     <string name="halo_diary_edit">Auswahl ändern</string>
     <string name="halo_diary_edit_note">Drei bis sechs reichen. Was du jeden Tag oder nie machst, lässt sich nicht vergleichen.</string>
     <string name="halo_diary_remove">Entfernen</string>

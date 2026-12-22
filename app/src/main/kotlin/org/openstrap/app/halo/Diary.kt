@@ -11,9 +11,12 @@ import kotlin.math.sqrt
  * night values are those of the night after it. It compares days, which never shows a cause.
  */
 object Diary {
-    /** One [day]: how it was (1 to 5) and each question asked, answered with yes or no. */
+    /** One [day]: how it was (1 to 5) and each question answered with yes or no; no answers when none was given. */
     data class Entry(val day: LocalDate, val mood: Int? = null, val answers: Map<String, Boolean> = emptyMap()) {
         val yes: List<String> get() = answers.filterValues { it }.keys.toList()
+
+        /** Every question was answered with no. */
+        val nothing: Boolean get() = answers.isNotEmpty() && yes.isEmpty()
     }
 
     /** What the app knows without being told. */
@@ -33,24 +36,33 @@ object Diary {
     /** So many standard errors apart count as clear: strict, as a dozen things and four measures are compared at once. */
     private const val CLEAR = 3.0
 
-    /** The [log] with [day]'s mood set, or taken back with null. [tags] are the questions shown. */
-    fun mood(log: List<Entry>, day: LocalDate, tags: List<String>, mood: Int?): List<Entry> = edit(log, day, tags) { it.copy(mood = mood) }
+    /** The [log] with [day]'s mood set, or taken back with null. */
+    fun mood(log: List<Entry>, day: LocalDate, mood: Int?): List<Entry> = edit(log, day) { it.copy(mood = mood) }
 
-    /** The [log] with [day]'s answer to [tag] turned round. */
-    fun toggle(log: List<Entry>, day: LocalDate, tags: List<String>, tag: String): List<Entry> =
-        edit(log, day, tags) { it.copy(answers = it.answers + (tag to (it.answers[tag] != true))) }
+    /**
+     * The [log] with [day]'s answer to [tag] turned round. With one yes the other [tags] shown are a no; without any
+     * the day is unanswered again, as a slip isn't a day without.
+     */
+    fun toggle(log: List<Entry>, day: LocalDate, tags: List<String>, tag: String): List<Entry> = edit(log, day) { e ->
+        val answers = tags.associateWith { false } + e.answers + (tag to (e.answers[tag] != true))
+        e.copy(answers = if (answers.values.any { it }) answers else emptyMap())
+    }
 
-    /** With an entry, every question shown but not tapped is a no; without mood and yes there is no entry. */
-    private fun edit(log: List<Entry>, day: LocalDate, tags: List<String>, change: (Entry) -> Entry): List<Entry> {
-        val old = log.firstOrNull { it.day == day } ?: Entry(day)
-        val new = change(old.copy(answers = tags.associateWith { false } + old.answers))
-        val kept = new.takeIf { it.mood != null || it.yes.isNotEmpty() }
+    /** The [log] with none of the [tags] on [day], or with that taken back. */
+    fun nothing(log: List<Entry>, day: LocalDate, tags: List<String>): List<Entry> = edit(log, day) { e ->
+        e.copy(answers = if (e.nothing) emptyMap() else (tags + e.answers.keys).associateWith { false })
+    }
+
+    private fun edit(log: List<Entry>, day: LocalDate, change: (Entry) -> Entry): List<Entry> {
+        val new = change(log.firstOrNull { it.day == day } ?: Entry(day))
+        val kept = new.takeIf { it.mood != null || it.answers.isNotEmpty() }
         return (log.filter { it.day != day } + listOfNotNull(kept)).sortedBy { it.day }
     }
 
     /**
      * What is known of each day up to [today]: whether it's among the [trained] ones, from the first of them on; whether
      * its [steps] reached the [goal]; and, on days with a coffee logged, whether one came too late for the night after.
+     * Today is no "no" yet.
      */
     // One parameter for each place it's known from.
     @Suppress("LongParameterList")
@@ -69,6 +81,7 @@ object Diary {
             last?.let { n.date.minusDays(1) to (it > n.start - MedPlan.CAFFEINE_STOP_S) }
         }.toMap()
         return mapOf(Known.Training to training, Known.Steps to steps.mapValues { it.value >= goal }, Known.LateCoffee to late)
+            .mapValues { (_, days) -> days.filter { it.value || it.key < today } }
     }
 
     /** Each measure by the day it belongs to. */

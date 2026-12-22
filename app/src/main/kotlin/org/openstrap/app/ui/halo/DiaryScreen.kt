@@ -56,7 +56,13 @@ internal fun DiaryCard(vm: DiaryViewModel, onOpen: () -> Unit) {
     val entry = log.firstOrNull { it.day == today }
     HaloCard(onClick = onOpen, title = { HaloTitle(stringResource(R.string.halo_diary_question)) }) {
         MoodRow(entry?.mood) { vm.setMood(today, it) }
-        if (entry != null) HaloNote(entry.yes.joinToString().ifEmpty { stringResource(R.string.halo_diary_more) })
+        if (entry != null) HaloNote(
+            when {
+                entry.nothing -> stringResource(R.string.halo_diary_nothing)
+                entry.answers.isEmpty() -> stringResource(R.string.halo_diary_more)
+                else -> entry.yes.joinToString()
+            },
+        )
     }
 }
 
@@ -116,6 +122,10 @@ private fun EntryCard(vm: DiaryViewModel, day: LocalDate, onEdit: () -> Unit) {
             for (tag in tags) HaloChip(
                 tag, { vm.toggle(day, tag) }, variant = ChipVariant.Choice, size = ChipSize.Main,
                 selected = entry?.answers?.get(tag) == true,
+            )
+            HaloChip(
+                stringResource(R.string.halo_diary_nothing), { vm.nothing(day) }, variant = ChipVariant.Choice, size = ChipSize.Main,
+                selected = entry?.nothing == true,
             )
         }
         ActionRow(stringResource(R.string.halo_diary_edit), onEdit, icon = AppIcons.PencilEdit, divider = false)
