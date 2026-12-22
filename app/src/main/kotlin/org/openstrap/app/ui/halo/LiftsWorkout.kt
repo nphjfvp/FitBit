@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.halo.Lifts
+import org.openstrap.app.halo.Routines
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.GlowType
@@ -36,24 +37,22 @@ import org.openstrap.app.ui.glow.HaloProgress
 import org.openstrap.app.ui.glow.HaloRow
 import org.openstrap.app.ui.glow.HaloSearchField
 import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.HaloStepper
 import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.glow.RowTrail
-import org.openstrap.app.ui.glow.StepperNumber
-import org.openstrap.app.ui.glow.StepperSize
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 
-/** What is asked over a workout: an exercise to add, a set to change, an exercise or the whole workout to take out, the note. */
+/** What is asked over a workout: an exercise to add, a set to change, what to take out, the note, a routine's name. */
 private sealed interface Ask {
     data object Add : Ask
     data object Note : Ask
     data object Delete : Ask
+    data object Routine : Ask
     data class Set(val exercise: String, val index: Int) : Ask
     data class Remove(val exercise: String) : Ask
 }
@@ -66,11 +65,12 @@ internal fun LiftsWorkout(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
     onExercise: (String) -> Unit,
+    onRoutine: (Long) -> Unit,
 ) {
     val log by vm.log.collectAsStateWithLifecycle()
     val active by vm.active.collectAsStateWithLifecycle()
     var ask by remember { mutableStateOf<Ask?>(null) }
-    // The exercise folded out: null until one is picked, then the one being trained; empty for none.
+    // The exercise folded out: null until one is picked, then the one to do; empty for none.
     var picked by rememberSaveable(start) { mutableStateOf<String?>(null) }
     val w = log?.firstOrNull { it.start == start }
     if (w == null) {
@@ -80,8 +80,8 @@ internal fun LiftsWorkout(
         return
     }
     val running = w.end == null
-    val open = picked ?: if (running) (w.exercises.lastOrNull { it.lifts.isNotEmpty() } ?: w.exercises.firstOrNull())?.name else null
-    ask?.let { a -> AskSheet(vm, w, a, { ask = null }, onAdd = { picked = it }, onDelete = onBack) }
+    val open = picked ?: if (running) Routines.current(w)?.name else null
+    ask?.let { a -> AskSheet(vm, w, a, { ask = null }, onAdd = { picked = it }, onDelete = onBack, onRoutine) }
     HaloPageList(contentPadding, variant = PageVariant.Tab) {
         item {
             HaloPageHeader(
@@ -96,7 +96,8 @@ internal fun LiftsWorkout(
             ExerciseCard(
                 vm, w, i, open = e.name.equals(open, ignoreCase = true),
                 onToggle = { picked = if (e.name.equals(open, ignoreCase = true)) "" else e.name },
-                onExercise = { onExercise(e.name) }, onAsk = { ask = it },
+                // Its last planned set done, the next exercise folds out.
+                onDone = { picked = null }, onExercise = { onExercise(e.name) }, onAsk = { ask = it },
             )
         }
         item {
@@ -120,8 +121,11 @@ internal fun LiftsWorkout(
                     HaloButtonVariant.Primary, HaloButtonSize.Main,
                 )
                 if (!running && active == null) HaloButton(
-                    stringResource(R.string.halo_lifts_repeat), { vm.start(w) }, Modifier.fillMaxWidth(),
+                    stringResource(R.string.halo_lifts_repeat), { vm.start(w.exercises) }, Modifier.fillMaxWidth(),
                     icon = AppIcons.ArrowCounterClockwise,
+                )
+                if (!running) HaloButton(
+                    stringResource(R.string.halo_routine_save), { ask = Ask.Routine }, Modifier.fillMaxWidth(), icon = AppIcons.Notebook,
                 )
                 HaloButton(
                     stringResource(R.string.halo_lifts_delete_workout), { ask = Ask.Delete }, Modifier.fillMaxWidth(),
@@ -149,15 +153,26 @@ private fun FiguresCard(vm: LiftsViewModel, w: Lifts.Workout) {
             ),
             units = listOf(stringResource(R.string.halo_lifts_minutes), null, null),
         )
+        val sets = w.exercises.flatMap(Lifts::working)
+        val known = sets.mapNotNull(Lifts::effective)
+        if (sets.isNotEmpty()) HaloNote(
+            when {
+                known.isEmpty() -> stringResource(R.string.halo_lifts_effective_none)
+                known.size < sets.size -> stringResource(R.string.halo_lifts_effective_part, known.sum(), known.size, sets.size)
+                else -> stringResource(R.string.halo_lifts_effective_all, known.sum())
+            },
+        )
         pulse?.let { HaloNote(stringResource(R.string.halo_lifts_pulse, it.mean, it.top), icon = AppIcons.Heart) }
     }
 }
 
-/** The rest since the last set, counting down to the strap's buzz, and how long it is. */
+/** The rest since the last set, counting down to the strap's buzz, what comes after it, and how long it is. */
 @Composable
 private fun RestCard(vm: LiftsViewModel, w: Lifts.Workout) {
     val now by vm.now.collectAsStateWithLifecycle()
-    val rest by vm.rest.collectAsStateWithLifecycle()
+    val usual by vm.rest.collectAsStateWithLifecycle()
+    val trained = Routines.last(w)
+    val rest = Routines.rest(trained, usual)
     val last = w.exercises.flatMap { it.lifts }.maxOfOrNull { it.at } ?: 0
     val left = last + rest - now
     HaloCard(title = { HaloTitle(stringResource(R.string.halo_lifts_rest_title)) }) {
@@ -169,21 +184,16 @@ private fun RestCard(vm: LiftsViewModel, w: Lifts.Workout) {
             }
             else -> HaloNote(stringResource(R.string.halo_lifts_rest_since, stopwatch(now - last)))
         }
-        HaloRow(
-            stringResource(R.string.halo_lifts_rest_every), divider = false,
-            trail = {
-                val name = stringResource(R.string.halo_lifts_rest_title)
-                HaloStepper(
-                    stringResource(R.string.halo_lifts_less, name), stringResource(R.string.halo_lifts_more, name),
-                    { vm.setRest((rest - REST_STEP).coerceAtLeast(0)) }, { vm.setRest(rest + REST_STEP) },
-                    size = StepperSize.Row, lessEnabled = rest > 0, moreEnabled = rest < REST_MAX,
-                ) {
-                    StepperNumber(
-                        if (rest == 0) stringResource(R.string.halo_lifts_rest_off) else stopwatch(rest.toLong()), null,
-                        size = StepperSize.Row,
-                    )
-                }
-            },
+        Routines.current(w)?.let { e ->
+            val done = Lifts.working(e).size
+            if (e.plan != null) HaloNote(
+                if (done < e.plan.sets) stringResource(R.string.halo_routine_next, e.name, done + 1, e.plan.sets)
+                else stringResource(R.string.halo_routine_done),
+            )
+        }
+        RestRow(
+            stringResource(R.string.halo_lifts_rest_every), rest, vm::setRest,
+            line = trained?.takeIf { it.plan != null }?.let { stringResource(R.string.halo_routine_rest_here, it.name) },
         )
     }
 }
@@ -196,6 +206,7 @@ private fun ExerciseCard(
     index: Int,
     open: Boolean,
     onToggle: () -> Unit,
+    onDone: () -> Unit,
     onExercise: () -> Unit,
     onAsk: (Ask) -> Unit,
 ) {
@@ -207,6 +218,7 @@ private fun ExerciseCard(
     val records = remember(log, w) { Lifts.records(log.orEmpty(), w) }
     val best = records.filterKeys { it.first == index }.values.flatten().toSet()
     HaloCard(fill = CardFill.Rows) {
+        val plan = e.plan.takeIf { running }
         val sum = when {
             e.lifts.isNotEmpty() -> setsText(e.lifts)
             next != null -> stringResource(R.string.halo_lifts_today, bloodNumber(next.kg), next.reps)
@@ -216,6 +228,7 @@ private fun ExerciseCard(
             e.name, titleLines = 2, trail = { RowTrail.Down() }, onClick = onToggle, divider = false,
             line = {
                 Column {
+                    if (plan != null) RowLine(planText(plan))
                     if (!open || e.lifts.isEmpty()) RowLine(sum)
                     if (!open && best.isNotEmpty()) RowLine(recordsText(best), MetricColors.calories)
                 }
@@ -229,28 +242,38 @@ private fun ExerciseCard(
             next?.let { stringResource(R.string.halo_lifts_goal_why, bloodNumber(it.kg), it.reps, whyText(it.why)) },
         )
         if (notes.isNotEmpty()) NoteInRows(notes.joinToString("\n"))
-        e.lifts.forEachIndexed { j, l ->
-            val rest = e.lifts.getOrNull(j - 1)?.at?.takeIf { it > 0 && l.at > it }?.let { stopwatch(l.at - it) }
-            val record = records[index to j]
-            HaloRow(
-                setText(l), lead = setLead(setMark(e.lifts, j)), trail = { RowTrail.Chevron() },
-                line = if (rest == null && record == null) null else {
-                    {
-                        Column {
-                            if (record != null) RowLine(recordsText(record), MetricColors.calories)
-                            if (rest != null) RowLine(stringResource(R.string.halo_lifts_paused, rest))
-                        }
-                    }
-                },
-                onClick = { onAsk(Ask.Set(e.name, j)) }, clickLabel = stringResource(R.string.halo_lifts_set_edit),
-            )
+        SetRows(e, { records[index to it] }) { onAsk(Ask.Set(e.name, it)) }
+        SetEntry(e.lifts.size, running, { SetDraft.next(e.lifts, next, plan) }) {
+            vm.addSet(w.start, e.name, it)
+            if (plan != null && !Routines.open(e.copy(lifts = e.lifts + it))) onDone()
         }
-        SetEntry(e.lifts.size, running, { SetDraft.next(e.lifts, next) }) { vm.addSet(w.start, e.name, it) }
         ActionRow(stringResource(R.string.halo_lifts_history), onExercise, icon = AppIcons.ChartBar)
         ActionRow(
             stringResource(R.string.halo_lifts_remove_exercise),
             { if (e.lifts.isEmpty()) vm.removeExercise(w.start, e.name) else onAsk(Ask.Remove(e.name)) },
             icon = AppIcons.Trash, destructive = true,
+        )
+    }
+}
+
+/** Each set of [e]: its [record]s, how much of it was effective and the rest before it. A tap changes it. */
+@Composable
+private fun SetRows(e: Lifts.Exercise, record: (Int) -> Set<Lifts.Record>?, onSet: (Int) -> Unit) {
+    e.lifts.forEachIndexed { j, l ->
+        val rest = e.lifts.getOrNull(j - 1)?.at?.takeIf { it > 0 && l.at > it }?.let { stopwatch(l.at - it) }
+        val best = record(j)
+        val facts = listOfNotNull(effectiveText(l), rest?.let { stringResource(R.string.halo_lifts_paused, it) })
+        HaloRow(
+            setText(l), lead = setLead(setMark(e.lifts, j)), trail = { RowTrail.Chevron() },
+            line = if (facts.isEmpty() && best == null) null else {
+                {
+                    Column {
+                        if (best != null) RowLine(recordsText(best), MetricColors.calories)
+                        if (facts.isNotEmpty()) RowLine(facts.joinToString())
+                    }
+                }
+            },
+            onClick = { onSet(j) }, clickLabel = stringResource(R.string.halo_lifts_set_edit),
         )
     }
 }
@@ -282,9 +305,10 @@ private fun AskSheet(
     onDismiss: () -> Unit,
     onAdd: (String) -> Unit,
     onDelete: () -> Unit,
+    onRoutine: (Long) -> Unit,
 ) {
     when (ask) {
-        Ask.Add -> ExercisePicker(vm, w, onDismiss) { name ->
+        Ask.Add -> ExercisePicker(vm, { n -> w.exercises.any { it.name.equals(n, ignoreCase = true) } }, onDismiss) { name ->
             vm.addExercise(w.start, name)
             onAdd(name)
             onDismiss()
@@ -294,6 +318,10 @@ private fun AskSheet(
         ) {
             vm.setNote(w.start, it)
             onDismiss()
+        }
+        Ask.Routine -> RoutineName(vm, onDismiss) {
+            onDismiss()
+            onRoutine(vm.addRoutine(it, w))
         }
         Ask.Delete -> HaloConfirmSheet(
             stringResource(R.string.halo_lifts_delete_workout),
@@ -324,16 +352,15 @@ private fun AskSheet(
     }
 }
 
-/** The exercises done before, then the usual ones, found by typing; what isn't there is added by its name. */
+/** The exercises done before, then the usual ones, but none that is [here], found by typing; a new one is added by its name. */
 @Composable
-private fun ExercisePicker(vm: LiftsViewModel, w: Lifts.Workout, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+internal fun ExercisePicker(vm: LiftsViewModel, here: (String) -> Boolean, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val log by vm.log.collectAsStateWithLifecycle()
     val usual = stringResource(R.string.halo_exercises).split(", ")
     var query by rememberSaveable { mutableStateOf("") }
     val typed = query.trim()
-    val here = w.exercises.map { it.name.lowercase() }.toSet()
     val all = (Lifts.names(log.orEmpty()) + usual).distinctBy { it.lowercase() }
-    val hits = all.filter { it.lowercase() !in here && it.contains(typed, ignoreCase = true) }
+    val hits = all.filter { !here(it) && it.contains(typed, ignoreCase = true) }
     HaloSheet(onDismiss, stringResource(R.string.halo_lifts_add_exercise)) {
         HaloSearchField(query, stringResource(R.string.halo_lifts_search), { query = it })
         PageGroup {
@@ -345,6 +372,4 @@ private fun ExercisePicker(vm: LiftsViewModel, w: Lifts.Workout, onDismiss: () -
     }
 }
 
-private const val REST_STEP = 15
-private const val REST_MAX = 600
 private const val HITS_SHOWN = 12

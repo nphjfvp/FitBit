@@ -48,8 +48,10 @@ import org.openstrap.app.halo.Lifts.Kind
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
+import org.openstrap.app.ui.glow.GlowSegments
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloChip
+import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloRow
 import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.HaloStepper
@@ -63,40 +65,42 @@ import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.app.ui.theme.Space
 import kotlin.math.roundToInt
 
-/** A set being typed. */
+/** A set being typed, [rir] the reps that were still left in it. */
 @Stable
-internal class SetDraft(kind: Kind, kg: String, reps: String) {
+internal class SetDraft(kind: Kind, kg: String, reps: String, rir: Int? = null) {
     var kind by mutableStateOf(kind)
     var kg by mutableStateOf(kg)
     var reps by mutableStateOf(reps)
+    var rir by mutableStateOf(rir)
 
     /** The set as typed, or null while a number is missing. */
     fun lift(at: Long = 0): Lifts.Lift? {
         val weight = Blood.number(kg)?.takeIf { it >= 0 }
         val count = Blood.number(reps)?.roundToInt()?.takeIf { it > 0 }
-        return if (weight == null || count == null) null else Lifts.Lift(kind, weight, count, at)
+        return if (weight == null || count == null) null else Lifts.Lift(kind, weight, count, at, rir.takeIf { kind == Kind.Normal })
     }
 
     companion object {
-        /** The next set: as the last working set of [done], else as advised, else as the last set of any kind. */
-        fun next(done: List<Lifts.Lift>, advice: Lifts.Advice?): SetDraft {
+        /** The next set: as the last working set of [done], else as advised, as the last set of any kind or as planned. */
+        fun next(done: List<Lifts.Lift>, advice: Lifts.Advice?, plan: Lifts.Plan? = null): SetDraft {
             val like = done.lastOrNull { it.kind != Kind.Warmup }
             val any = done.lastOrNull()
             return SetDraft(
                 Kind.Normal, (like?.kg ?: advice?.kg ?: any?.kg)?.let(::bloodNumber).orEmpty(),
-                (like?.reps ?: advice?.reps ?: any?.reps)?.toString().orEmpty(),
+                (like?.reps ?: advice?.reps ?: any?.reps ?: plan?.reps)?.toString().orEmpty(),
             )
         }
 
-        fun of(l: Lifts.Lift) = SetDraft(l.kind, bloodNumber(l.kg), l.reps.toString())
+        fun of(l: Lifts.Lift) = SetDraft(l.kind, bloodNumber(l.kg), l.reps.toString(), l.rir)
 
         val Saver = listSaver<SetDraft, String>(
-            save = { listOf(it.kind.name, it.kg, it.reps) }, restore = { SetDraft(Kind.valueOf(it[0]), it[1], it[2]) },
+            save = { listOf(it.kind.name, it.kg, it.reps, it.rir?.toString().orEmpty()) },
+            restore = { s -> s.drop(1).let { (kg, reps, rir) -> SetDraft(Kind.valueOf(s[0]), kg, reps, rir.toIntOrNull()) } },
         )
     }
 }
 
-/** A set's kind, weight and reps, each a tap or a few to change. */
+/** A set's kind, weight, reps and the reps left in it, each a tap or a few to change. */
 @Composable
 internal fun SetFields(draft: SetDraft, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
@@ -110,6 +114,14 @@ internal fun SetFields(draft: SetDraft, modifier: Modifier = Modifier) {
         }
         NumberRow(stringResource(R.string.halo_lifts_kg), draft.kg, { draft.kg = it }, KG_STEP, KG)
         NumberRow(stringResource(R.string.halo_lifts_reps), draft.reps, { draft.reps = it }, 1.0)
+        // To failure says it already, and a warm-up is meant to be easy.
+        if (draft.kind == Kind.Normal) Column(Modifier.inRows(), Arrangement.spacedBy(Space.S4)) {
+            HaloNote(stringResource(R.string.halo_lifts_rir))
+            GlowSegments(
+                (0 until Lifts.EFFECTIVE).map { it.toString() } + stringResource(R.string.halo_lifts_rir_more, Lifts.EFFECTIVE),
+                draft.rir?.coerceAtMost(Lifts.EFFECTIVE) ?: -1, { draft.rir = it.takeIf { n -> n != draft.rir } },
+            )
+        }
     }
 }
 

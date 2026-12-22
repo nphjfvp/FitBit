@@ -68,8 +68,18 @@ internal fun recordsText(records: Set<Lifts.Record>): String = Strings.app.forma
     },
 )
 
-/** The exercises of a workout, one after the other. */
-internal fun namesText(w: Lifts.Workout): String = w.exercises.joinToString { it.name }
+/** The names of [exercises], one after the other. */
+internal fun namesText(exercises: List<Lifts.Exercise>): String = exercises.joinToString { it.name }
+
+/** A plan as 4 × 8, Pause 2:30. */
+internal fun planText(p: Lifts.Plan): String {
+    val rest = if (p.rest > 0) stopwatch(p.rest.toLong()) else Strings.app.get(R.string.halo_lifts_rest_off)
+    return Strings.app.format(R.string.halo_routine_plan, p.sets, p.reps, rest)
+}
+
+/** How many reps of a set were effective, or null for a warm-up and where the reps left weren't said. */
+internal fun effectiveText(l: Lifts.Lift): String? =
+    Lifts.effective(l)?.takeIf { l.kind != Kind.Warmup }?.let { Strings.app.format(R.string.halo_lifts_effective, it) }
 
 /** Whole kg, thousands apart. */
 internal fun grouped(kg: Double): String = String.format(Locale.GERMAN, "%,d", kg.toLong())

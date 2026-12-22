@@ -10,6 +10,7 @@ import org.openstrap.app.halo.Lifts.Exercise
 import org.openstrap.app.halo.Lifts.Kind
 import org.openstrap.app.halo.Lifts.Lift
 import org.openstrap.app.halo.Lifts.Move
+import org.openstrap.app.halo.Lifts.Plan
 import org.openstrap.app.halo.Lifts.Record
 import org.openstrap.app.halo.Lifts.Why
 import org.openstrap.app.halo.Lifts.Workout
@@ -145,13 +146,13 @@ class LiftsTest {
         assertNull(Lifts.lastTime(h, "A", before = h[0]))
     }
 
-    @Test fun `the routines are the last different sets of exercises, newest first`() {
+    @Test fun `to do again are the last different sets of exercises, newest first`() {
         val legs = arrayOf(ex("Beinpresse", n(100.0, 10)), ex("Wadenheben", n(35.0, 15)))
         val push = arrayOf(ex("Bank", n(80.0, 8)))
         val h = listOf(workout(9, *legs), workout(7, *push), workout(2, ex("wadenheben", n(40.0, 15)), ex("Beinpresse", n(105.0, 10))))
             .map { it.copy(end = it.start) }
-        assertEquals(listOf(h[2], h[1]), Lifts.routines(h))
-        assertEquals("one under way is no routine yet", listOf(h[1]), Lifts.routines(listOf(h[1], h[2].copy(end = null))))
+        assertEquals(listOf(h[2], h[1]), Lifts.again(h))
+        assertEquals("one under way is not yet", listOf(h[1]), Lifts.again(listOf(h[1], h[2].copy(end = null))))
     }
 
     @Test fun `a week counts its workouts, working sets and kg moved`() {
@@ -187,5 +188,33 @@ class LiftsTest {
         assertEquals(w.copy(exercises = w.exercises.take(1), end = 2_600), Lifts.finished(w, now = 2_600))
         assertEquals("hours later", 2_000L, Lifts.finished(w, now = 40_000)?.end)
         assertNull(Lifts.finished(w.copy(exercises = listOf(ex("B"))), now = 2_600))
+    }
+
+    @Test fun `the last five reps before failure count as effective`() {
+        assertEquals("to failure", 5, Lifts.effective(Lift(Kind.Failure, 60.0, 12)))
+        assertEquals("a short set only has its own", 3, Lifts.effective(Lift(Kind.Failure, 120.0, 3)))
+        assertEquals(3, Lifts.effective(Lift(Kind.Normal, 80.0, 8, rir = 2)))
+        assertEquals(5, Lifts.effective(Lift(Kind.Normal, 80.0, 8, rir = 0)))
+        assertEquals("far from failure", 0, Lifts.effective(Lift(Kind.Normal, 80.0, 8, rir = 5)))
+        assertEquals("a warm-up never", 0, Lifts.effective(Lift(Kind.Warmup, 40.0, 12, rir = 1)))
+        assertNull("not said how many were left", Lifts.effective(n(80.0, 8)))
+    }
+
+    @Test fun `the reps left and the plan survive saving, an old log has neither`() {
+        val planned = Exercise("Bank", listOf(Lift(Kind.Normal, 80.0, 8, 500, rir = 2)), Plan(4, 8, 150))
+        val w = listOf(workout(0, planned, ex("Dips", n(0.0, 12))))
+        assertEquals(w, Lifts.parse(Lifts.format(w)))
+        val old = """[{"start":5,"date":"2026-03-01","end":9,"exercises":[{"name":"Bank","sets":[{"type":"Normal","kg":80,"reps":8,"at":7}]}]}]"""
+        assertEquals(listOf(Exercise("Bank", listOf(n(80.0, 8).copy(at = 7)))), Lifts.parse(old).single().exercises)
+    }
+
+    @Test fun `with a plan its reps are the top, so five reps go up instead of down`() {
+        val five = { reps: Int -> listOf(workout(3, Exercise("Kniebeuge", listOf(n(100.0, reps)), Plan(5, 5, 180)))) }
+        assertEquals(Advice(Move.Up, 105.0, 4, Why.TopReps), Lifts.advice(five(5), "Kniebeuge", emptyMap(), null, null))
+        assertEquals(Advice(Move.Reps, 100.0, 5, Why.InRange), Lifts.advice(five(4), "Kniebeuge", emptyMap(), null, null))
+        assertEquals(Advice(Move.Down, 90.0, 5, Why.Failed), Lifts.advice(five(2), "Kniebeuge", emptyMap(), null, null))
+        assertEquals("never past the plan", 5, Lifts.advice(five(12), "Kniebeuge", emptyMap(), null, null)?.reps)
+        val now = Workout(9_000, day, listOf(Exercise("Kniebeuge", emptyList(), Plan(3, 10, 90))))
+        assertEquals("today's plan is what counts", Move.Down, Lifts.advice(five(5) + now, "Kniebeuge", emptyMap(), null, null)?.move)
     }
 }

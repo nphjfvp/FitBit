@@ -67,4 +67,14 @@ class MusclesTest {
         assertEquals("fewest first", none + Muscle.Glutes, Muscles.short(Muscles.weekly(listOf(w), day, weeks = 1)))
         assertEquals("half as many over two", none + Muscle.Glutes + Muscle.Quads, Muscles.short(Muscles.weekly(listOf(w), day, weeks = 2)))
     }
+
+    @Test fun `effective reps count for the main muscle and half for a helper, sets without reps left don't`() {
+        val sets = listOf(Lifts.Lift(Lifts.Kind.Failure, 80.0, 8), Lifts.Lift(Lifts.Kind.Normal, 80.0, 8, rir = 3), Lifts.Lift(Lifts.Kind.Normal, 80.0, 8))
+        val day = java.time.LocalDate.of(2026, 3, 18)
+        val w = Lifts.Workout(0, day, listOf(Lifts.Exercise("Bankdrücken", sets)), end = 9)
+        val got = Muscles.weekly(listOf(w), day, 1, count = Muscles.EFFECTIVE)
+        assertEquals(7.0, got.getValue(Muscles.Muscle.Chest), 0.0)
+        assertEquals(3.5, got.getValue(Muscles.Muscle.Triceps), 0.0)
+        assertEquals("still sets by default", 3.0, Muscles.weekly(listOf(w), day, 1).getValue(Muscles.Muscle.Chest), 0.0)
+    }
 }

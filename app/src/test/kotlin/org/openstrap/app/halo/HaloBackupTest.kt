@@ -47,6 +47,13 @@ class HaloBackupTest {
         assertEquals(emptyMap<String, Any>(), HaloBackup.restored(here + out, backup))
     }
 
+    @Test fun `routines made since the backup stay, those of the backup come beside them`() {
+        val r = { id: Long, name: String -> Routines.Routine(id, name, emptyList()) }
+        val backup = HaloBackup.toJson(mapOf("routines" to Routines.format(listOf(r(1, "Push"), r(2, "Pull")))))
+        val out = HaloBackup.restored(mapOf("routines" to Routines.format(listOf(r(2, "Pull neu")))), backup)
+        assertEquals(listOf(r(1, "Push"), r(2, "Pull neu")), Routines.parse(out["routines"] as String))
+    }
+
     @Test fun `a value of the wrong type is skipped`() =
         assertEquals(emptyMap<String, Any>(), HaloBackup.restored(emptyMap(), JSONObject("""{"med_dose":"viel","lifts":3,"coach_key":"x"}""")))
 

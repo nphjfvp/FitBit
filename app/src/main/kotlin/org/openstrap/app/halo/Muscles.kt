@@ -48,12 +48,19 @@ object Muscles {
         return if (read?.main == picked) read else Trained(picked)
     }
 
-    /** The working sets each muscle got in the workouts of [days]. */
-    fun sets(history: List<Lifts.Workout>, days: ClosedRange<LocalDate>, own: Map<String, Muscle> = emptyMap()): Map<Muscle, Double> {
+    /** What a week is counted in: an exercise's working sets, or their effective reps ([Lifts.effective]) as far as known. */
+    val SETS: (Lifts.Exercise) -> Int = { Lifts.working(it).size }
+    val EFFECTIVE: (Lifts.Exercise) -> Int = { e -> e.lifts.sumOf { Lifts.effective(it) ?: 0 } }
+
+    /** What each muscle got in the workouts of [days], by [count]. */
+    fun sets(
+        history: List<Lifts.Workout>, days: ClosedRange<LocalDate>, own: Map<String, Muscle> = emptyMap(),
+        count: (Lifts.Exercise) -> Int = SETS,
+    ): Map<Muscle, Double> {
         val sums = Muscle.entries.associateWith { 0.0 }.toMutableMap()
         for (e in history.filter { it.date in days }.flatMap { it.exercises }) {
             val t = trained(e.name, own) ?: continue
-            val sets = Lifts.working(e).size
+            val sets = count(e)
             sums.merge(t.main, sets.toDouble(), Double::plus)
             t.also.forEach { sums.merge(it, sets * HELPS, Double::plus) }
         }
@@ -61,8 +68,11 @@ object Muscles {
     }
 
     /** [sets] a week, over the [weeks] up to [today]. */
-    fun weekly(history: List<Lifts.Workout>, today: LocalDate, weeks: Int, own: Map<String, Muscle> = emptyMap()): Map<Muscle, Double> =
-        sets(history, today.minusDays(weeks * WEEK_DAYS - 1)..today, own).mapValues { it.value / weeks }
+    fun weekly(
+        history: List<Lifts.Workout>, today: LocalDate, weeks: Int, own: Map<String, Muscle> = emptyMap(),
+        count: (Lifts.Exercise) -> Int = SETS,
+    ): Map<Muscle, Double> =
+        sets(history, today.minusDays(weeks * WEEK_DAYS - 1)..today, own, count).mapValues { it.value / weeks }
 
     /** The muscles with under half of [WEEKLY_SETS] in [weekly], the fewest sets first. */
     fun short(weekly: Map<Muscle, Double>): List<Muscle> =

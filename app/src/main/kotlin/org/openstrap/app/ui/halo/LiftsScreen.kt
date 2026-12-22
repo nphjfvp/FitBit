@@ -50,33 +50,45 @@ import org.openstrap.app.ui.theme.Space
 import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
 
-/** Where the gym log is: its overview, a [workout] by its start, or over either an [exercise] by its name. */
-private data class Place(val workout: Long?, val exercise: String?) {
-    val depth get() = listOfNotNull(workout, exercise).size
+/** Where the gym log is: its overview, a [routine] by its id or a [workout] by its start, or over any an [exercise] by its name. */
+private data class Place(val routine: Long?, val workout: Long?, val exercise: String?) {
+    val depth get() = listOfNotNull(workout ?: routine, exercise).size
 }
 
-/** The gym log: an overview, a workout set by set and an exercise's progress, one screen each. */
+/** The gym log: an overview, a routine, a workout set by set and an exercise's progress, one screen each. */
 @Composable
 internal fun LiftsScreen(vm: LiftsViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
+    var routine by rememberSaveable { mutableStateOf<Long?>(null) }
     var workout by rememberSaveable { mutableStateOf<Long?>(null) }
     var exercise by rememberSaveable { mutableStateOf<String?>(null) }
     val active by vm.active.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.refresh() }
     // A workout under way is what the page is opened for.
-    LaunchedEffect(active?.start) { active?.let { workout = it.start } }
+    LaunchedEffect(active?.start) {
+        active?.let {
+            workout = it.start
+            routine = null
+        }
+    }
     val back = {
         when {
             exercise != null -> exercise = null
             workout != null -> workout = null
+            routine != null -> routine = null
             else -> onBack()
         }
     }
     BackHandler(onBack = back)
-    PushContent(Place(workout, exercise), depth = Place::depth) { place ->
+    val openRoutine = { id: Long ->
+        workout = null
+        routine = id
+    }
+    PushContent(Place(routine, workout, exercise), depth = Place::depth) { place ->
         when {
             place.exercise != null -> LiftsExercise(vm, place.exercise, contentPadding, back, onRename = { exercise = it })
-            place.workout != null -> LiftsWorkout(vm, place.workout, contentPadding, back, onExercise = { exercise = it })
-            else -> Overview(vm, contentPadding, back, onWorkout = { workout = it }, onExercise = { exercise = it })
+            place.workout != null -> LiftsWorkout(vm, place.workout, contentPadding, back, onExercise = { exercise = it }, openRoutine)
+            place.routine != null -> LiftsRoutine(vm, place.routine, contentPadding, back)
+            else -> Overview(vm, contentPadding, back, onWorkout = { workout = it }, onExercise = { exercise = it }, openRoutine)
         }
     }
 }
@@ -88,6 +100,7 @@ private fun Overview(
     onBack: () -> Unit,
     onWorkout: (Long) -> Unit,
     onExercise: (String) -> Unit,
+    onRoutine: (Long) -> Unit,
 ) {
     val log by vm.log.collectAsStateWithLifecycle()
     val review by vm.review.collectAsStateWithLifecycle()
@@ -101,7 +114,7 @@ private fun Overview(
             all == null -> Unit
             review != null -> item { ReviewGroup(vm) }
             else -> {
-                item { StartCard(vm, onWorkout) }
+                item { StartCard(vm, onWorkout, onRoutine) }
                 if (all.any { it.end != null }) {
                     item { WeekCard(vm) }
                     item { MusclesCard(vm) }
@@ -116,30 +129,29 @@ private fun Overview(
     }
 }
 
-/** The workout under way to go on with, or a new one: empty, or with the exercises of one done before. */
+/** The workout under way to go on with, or a new one: empty, a routine, or before there are any the exercises of one done. */
 @Composable
-private fun StartCard(vm: LiftsViewModel, onWorkout: (Long) -> Unit) {
+private fun StartCard(vm: LiftsViewModel, onWorkout: (Long) -> Unit, onRoutine: (Long) -> Unit) {
     val log by vm.log.collectAsStateWithLifecycle()
     val active by vm.active.collectAsStateWithLifecycle()
+    val routines by vm.routines.collectAsStateWithLifecycle()
     val w = active
-    if (w != null) {
-        RunningCard(w, { onWorkout(w.start) })
-        return
-    }
-    val routines = remember(log) { Lifts.routines(log.orEmpty()).take(ROUTINES_SHOWN) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.S24)) {
-        HaloButton(
+        if (w != null) RunningCard(w, { onWorkout(w.start) })
+        else HaloButton(
             stringResource(R.string.halo_lifts_start), { vm.start() }, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
             HaloButtonSize.Main,
         )
-        if (routines.isNotEmpty()) PageGroup(
+        RoutinesGroup(vm, onRoutine)
+        val again = remember(log) { Lifts.again(log.orEmpty()).take(AGAIN_SHOWN) }
+        if (w == null && routines?.isEmpty() == true && again.isNotEmpty()) PageGroup(
             heading = stringResource(R.string.halo_lifts_again), footnote = stringResource(R.string.halo_lifts_again_note),
         ) {
-            routines.forEachIndexed { i, r ->
+            again.forEachIndexed { i, r ->
                 HaloRow(
-                    namesText(r), lead = RowLead.tile(AppIcons.ArrowCounterClockwise), titleLines = 2,
+                    namesText(r.exercises), lead = RowLead.tile(AppIcons.ArrowCounterClockwise), titleLines = 2,
                     line = { RowLine(dayText(r.date, vm.today())) },
-                    trail = { RowTrail.Chevron() }, onClick = { vm.start(r) }, divider = i > 0,
+                    trail = { RowTrail.Chevron() }, onClick = { vm.start(r.exercises) }, divider = i > 0,
                 )
             }
         }
@@ -193,7 +205,8 @@ private fun WorkoutsGroup(vm: LiftsViewModel, onWorkout: (Long) -> Unit) {
         (if (all) done else done.take(SHOWN)).forEachIndexed { i, w ->
             HaloRow(
                 dayText(w.date, vm.today()), lead = RowLead.tile(AppIcons.Barbell, MetricColors.load),
-                line = { RowLine(namesText(w)) }, trail = { RowTrail.Chevron() }, onClick = { onWorkout(w.start) }, divider = i > 0,
+                line = { RowLine(namesText(w.exercises)) }, trail = { RowTrail.Chevron() }, onClick = { onWorkout(w.start) },
+                divider = i > 0,
             )
         }
         MoreRow(done.size, all) { all = !all }
@@ -263,5 +276,5 @@ private fun ReviewGroup(vm: LiftsViewModel) {
 }
 
 private const val MAX_SHOTS = 8
-private const val ROUTINES_SHOWN = 3
+private const val AGAIN_SHOWN = 3
 private const val SHOWN = 5

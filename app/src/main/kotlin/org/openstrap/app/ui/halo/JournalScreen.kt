@@ -166,7 +166,7 @@ private fun GymCard(vm: LiftsViewModel, onOpen: () -> Unit) {
     HaloCard(onClick = onOpen, title = { HaloTitle(stringResource(R.string.halo_lifts_title)) }) {
         HaloNote(
             if (last == null) stringResource(R.string.halo_lifts_none)
-            else stringResource(R.string.halo_journal_workout, dayText(last.date, vm.today()), namesText(last)),
+            else stringResource(R.string.halo_journal_workout, dayText(last.date, vm.today()), namesText(last.exercises)),
         )
         HaloButton(
             stringResource(R.string.halo_lifts_start),

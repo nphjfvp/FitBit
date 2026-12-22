@@ -23,6 +23,7 @@ import org.openstrap.app.halo.CoachAgent
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.Muscles
+import org.openstrap.app.halo.Routines
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -72,6 +73,33 @@ class LiftsViewModel(
     val muscles: StateFlow<Map<String, Muscles.Muscle>> =
         settings.muscles.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** The routines, oldest first; null until they're read. */
+    val routines: StateFlow<List<Routines.Routine>?> = settings.routines.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Makes a routine called [name], with the exercises of [like] planned as they were done there. Returns its id. */
+    fun addRoutine(name: String, like: Lifts.Workout? = null): Long {
+        val id = seconds()
+        viewModelScope.launch {
+            val exercises = like?.let { Routines.of(it, settings.restSeconds.first()) }.orEmpty()
+            settings.addRoutine(Routines.Routine(id, name, exercises))
+        }
+        return id
+    }
+
+    /** Changes the routine [id]; null removes it. */
+    fun editRoutine(id: Long, change: (Routines.Routine) -> Routines.Routine?) {
+        viewModelScope.launch { settings.editRoutine(id, change) }
+    }
+
+    /** Adds [name] to the routine [id], planned as it was last done. */
+    fun planExercise(id: Long, name: String) {
+        val w = log.value.orEmpty().filter { it.end != null }.flatMap { it.exercises }
+        viewModelScope.launch {
+            val plan = Routines.plan(w.lastOrNull { it.name.equals(name.trim(), ignoreCase = true) }, settings.restSeconds.first())
+            settings.editRoutine(id) { it.copy(exercises = Lifts.add(it.exercises, Lifts.Exercise(name.trim(), emptyList(), plan))) }
+        }
+    }
+
     fun setMuscle(exercise: String, m: Muscles.Muscle) {
         viewModelScope.launch { settings.setMuscle(exercise, m) }
     }
@@ -91,7 +119,7 @@ class LiftsViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), seconds())
 
-    /** Seconds of rest until the strap buzzes; 0 for no buzz. */
+    /** Seconds of rest until the strap buzzes, for exercises without their own ([Routines.rest]); 0 for no buzz. */
     val rest: StateFlow<Int> = settings.restSeconds.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     private val _review = MutableStateFlow<Lifts.Workout?>(null)
@@ -113,10 +141,10 @@ class LiftsViewModel(
         viewModelScope.launch(work) { data.value = catching { strap.data() }.getOrDefault(LiftsData()) }
     }
 
-    /** Begins a workout, with the exercises of [like] but none of its sets. */
-    fun start(like: Lifts.Workout? = null) {
+    /** Begins a workout with the exercises [like], but none of their sets. */
+    fun start(like: List<Lifts.Exercise> = emptyList()) {
         if (active.value != null) return
-        val w = Lifts.Workout(seconds(), today(), like?.exercises.orEmpty().map { it.copy(lifts = emptyList()) })
+        val w = Lifts.Workout(seconds(), today(), like.map { it.copy(lifts = emptyList()) })
         viewModelScope.launch {
             settings.startWorkout(w)
             strap.record(w.start)
@@ -151,7 +179,9 @@ class LiftsViewModel(
             val done = set.copy(at = if (w.end == null) seconds() else 0)
             w.copy(exercises = Lifts.add(w.exercises, Lifts.Exercise(exercise, listOf(done))))
         }
-        if (active.value?.start == start) viewModelScope.launch { strap.rest(settings.restSeconds.first()) }
+        val w = active.value?.takeIf { it.start == start } ?: return
+        val e = w.exercises.firstOrNull { it.name.equals(exercise, ignoreCase = true) }
+        viewModelScope.launch { strap.rest(Routines.rest(e, settings.restSeconds.first())) }
     }
 
     /** Puts [to] in place of the set at [index], or takes it out when null. */
@@ -171,11 +201,13 @@ class LiftsViewModel(
         viewModelScope.launch { settings.renameExercise(from, to) }
     }
 
-    /** Sets how long to rest, for the rest under way too. */
+    /** Sets how long to rest, for the rest under way too: after the exercise trained last if it's planned, else after any. */
     fun setRest(seconds: Int) {
-        val last = active.value?.exercises.orEmpty().flatMap { it.lifts }.maxOfOrNull { it.at } ?: 0
+        val w = active.value
+        val last = w?.exercises.orEmpty().flatMap { it.lifts }.maxOfOrNull { it.at } ?: 0
         strap.rest(if (seconds > 0 && last > 0) (last + seconds - seconds()).toInt().coerceAtLeast(0) else 0)
-        viewModelScope.launch { settings.setRestSeconds(seconds) }
+        if (w != null && Routines.rested(w, seconds) != null) edit(w.start) { Routines.rested(it, seconds) }
+        else viewModelScope.launch { settings.setRestSeconds(seconds) }
     }
 
     /** The heart rate during [w]; null when the strap has none, or [w] is an import that only knows its day. */

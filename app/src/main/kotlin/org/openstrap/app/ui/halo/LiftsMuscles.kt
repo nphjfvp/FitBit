@@ -33,6 +33,7 @@ import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
 import org.openstrap.app.ui.glow.ChoiceRow
 import org.openstrap.app.ui.glow.FillBar
+import org.openstrap.app.ui.glow.GlowSegments
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloChip
@@ -44,14 +45,21 @@ import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 
-/** Each muscle's sets a week over the last week or month against [Muscles.WEEKLY_SETS], and which ones fall short. */
+/**
+ * Each muscle's week, over the last week or month: its sets against [Muscles.WEEKLY_SETS] and which ones fall short, or
+ * its effective reps against the muscle with the most.
+ */
 @Composable
 internal fun MusclesCard(vm: LiftsViewModel) {
     val log by vm.log.collectAsStateWithLifecycle()
     val own by vm.muscles.collectAsStateWithLifecycle()
     var weeks by rememberSaveable { mutableIntStateOf(1) }
     val today = vm.today()
-    val sets = remember(log, own, weeks, today) { Muscles.weekly(log.orEmpty(), today, weeks, own) }
+    var effective by rememberSaveable { mutableStateOf(false) }
+    val sets = remember(log, own, weeks, today, effective) {
+        Muscles.weekly(log.orEmpty(), today, weeks, own, if (effective) Muscles.EFFECTIVE else Muscles.SETS)
+    }
+    val goal = if (effective) sets.values.max().coerceAtLeast(1.0) else Muscles.WEEKLY_SETS.toDouble()
     val unknown = remember(log, own) { Lifts.names(log.orEmpty()).filter { Muscles.trained(it, own) == null } }
     HaloCard(title = { HaloTitle(stringResource(R.string.halo_muscles_title)) }) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
@@ -59,25 +67,32 @@ internal fun MusclesCard(vm: LiftsViewModel) {
                 stringResource(label), { weeks = n }, Modifier.weight(1f), ChipVariant.Choice, ChipSize.Main, selected = weeks == n,
             )
         }
-        for ((m, n) in sets) MuscleRow(m, n)
+        GlowSegments(
+            listOf(stringResource(R.string.halo_lifts_fig_sets), stringResource(R.string.halo_lifts_effective_short)),
+            if (effective) 1 else 0, { effective = it == 1 },
+        )
+        for ((m, n) in sets) MuscleRow(m, n, goal, warn = !effective && n < goal / 2)
         val short = Muscles.short(sets)
-        HaloNote(
+        if (!effective) HaloNote(
             if (short.isEmpty()) stringResource(R.string.halo_muscles_fine)
             else stringResource(R.string.halo_muscles_short, musclesText(short.take(SHORT_SHOWN))),
         )
         if (unknown.isNotEmpty()) HaloNote(stringResource(R.string.halo_muscles_unknown, unknown.joinToString()))
-        HaloNote(stringResource(R.string.halo_muscles_note, Muscles.WEEKLY_SETS))
+        HaloNote(
+            if (effective) stringResource(R.string.halo_lifts_effective_note, Lifts.EFFECTIVE)
+            else stringResource(R.string.halo_muscles_note, Muscles.WEEKLY_SETS),
+        )
     }
 }
 
 @Composable
-private fun MuscleRow(m: Muscle, sets: Double) {
+private fun MuscleRow(m: Muscle, sets: Double, goal: Double, warn: Boolean) {
     Row(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(Space.S12), Alignment.CenterVertically,
     ) {
         Text(stringResource(m.label), Modifier.width(NAME_WIDTH.dp), color = Color.White, style = GlowType.secondary)
         FillBar(
-            (sets / Muscles.WEEKLY_SETS).toFloat(), if (sets < Muscles.WEEKLY_SETS / 2.0) MetricColors.warn else MetricColors.load,
+            (sets / goal).toFloat(), if (warn) MetricColors.warn else MetricColors.load,
             Modifier.weight(1f), BAR_HEIGHT.dp,
         )
         Text(

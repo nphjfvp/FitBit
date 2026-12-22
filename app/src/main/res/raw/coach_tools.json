@@ -80,7 +80,8 @@
               "properties": {
                 "type": { "type": "string", "enum": ["W", "N", "F"], "description": "W Aufwärmsatz, N normaler Satz, F bis zum Versagen" },
                 "kg": { "type": "number", "description": "0 bei Körpergewicht" },
-                "reps": { "type": "integer" }
+                "reps": { "type": "integer" },
+                "rir": { "type": "integer", "description": "Wiederholungen, die noch gegangen wären, nur wenn genannt" }
               },
               "required": ["kg", "reps"]
             }

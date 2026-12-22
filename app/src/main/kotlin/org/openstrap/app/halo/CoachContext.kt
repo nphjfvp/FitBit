@@ -142,7 +142,7 @@ object CoachContext {
             Lifts.Kind.Failure -> "F "
             Lifts.Kind.Normal -> ""
         }
-        return "$mark${l.kg}x${l.reps}"
+        return "$mark${l.kg}x${l.reps}${l.rir?.let { " ($it RIR)" }.orEmpty()}"
     }
 
     /** Each blood value's last few readings, with its unit and the lab's range. */

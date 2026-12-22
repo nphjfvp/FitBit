@@ -60,6 +60,7 @@ import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.MandarinCoach
 import org.openstrap.app.halo.MedPlan
 import org.openstrap.app.halo.MorningAdvice
+import org.openstrap.app.halo.Routines
 import org.openstrap.app.halo.SmartAlarmConfig
 import org.openstrap.app.halo.TimeBuzzConfig
 import org.openstrap.app.testing.ComposeRules
@@ -190,13 +191,20 @@ class HaloPagesTest {
         shoot("gym", "Training starten", "Muskeln", "Zu kurz kommt") { LiftsScreen(lifts, pad) {} }
         shoot("gym-exercise", "Bankdrücken") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }
         shoot("gym-muscle", "Beine vorn", tap = "Brust, dazu") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }
-        shoot("gym-done", "Bankdrücken") { LiftsWorkout(lifts, at(3), pad, {}, {}) }
+        shoot("gym-done", "Bankdrücken", "Als Routine speichern") { LiftsWorkout(lifts, at(3), pad, {}, {}, {}) }
+        shoot("gym-effective", "Eine Zielzahl pro Woche ist nicht belegt", tap = "Effektive Wdh.") { LiftsScreen(lifts, pad) {} }
+        runBlocking { settings.addRoutine(Routines.Routine(1, "Push", planned())) }
+        shoot("gym-routines", "Routinen", "Push", "Routine erstellen") { LiftsScreen(lifts, pad) {} }
+        shoot("gym-routine", "Routine starten", "4 × 8, Pause 2:30") { LiftsRoutine(lifts, 1, pad) {} }
+        shoot("gym-routine-open", "Sätze", "Nach oben", tap = "Seitheben") { LiftsRoutine(lifts, 1, pad) {} }
 
         runBlocking { settings.startWorkout(running()) }
         shoot("journal-running", "Training läuft") { journal() }
-        shoot("gym-running", "Training läuft", "Satz speichern") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
-        shoot("gym-set", "Satz ändern", tap = "80 kg × 9") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
-        shoot("gym-add", "Übung suchen oder neu eingeben", tap = "Übung hinzufügen") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
+        shoot("gym-running", "Training läuft", "Satz speichern", "Als Nächstes: Bankdrücken, Satz 3 von 4", "3 effektive Wdh.") {
+            LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}, {})
+        }
+        shoot("gym-set", "Satz ändern", tap = "80 kg × 9") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}, {}) }
+        shoot("gym-add", "Übung suchen oder neu eingeben", tap = "Übung hinzufügen") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}, {}) }
 
         val walks = listOf(everyday(0, 18), everyday(1, 22), everyday(9, 10))
         val weights = WorkoutRecorder.analyse(AppWorkout(at(2), at(2) + 3_600, STRENGTH, averageHeartRate = 118), emptyList(), MAX_HR, HeartZones.STANDARD)
@@ -288,7 +296,7 @@ class HaloPagesTest {
     private fun done(days: Int, kg: Double) = Lifts.Workout(
         at(days), TODAY.minusDays(days.toLong()),
         listOf(
-            Lifts.Exercise("Bankdrücken", listOf(set(Lifts.Kind.Warmup, 40.0, 12), set(kg = kg, reps = 9), set(kg = kg, reps = 8), set(Lifts.Kind.Failure, kg, 7))),
+            Lifts.Exercise("Bankdrücken", listOf(set(Lifts.Kind.Warmup, 40.0, 12), set(kg = kg, reps = 9).copy(rir = 2), set(kg = kg, reps = 8).copy(rir = 1), set(Lifts.Kind.Failure, kg, 7))),
             Lifts.Exercise("Latzug breiter Griff am Kabelturm", listOf(set(kg = kg - 15, reps = 12), set(kg = kg - 15, reps = 10))),
             Lifts.Exercise("Seitheben", listOf(set(kg = 10.0, reps = 15), set(kg = 10.0, reps = 14))),
         ),
@@ -309,11 +317,16 @@ class HaloPagesTest {
         listOf(
             Lifts.Exercise(
                 "Bankdrücken",
-                listOf(Lifts.Lift(Lifts.Kind.Warmup, 40.0, 12, now - 900), Lifts.Lift(Lifts.Kind.Normal, 80.0, 10, now - 600), Lifts.Lift(Lifts.Kind.Normal, 80.0, 9, now - 40)),
+                listOf(Lifts.Lift(Lifts.Kind.Warmup, 40.0, 12, now - 900), Lifts.Lift(Lifts.Kind.Normal, 80.0, 10, now - 600, rir = 2), Lifts.Lift(Lifts.Kind.Normal, 80.0, 9, now - 40)),
+                Lifts.Plan(4, 8, 150),
             ),
-            Lifts.Exercise("Latzug breiter Griff am Kabelturm", emptyList()),
+            Lifts.Exercise("Latzug breiter Griff am Kabelturm", emptyList(), Lifts.Plan(3, 10, 90)),
             Lifts.Exercise("Seitheben", emptyList()),
         ),
+    )
+
+    private fun planned() = listOf(
+        Lifts.Exercise("Bankdrücken", emptyList(), Lifts.Plan(4, 8, 150)), Lifts.Exercise("Seitheben", emptyList(), Lifts.Plan(3, 15, 60)),
     )
 
     private fun set(kind: Lifts.Kind = Lifts.Kind.Normal, kg: Double, reps: Int) = Lifts.Lift(kind, kg, reps)

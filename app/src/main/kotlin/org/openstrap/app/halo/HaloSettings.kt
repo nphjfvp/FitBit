@@ -74,6 +74,7 @@ class HaloSettings(context: Context) {
     private val liftsKey = stringPreferencesKey(HaloBackup.LIFTS)
     private val restKey = intPreferencesKey("lifts_rest")
     private val musclesKey = stringPreferencesKey(HaloBackup.MUSCLES)
+    private val routinesKey = stringPreferencesKey(HaloBackup.ROUTINES)
 
     val coachProvider: Flow<Coach.Provider> =
         read { p -> Coach.Provider.entries.firstOrNull { it.name == p[coachProviderKey] } ?: Coach.Provider.Venice }
@@ -138,7 +139,20 @@ class HaloSettings(context: Context) {
 
     suspend fun renameExercise(from: String, to: String) = editLifts { all -> Lifts.rename(all, from, to) }
 
-    /** Seconds of rest after a set until the strap buzzes; 0 for no buzz. */
+    /** The routines ([Routines.Routine]), oldest first. */
+    val routines: Flow<List<Routines.Routine>> = read { Routines.parse(it[routinesKey]) }
+
+    suspend fun addRoutine(r: Routines.Routine) = editRoutines { it + r }
+
+    /** Changes the routine [id] as it's stored now; null removes it. */
+    suspend fun editRoutine(id: Long, change: (Routines.Routine) -> Routines.Routine?) =
+        editRoutines { all -> all.mapNotNull { if (it.id == id) change(it) else it } }
+
+    private suspend fun editRoutines(change: (List<Routines.Routine>) -> List<Routines.Routine>) {
+        store.edit { p -> p[routinesKey] = Routines.format(change(Routines.parse(p[routinesKey]))) }
+    }
+
+    /** Seconds of rest after a set until the strap buzzes, where the exercise has none of its own; 0 for no buzz. */
     val restSeconds: Flow<Int> = read { it[restKey] ?: DEFAULT_REST_S }
 
     suspend fun setRestSeconds(s: Int) {
