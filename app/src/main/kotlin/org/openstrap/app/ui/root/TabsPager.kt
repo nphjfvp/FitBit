@@ -366,6 +366,7 @@ private fun TabRoot(
                 viewModel(key = "lifts", factory = ViewModelFactories.lifts(container)),
                 viewModel(key = "blood", factory = ViewModelFactories.blood(container)),
                 viewModel(key = "halo", factory = ViewModelFactories.halo(container)),
+                viewModel(key = "diary", factory = ViewModelFactories.diary(container)),
             ),
             showing = nav.current == Tab.Journal, header = { TabHeader(Tab.Journal, header) }, contentPadding = padding,
             onOpen = { key -> Page.entries.firstOrNull { it.row == key }?.let(onOpenPage) },

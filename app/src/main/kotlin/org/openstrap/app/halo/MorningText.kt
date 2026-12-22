@@ -61,7 +61,7 @@ val Muscle.label: Int get() = when (this) {
 private const val HOUR_MIN = 60
 
 /** Minutes as "7 h 20 min", or without the part that is none. */
-private fun length(minutes: Int): String = when {
+internal fun length(minutes: Int): String = when {
     minutes < HOUR_MIN -> Strings.app.format(R.string.halo_length_min, minutes)
     minutes % HOUR_MIN == 0 -> Strings.app.format(R.string.halo_length_h, minutes / HOUR_MIN)
     else -> Strings.app.format(R.string.halo_length, minutes / HOUR_MIN, minutes % HOUR_MIN)

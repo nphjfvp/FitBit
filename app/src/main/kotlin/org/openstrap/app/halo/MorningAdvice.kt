@@ -19,6 +19,13 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.exp
 
+/** The nights of the model [r], as [Morning] and [Diary] read them. */
+fun nightsOf(r: RecoveryResult, zone: ZoneId): List<Morning.Night> = r.nights.map { n ->
+    val v = HealthCheck.of(n)
+    val date = Instant.ofEpochSecond(n.day).atZone(zone).toLocalDate()
+    Morning.Night(date, n.start, n.end, n.asleepMinutes, v.rhr, v.hrvLn?.let(::exp))
+}
+
 /**
  * [Morning]'s advice from the app's own data, and its notification: once a morning, with the first sync that brings the
  * night just ended. It needs no coach and nothing leaves the phone.
@@ -39,11 +46,7 @@ class MorningAdvice(
 
     /** Today's advice from today's model [r]; null while there are too few nights to say anything. */
     suspend fun tips(r: RecoveryResult, zone: ZoneId = ZoneId.systemDefault()): List<Morning.Hint>? {
-        val nights = r.nights.map { n ->
-            val v = HealthCheck.of(n)
-            val date = Instant.ofEpochSecond(n.day).atZone(zone).toLocalDate()
-            Morning.Night(date, n.start, n.end, n.asleepMinutes, v.rhr, v.hrvLn?.let(::exp))
-        }
+        val nights = nightsOf(r, zone)
         if (nights.size < MIN_NIGHTS) return null
         return Morning.tips(
             Morning.Facts(
@@ -83,14 +86,15 @@ class MorningAdvice(
         )
     }
 
-    private companion object {
-        const val TAG = "halo"
-        const val CHANNEL = "halo_morning"
-        const val ID = 7_511
-        const val MIN_NIGHTS = 7
-        const val STEP_DAYS = 90L
+    companion object {
+        private const val TAG = "halo"
+        private const val CHANNEL = "halo_morning"
+        private const val ID = 7_511
+        private const val MIN_NIGHTS = 7
+        private const val STEP_DAYS = 90L
+        /** The steps a day aims for while the strap's own goal isn't known. */
         const val STEP_GOAL = 8_000
-        const val UP_MINUTES = 20L
-        val MORNING = LocalTime.of(5, 0)..LocalTime.of(12, 0)
+        private const val UP_MINUTES = 20L
+        private val MORNING = LocalTime.of(5, 0)..LocalTime.of(12, 0)
     }
 }

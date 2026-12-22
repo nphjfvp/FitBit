@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.firmware
 
+import org.openstrap.app.ui.components.KeepScreenOn
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloProgress
 import org.openstrap.app.ui.glow.BannerKind
@@ -10,8 +11,6 @@ import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.theme.Space
-import android.app.Activity
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,7 +27,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -391,15 +388,6 @@ private fun Point(icon: ImageVector, title: String, body: String) {
             Text(title, style = GlowType.body, color = Color.White)
             HaloNote(body)
         }
-    }
-}
-
-@Composable
-private fun KeepScreenOn(on: Boolean) {
-    val activity = LocalContext.current as? Activity ?: return
-    DisposableEffect(on) {
-        if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 }
 

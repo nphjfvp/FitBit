@@ -55,6 +55,8 @@ class HaloSettings(context: Context) {
     private val mandarinKey = stringPreferencesKey(HaloBackup.MANDARIN)
     private val mandarinQuizKey = intPreferencesKey("mandarin_quiz")
     private val mandarinNewKey = intPreferencesKey("mandarin_new")
+    private val diaryKey = stringPreferencesKey(HaloBackup.DIARY)
+    private val diaryTagsKey = stringPreferencesKey("diary_tags")
     private val visitsKey = stringPreferencesKey("gym_visits")
     private val movesKey = booleanPreferencesKey("moves")
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
@@ -307,6 +309,20 @@ class HaloSettings(context: Context) {
 
     suspend fun setMandarinQuiz(day: LocalDate) {
         store.edit { it[mandarinQuizKey] = day.toEpochDay().toInt() }
+    }
+
+    /** The diary ([Diary.Entry]), oldest first. */
+    val diary: Flow<List<Diary.Entry>> = read { Diary.parse(it[diaryKey]) }
+
+    suspend fun editDiary(change: (List<Diary.Entry>) -> List<Diary.Entry>) {
+        store.edit { p -> p[diaryKey] = Diary.format(change(Diary.parse(p[diaryKey]))) }
+    }
+
+    /** What the diary asks each day; null until the user changed it. */
+    val diaryTags: Flow<List<String>?> = read { p -> p[diaryTagsKey]?.lines()?.filter { it.isNotEmpty() } }
+
+    suspend fun setDiaryTags(tags: List<String>) {
+        store.edit { it[diaryTagsKey] = tags.joinToString("\n") }
     }
 
     suspend fun setGym(g: GymPlace?) {

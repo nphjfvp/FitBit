@@ -25,6 +25,7 @@ object CoachContext {
     private const val PERCENT = 100
     private const val BLOOD_SHOWN = 4
     private const val GYM_SHOWN = 6
+    private const val DIARY_SHOWN = 14
     private const val GYM_DAYS = 60L
     private const val MINUTES_AN_HOUR = 60.0
     private const val ONE_DECIMAL = 10f
@@ -39,6 +40,7 @@ object CoachContext {
         r?.let { recovery(o, it, settings.healthMarks.first(), zone) }
         med(o, now, zone, settings.medLog.first(), settings.medDose.first(), settings.medMax.first(), r?.usualBedtime ?: FALLBACK_BED)
         o.put("blood_values", blood(settings.blood.first()))
+        o.put("diary", JSONArray(settings.diary.first().takeLast(DIARY_SHOWN).map(::diary)))
         o.put("gym", gym(settings.lifts.first(), r, now.toLocalDate(), zone))
         return o.toString(2)
     }
@@ -144,6 +146,9 @@ object CoachContext {
         }
         return "$mark${l.kg}x${l.reps}${l.rir?.let { " ($it RIR)" }.orEmpty()}"
     }
+
+    private fun diary(e: Diary.Entry) =
+        JSONObject().put("date", e.day.toString()).put("mood_1_to_5", e.mood ?: JSONObject.NULL).put("happened", JSONArray(e.yes))
 
     /** Each blood value's last few readings, with its unit and the lab's range. */
     private fun blood(values: List<Blood.Value>) = JSONArray(

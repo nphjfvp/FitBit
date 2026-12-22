@@ -14,8 +14,9 @@ object HaloBackup {
     const val MUSCLES = "muscles"
     const val MANDARIN = "mandarin"
     const val ROUTINES = "routines"
+    const val DIARY = "diary"
     val TEXTS = setOf(
-        LIFTS, BLOOD, MED_LOG, MUSCLES, MANDARIN, ROUTINES, "smart_alarm", "time_buzz", "health_marks",
+        LIFTS, BLOOD, MED_LOG, MUSCLES, MANDARIN, ROUTINES, DIARY, "diary_tags", "smart_alarm", "time_buzz", "health_marks",
         "coach_provider", "coach_model", "coach_history", "coach_notes",
     )
     val NUMBERS = setOf("workout_threshold", "med_dose", "med_max", "lifts_rest", "mandarin_new")
@@ -58,6 +59,7 @@ object HaloBackup {
         MUSCLES -> Muscles.format(Muscles.parse(saved) + Muscles.parse(here))
         MANDARIN -> Mandarin.format(Mandarin.join(Mandarin.parse(here), Mandarin.parse(saved)))
         ROUTINES -> Routines.format((Routines.parse(here) + Routines.parse(saved)).distinctBy { it.id }.sortedBy { it.id })
+        DIARY -> Diary.format((Diary.parse(here) + Diary.parse(saved)).distinctBy { it.day }.sortedBy { it.day })
         else -> null
     }
 }

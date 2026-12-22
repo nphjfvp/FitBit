@@ -54,6 +54,14 @@ class HaloBackupTest {
         assertEquals(listOf(r(1, "Push"), r(2, "Pull neu")), Routines.parse(out["routines"] as String))
     }
 
+    @Test fun `diary days of both come together, a day in both stays as it is here`() {
+        val e = { back: Long, mood: Int -> Diary.Entry(day.minusDays(back), mood) }
+        val backup = HaloBackup.toJson(mapOf("diary" to Diary.format(listOf(e(3, 2), e(1, 2))), "diary_tags" to "Sauna"))
+        val out = HaloBackup.restored(mapOf("diary" to Diary.format(listOf(e(1, 5), e(0, 4)))), backup)
+        assertEquals(listOf(e(3, 2), e(1, 5), e(0, 4)), Diary.parse(out["diary"] as String))
+        assertEquals("Sauna", out["diary_tags"])
+    }
+
     @Test fun `a value of the wrong type is skipped`() =
         assertEquals(emptyMap<String, Any>(), HaloBackup.restored(emptyMap(), JSONObject("""{"med_dose":"viel","lifts":3,"coach_key":"x"}""")))
 

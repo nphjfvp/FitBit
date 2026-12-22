@@ -64,6 +64,8 @@ enum class Page(
     Lifts(PageRowKeys.LIFTS),
     Curves(PageRowKeys.CURVES),
     Mandarin(PageRowKeys.MANDARIN),
+    Diary(PageRowKeys.DIARY),
+    Breath(PageRowKeys.BREATH),
     HealthCheck(PageRowKeys.HEALTH_CHECK),
     PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),

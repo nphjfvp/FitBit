@@ -50,15 +50,18 @@ import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.halo.Blood
+import org.openstrap.app.halo.Breathing
 import org.openstrap.app.halo.Coach
 import org.openstrap.app.halo.CoachAgent
 import org.openstrap.app.halo.GymPlace
 import org.openstrap.app.halo.GymTracker
 import org.openstrap.app.halo.HaloScheduler
+import org.openstrap.app.halo.Diary
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.MandarinCoach
 import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.halo.Morning
 import org.openstrap.app.halo.MorningAdvice
 import org.openstrap.app.halo.Routines
 import org.openstrap.app.halo.SmartAlarmConfig
@@ -123,6 +126,7 @@ class HaloPagesTest {
         settings, agent, "",
         LiftsStrap(data = { LiftsData(mapOf(TODAY to 7.4), 71) }, beats = { _, _ -> listOf(96, 118, 143, 131) }), clock,
     )
+    private val diary = DiaryViewModel(settings, { DiaryData(diaryNights(), steps(TODAY.minusDays(20), TODAY), 8_000, emptySet()) }, clock)
     private lateinit var mandarin: MandarinViewModel
     private val halo by lazy {
         val dao = db.healthDao()
@@ -163,18 +167,25 @@ class HaloPagesTest {
         }
         val journal: @Composable () -> Unit = {
             Box(Modifier.height(PHONE_H.dp)) {
-                JournalScreen(JournalModels(med, lifts, blood, halo), showing = true, header, pad, onOpen = {})
+                JournalScreen(JournalModels(med, lifts, blood, halo, diary), showing = true, header, pad, onOpen = {})
                 FloatingNavBar(tabItems(), Tab.entries.indexOf(Tab.Journal), {}, Modifier.align(Alignment.BottomCenter), HazeState())
             }
         }
-        shoot("journal", "Heute besser machen", "Letzter Tag", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
+        shoot("journal", "Heute besser machen", "Letzter Tag", "Wie war dein Tag?", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
+        shoot("diary", "6 Tage mit, 14 ohne", "statt", "Schlaf danach", "Kein klarer Unterschied") { DiaryScreen(diary, pad) {} }
+        shoot("diary-questions", "Eigenes hinzufügen", tap = "Auswahl ändern") { DiaryScreen(diary, pad) {} }
+        val breath = { state: Breathing.State? -> @Composable { BreathPage(state, pad, {}, {}, {}) } }
+        shoot("breath", "Atmen", "5 min", "Starten", content = breath(null))
+        shoot("breath-in", "Einatmen", "Noch 1:20", content = breath(Breathing.State.Breathe(Breathing.Phase.In, 80, felt = true)))
+        shoot("breath-out", "Ausatmen", "Band vibriert gerade nicht", content = breath(Breathing.State.Breathe(Breathing.Phase.Out, 76, felt = false)))
+        shoot("breath-done", "Geschafft", "Puls danach", "63", content = breath(Breathing.State.Done(68, 63, felt = true)))
         shoot("med", "Elvanse-Planer") { MedScreen(med, pad, {}) }
         shoot("health", "Gesundheits-Check") { HealthScreen(halo, pad) {} }
         shoot("blood", "Blutwerte", "Ferritin") { BloodScreen(blood, pad) {} }
         shoot("blood-open", "Referenz", tap = "Ferritin") { BloodScreen(blood, pad) {} }
         shoot("mandarin", "Lernzeit starten", "Runde starten", "in etwa 9 Wochen", "Schon gehört", "wǒ tiào") { MandarinScreen(mandarin, pad) {} }
         shoot("mandarin-words", "1 bis 10", "nǐ, du", tap = "Wortliste") { MandarinScreen(mandarin, pad) {} }
-        shoot("mandarin-new", "Neues Wort 1 von 5", "Hallo", tap = "Runde starten") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin-new", "Neues Wort 1 von 5", "nǐ", tap = "Runde starten") { MandarinScreen(mandarin, pad) {} }
         repeat(5) { mandarin.nextWord() }
         shoot("mandarin-quiz", "Frage 1 von 10") { MandarinScreen(mandarin, pad) {} }
         mandarin.answer(mandarin.quiz.value!!.question!!.options.first { it != mandarin.quiz.value!!.question!!.phrase })
@@ -283,6 +294,12 @@ class HaloPagesTest {
                 Blood.Value(TODAY.minusDays(20), "Hämoglobin", 15.1, "g/dl", 13.5, 17.5),
             ),
         )
+        settings.editDiary {
+            (20 downTo 1).map { d ->
+                val drank = d % 3 == 2 && d < 20
+                Diary.Entry(TODAY.minusDays(d.toLong()), if (drank) 3 else 3 + d % 2, mapOf("Alkohol" to drank, "Viel Stress" to (d % 5 == 0)))
+            }
+        }
         settings.setCoachHistory(
             listOf(
                 Coach.Msg("user", "Wie war meine Nacht?"),
@@ -341,6 +358,13 @@ class HaloPagesTest {
     /** A heart rate a minute: a slow wave of the day, up to now. */
     private fun beats(from: Long, to: Long) =
         (from until minOf(to, now) step 60).map { MedPlan.Beat(it, (72 + 14 * sin((it - from) / 9_000.0)).toInt(), 0) }
+
+    /** The nights after the diary's days ([seed]): shorter and with a faster heart after alcohol. */
+    private fun diaryNights() = (20 downTo 1).map { d ->
+        val drank = d % 3 == 2 && d < 20
+        val (asleep, rhr) = if (drank) 380 + d % 4 * 10 to 61f + d % 2 else 450 + d % 4 * 10 to 54f + d % 3
+        Morning.Night(TODAY.minusDays(d - 1L), at(d, 23, 30), at(d - 1, 7, 30), asleep, rhr, 48f + d % 5)
+    }
 
     /** Enough steps on every day but yesterday. */
     private fun steps(from: LocalDate, to: LocalDate) =

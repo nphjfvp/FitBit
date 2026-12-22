@@ -1,10 +1,10 @@
 # Privacy, network and permissions
 
-What unstrap sends, what it asks Android for, and why. Your health data never leaves the phone.
+What unstrap sends, what it asks Android for, and why. Your health data stays on the phone, with one exception: the AI coach. It is off until you give it a key, and it sends what is listed under [AI coach](#ai-coach).
 
 ## Network use
 
-unstrap goes online for your Zepp account, for firmware and for workout maps only when you ask it to, and once a day to look for a new version of itself, which you can turn off. It never uploads health data.
+unstrap goes online for your Zepp account, for firmware, for workout maps and for the AI coach only when you ask it to, and once a day to look for a new version of itself, which you can turn off. It uploads health data only to the coach's provider.
 
 - **Sign in with Zepp** opens Zepp's own sign-in page (watchface.zepp.com) in an in-app browser. unstrap never sees your password. After sign-in it reads the app token and user ID from the page's cookies. It then makes one request to Zepp's device list (`GET users/{userId}/devices` on `api-mifit*.zepp.com`) and shows you the strap's Bluetooth address and auth key to confirm. It saves the token and user ID for firmware checks and clears the Zepp cookies.
 - **Check for update** sends your Zepp token, user ID, and the strap's firmware version, hardware version and serial number to the update server you set. **Download** fetches the image from the URL that server returns.
@@ -12,19 +12,35 @@ unstrap goes online for your Zepp account, for firmware and for workout maps onl
 - **Roads** on a workout's route map draws the route along the streets it took. For that, unstrap downloads the same OpenFreeMap tiles at street level for the area the route covers, keeps them on the phone for 30 days, and matches the route to their roads on the phone. The server sees the same as for the map, never the route. Choose **GPS** on the route map and none are fetched.
 - **GPX** on a GPS workout's route map hands a GPX file of the route to the app you pick in the share sheet. unstrap itself sends nothing.
 
-- **New versions of unstrap.** Once a day, when the phone has a network, unstrap reads the list of its releases from GitHub (`GET api.github.com/repos/sayed0am/unstrap/releases`), and again when you tap **Check now**. The request carries no account, token or ID, only unstrap's version in the user agent. Like any server, GitHub sees your IP address. When a newer release is out, a notification says so once. Turn it off with **Check every day** in **You → Updates**.
+- **New versions of unstrap.** Once a day, when the phone has a network, unstrap reads the list of its releases from GitHub (`GET api.github.com/repos/nphjfvp/FitBit/releases`), and again when you tap **Check now**. The request carries no account, token or ID, only unstrap's version in the user agent. Like any server, GitHub sees your IP address. When a newer release is out, a notification says so once. Turn it off with **Check every day** in **You → Updates**.
 - **Installing an update** downloads that release's APK from GitHub, only when you tap it. unstrap checks it against the SHA-256 GitHub lists for it, and that it's unstrap signed with the same key, before handing it to Android to install.
 
 You can skip the sign-in and paste the key and token by hand instead.
 
+## AI coach
+
+Off until you choose a provider ([Venice](https://venice.ai) or [OpenRouter](https://openrouter.ai)) and paste your own API key. From then on:
+
+- **Each message to the coach** sends the chat, the notepad and a summary of your data to that provider: the last nights, readiness and activity, the health check, medication and caffeine logged, blood values, the diary's last 14 entries, and recent gym workouts. **Gesendete Daten ansehen** on the coach page shows it word for word. Your name and places aren't in it unless you write them into the chat, the notepad or the diary.
+- **A photo of a blood report or a screenshot of a workout** you choose to have read is sent to the same provider, with everything that is on it. Crop your name and address off first.
+- **The list of models** is asked for when you open the coach's setup. It carries your API key and no data.
+- On Venice only the models it calls private are offered. OpenRouter is asked with each request to use only providers that keep nothing and don't train on it. unstrap can't check that either of them keeps to it.
+- The API key is encrypted with a key held by the phone's keystore and is never part of a backup.
+
+No message and no photo is sent without a tap of yours. Switching to the other provider deletes the saved key, so the coach is off until you paste one for it.
+
 ## Permissions
 
 - **Nearby devices (Bluetooth)** to find and connect to the strap.
-- **Location** only if you turn on GPS for an outdoor workout, and only while that workout records. Never in the background otherwise. The route is used for distance, pace and the map, then discarded unless you choose **Keep route on this phone**. Without location, distance comes from the strap's steps (shown with ≈).
+- **Location** only for what you switch on yourself, and never sent anywhere:
+  - **GPS for an outdoor workout**, only while that workout records. The route is used for distance, pace and the map, then discarded unless you choose **Keep route on this phone**. Without location, distance comes from the strap's steps (shown with ≈).
+  - **Gym detection** saves one place, your gym, and has Android tell unstrap when you arrive or leave, also in the background.
+  - **The Mandarin learning time** saves one place, your home, and looks every few minutes whether you're still there, only while the learning time runs.
+  - **Everyday sport by location** notes roughly where the phone is every three minutes, also in the background, to tell a walk from a workout. The places stay in a file on the phone for two days, in no backup, and are deleted when you switch it off.
 - **Notifications** for the "Helio Strap" connection notification, health alerts, the off-body reminder and new versions of unstrap.
 - **Health Connect** read and write, only if you export to or restore from it.
 - **Phone state and notification access** only if you turn on phone alerts (see [Phone access](#phone-access)).
-- **Internet** only for the Zepp sign-in, firmware, workout maps and unstrap updates (see [Network use](#network-use)).
+- **Internet** only for the Zepp sign-in, firmware, workout maps, the AI coach and unstrap updates (see [Network use](#network-use)).
 - **Install unknown apps** only to install an unstrap update you tapped. Android asks you to allow it the first time.
 - **Keep strap connected in the background.** At the end of pairing, or from that row on the strap page, unstrap asks Android to link the strap to it as a companion device. Android shows its own prompt for that strap. It's a plain link, not Android's watch profile, so unstrap doesn't get access to calls, contacts or calendar. Once it's linked, Android leaves unstrap out of battery optimization and lets it reconnect from the background. On Android 12 and newer, Android also wakes unstrap when the strap comes into range, so it reconnects after the app is stopped or the phone restarts, without opening the app. Forget this strap removes the link. On phones without companion device support, or if you turn the prompt down, the row asks to turn off battery optimization for unstrap instead.
 

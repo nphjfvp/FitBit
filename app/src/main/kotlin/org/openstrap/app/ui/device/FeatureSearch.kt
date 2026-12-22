@@ -17,6 +17,8 @@ internal object FeatureSearch {
         Entry(R.string.halo_blood_title, R.string.halo_search_blood, PageRowKeys.BLOOD),
         Entry(R.string.halo_lifts_title, R.string.halo_search_lifts, PageRowKeys.LIFTS),
         Entry(R.string.halo_curves_title, R.string.halo_search_curves, PageRowKeys.CURVES),
+        Entry(R.string.halo_diary_title, R.string.halo_search_diary, PageRowKeys.DIARY),
+        Entry(R.string.halo_breath_title, R.string.halo_search_breath, PageRowKeys.BREATH),
         Entry(R.string.halo_mandarin_title, R.string.halo_search_mandarin, PageRowKeys.MANDARIN),
         Entry(R.string.halo_health_group, R.string.halo_search_health, PageRowKeys.HEALTH_CHECK),
         Entry(R.string.halo_alarm_group, R.string.halo_search_alarm, PageRowKeys.HALO),

@@ -20,14 +20,19 @@ import org.openstrap.app.halo.CoachAgent
 import org.openstrap.app.halo.CoachContext
 import org.openstrap.app.halo.GymRecording
 import org.openstrap.app.halo.MedPlan
+import org.openstrap.app.halo.MorningAdvice
+import org.openstrap.app.halo.nightsOf
 import org.openstrap.app.ui.halo.CoachViewModel
 import org.openstrap.app.ui.halo.BloodViewModel
+import org.openstrap.app.ui.halo.BreathViewModel
 import org.openstrap.app.ui.halo.CurvesViewModel
 import org.openstrap.app.ui.halo.LiftsData
 import org.openstrap.app.ui.halo.LiftsStrap
 import org.openstrap.app.ui.halo.LiftsViewModel
 import org.openstrap.app.ui.halo.HaloViewModel
 import org.openstrap.app.ui.halo.MedData
+import org.openstrap.app.ui.halo.DiaryData
+import org.openstrap.app.ui.halo.DiaryViewModel
 import org.openstrap.app.ui.halo.MandarinViewModel
 import org.openstrap.app.ui.halo.MedViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
@@ -145,6 +150,27 @@ internal object ViewModelFactories {
 
     fun mandarin(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { MandarinViewModel(c.haloSettings, c.mandarin) }
+    }
+
+    fun breath(c: AppContainer): ViewModelProvider.Factory =
+        viewModelFactory { initializer { BreathViewModel(c.strap::buzz, c.strap.heartRateReadings) } }
+
+    fun diary(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            DiaryViewModel(c.haloSettings, load = {
+                val zone = java.time.ZoneId.systemDefault()
+                val today = Today.on(java.time.Clock.system(zone))
+                val dao = c.database.healthDao()
+                val r = RecoveryEngine(dao).compute(today, c.settings.profile.first())
+                val nights = nightsOf(r, zone)
+                val from = nights.firstOrNull()?.date ?: today
+                DiaryData(
+                    nights, c.health.dailySteps(from, today).first(), r.activity?.stepGoal ?: MorningAdvice.STEP_GOAL,
+                    dao.appWorkoutsAll().filter { it.end != null }
+                        .map { java.time.Instant.ofEpochSecond(it.start).atZone(zone).toLocalDate() }.filter { it >= from }.toSet(),
+                )
+            })
+        }
     }
 
     fun med(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {

@@ -47,7 +47,13 @@ import org.openstrap.app.ui.theme.Space
 import kotlin.math.roundToInt
 
 /** The view models the journal tab reads, the same ones its pages use. */
-internal class JournalModels(val med: MedViewModel, val lifts: LiftsViewModel, val blood: BloodViewModel, val halo: HaloViewModel)
+internal class JournalModels(
+    val med: MedViewModel,
+    val lifts: LiftsViewModel,
+    val blood: BloodViewModel,
+    val halo: HaloViewModel,
+    val diary: DiaryViewModel,
+)
 
 /**
  * The journal tab: everything you log yourself and what Halo makes of it, one tap from anywhere. [onOpen] takes the
@@ -73,6 +79,7 @@ internal fun JournalScreen(
         item { header() }
         blocked?.let { item { HaloBanner(BannerKind.Warn, stringResource(R.string.halo_med_blocked, it)) } }
         item { MorningCard(models.halo) }
+        item { DiaryCard(models.diary) { onOpen(PageRowKeys.DIARY) } }
         item { MedTiles(models.med) { onOpen(PageRowKeys.MED) } }
         item { GymCard(models.lifts) { onOpen(PageRowKeys.LIFTS) } }
         item { ReviewRows(models, onOpen) }
@@ -196,6 +203,10 @@ private fun ReviewRows(models: JournalModels, onOpen: (String) -> Unit) {
         )
         ReviewRow(
             stringResource(R.string.halo_blood_title), bloodText(values), AppIcons.Drop, MetricColors.heart, { onOpen(PageRowKeys.BLOOD) },
+        )
+        ReviewRow(
+            stringResource(R.string.halo_breath_title), stringResource(R.string.halo_breath_row_note), AppIcons.Lungs, MetricColors.hrv,
+            { onOpen(PageRowKeys.BREATH) },
         )
         ReviewRow(
             stringResource(R.string.halo_mandarin_title), stringResource(R.string.halo_mandarin_row_note), AppIcons.PersonArmsSpread,
