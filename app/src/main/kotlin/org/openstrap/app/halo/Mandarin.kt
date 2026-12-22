@@ -3,12 +3,15 @@ package org.openstrap.app.halo
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
- * Learning Mandarin by moving: while a learning time runs at home, a short phrase says what you are doing right now, and
- * a quiz before bed asks about the day's phrases. This is what to say when, what to ask, and what is known by now.
+ * Learning Mandarin, by moving and word by word: while a learning time runs at home, a short phrase says what you are
+ * doing right now; a round a day brings a few new words and asks what may be forgotten by now ([Memory]). This is what to
+ * say when, what to ask, and what is known by now.
  */
+@Suppress("TooManyFunctions") // What to say, what to ask, and the log of both.
 object Mandarin {
     /** What the phone in the pocket and the strap can tell apart ([Motion]). */
     enum class Move(val key: String, val moment: Boolean = false) {
@@ -18,17 +21,34 @@ object Mandarin {
         StandUp("stand", true), Jump("jump", true),
     }
 
-    data class Phrase(val move: Move, val hanzi: String, val pinyin: String, val german: String)
+    /** A phrase for a [move], or a word, which has none but may come with an [example]. */
+    data class Phrase(val move: Move?, val hanzi: String, val pinyin: String, val german: String, val example: Phrase? = null)
 
-    /** How often a phrase was heard, the last day it was, and its wrong answers not yet made good. */
-    data class Known(val heard: Int = 0, val day: LocalDate? = null, val misses: Int = 0) {
+    /**
+     * How often a phrase was heard, the last day it was, and its wrong answers not yet made good; once it was asked, how
+     * well it's remembered and [since] when. Hearing it alone is no answer.
+     */
+    data class Known(
+        val heard: Int = 0,
+        val day: LocalDate? = null,
+        val misses: Int = 0,
+        val memory: Memory? = null,
+        val since: LocalDate? = null,
+    ) {
         fun heardOn(date: LocalDate) = copy(heard = heard + 1, day = date)
 
-        fun answered(right: Boolean) = copy(misses = (misses + if (right) -1 else 1).coerceAtLeast(0))
+        fun answered(right: Boolean, on: LocalDate) = copy(
+            // Right again within the round is only short-term, so the phrase stays a mistaken one for the day.
+            misses = if (!right) misses + 1 else if (memory?.day == on) misses else (misses - 1).coerceAtLeast(0),
+            memory = memory?.answered(right, on) ?: Memory.first(right, on), since = since ?: on,
+        )
     }
 
     /** "What does it mean?" when [toGerman], else "how do you say it?". */
     data class Question(val phrase: Phrase, val options: List<Phrase>, val toGerman: Boolean)
+
+    /** A round of learning: the words to look at first, then what to ask. */
+    data class Round(val new: List<Phrase>, val questions: List<Question>)
 
     /** The phrases of res/raw/mandarin.txt: a line each, its move, characters, pinyin and meaning. */
     fun phrases(text: String): List<Phrase> = text.lines().mapNotNull { line ->
@@ -36,6 +56,14 @@ object Mandarin {
         if (parts.size != PHRASE_PARTS) return@mapNotNull null
         val (key, hanzi, pinyin) = parts
         Move.entries.firstOrNull { it.key == key }?.let { Phrase(it, hanzi, pinyin, german = parts.last()) }
+    }
+
+    /** The words of res/raw/hsk1.txt, HSK level 1 in learning order: characters, pinyin and meaning, some with an example's. */
+    fun words(text: String): List<Phrase> = text.lines().mapNotNull { line ->
+        val parts = line.split('|').chunked(WORD_PARTS)
+        if (parts.size > 2 || parts.any { it.size != WORD_PARTS }) return@mapNotNull null
+        val (word, example) = parts.map { (hanzi, pinyin, german) -> Phrase(null, hanzi, pinyin, german) }.let { it[0] to it.getOrNull(1) }
+        word.copy(example = example)
     }
 
     /** The phrase to say for [move]: one three times before the next is new, and a mistaken one sooner again. */
@@ -52,15 +80,50 @@ object Mandarin {
         else -> now - lastAt >= PAUSE_S
     }
 
-    /** Five to ten questions: mistakes first, then today's phrases, then others heard before; none before any was heard. */
-    fun quiz(phrases: List<Phrase>, known: Map<String, Known>, today: LocalDate, random: Random = Random): List<Question> {
-        val heard = phrases.filter { (known[it.hanzi]?.heard ?: 0) > 0 }.shuffled(random)
-            .sortedByDescending { known.getValue(it.hanzi).misses }
-        val (due, rest) = heard.partition { p -> known.getValue(p.hanzi).let { it.misses > 0 || it.day == today } }
-        val asked = (due + rest.take((MIN_QUESTIONS - due.size).coerceAtLeast(0))).take(MAX_QUESTIONS)
-        return asked.mapIndexed { i, p ->
-            Question(p, ((phrases - p).shuffled(random).take(OPTIONS - 1) + p).shuffled(random), toGerman = i % 2 == 0)
-        }
+    /** What to ask by [day], the longest due first: what was asked before, and phrases heard but never asked. */
+    fun due(all: List<Phrase>, known: Map<String, Known>, day: LocalDate): List<Phrase> = all.mapNotNull { p ->
+        val k = known[p.hanzi]
+        (k?.memory?.due ?: k?.day)?.takeIf { it <= day }?.let { p to it }
+    }.sortedBy { it.second }.map { it.first }
+
+    /** The next new [words], [perDay] of them less those already begun [today]. */
+    fun fresh(words: List<Phrase>, known: Map<String, Known>, today: LocalDate, perDay: Int): List<Phrase> {
+        val begun = words.count { known[it.hanzi]?.since == today }
+        return words.filter { known[it.hanzi]?.memory == null }.take((perDay - begun).coerceAtLeast(0))
+    }
+
+    /** A round for [today]: [MAX_DUE] of what is due at most, and new words unless more than that is waiting. */
+    fun round(
+        phrases: List<Phrase>,
+        words: List<Phrase>,
+        known: Map<String, Known>,
+        today: LocalDate,
+        perDay: Int,
+        random: Random = Random,
+    ): Round {
+        val due = due(phrases + words, known, today)
+        val new = if (due.size > MAX_DUE) emptyList() else fresh(words, known, today, perDay)
+        val asked = due.take(MAX_DUE).shuffled(random) + new.shuffled(random)
+        return Round(
+            new,
+            asked.mapIndexed { i, p ->
+                val others = near(if (p.move == null) words else phrases, p).shuffled(random).take(OPTIONS - 1)
+                Question(p, (others + p).shuffled(random), toGerman = i % 2 == 0)
+            },
+        )
+    }
+
+    /** The ones around [p] in [all], learned about when it was, so a wrong answer isn't the only stranger. */
+    private fun near(all: List<Phrase>, p: Phrase): List<Phrase> {
+        val at = all.indexOf(p)
+        return all.withIndex().filter { it.index != at }.sortedBy { abs(it.index - at) }.take(NEAR).map { it.value }
+    }
+
+    /** Whether the evening of [day] tells of the quiz: after phrases heard, or if something is due and learning still goes on. */
+    fun reminds(known: Map<String, Known>, day: LocalDate): Boolean {
+        val memories = known.values.mapNotNull { it.memory }
+        return known.values.any { it.day == day } ||
+            memories.any { it.due <= day } && memories.any { it.day >= day.minusDays(GIVEN_UP_DAYS) }
     }
 
     /** The day [now] counts as: until four in the morning still the one before, so a late quiz is about it. */
@@ -82,28 +145,44 @@ object Mandarin {
         else -> null
     }
 
-    fun format(known: Map<String, Known>): String =
-        known.entries.joinToString("\n") { (hanzi, k) -> listOf(hanzi, k.heard, k.day?.toEpochDay() ?: "", k.misses).joinToString("|") }
+    /** A line each: the characters, how often and when heard, the misses and, once asked, since when and the [Memory]. */
+    fun format(known: Map<String, Known>): String = known.entries.joinToString("\n") { (hanzi, k) ->
+        val memory = k.memory?.let { listOf(k.since?.toEpochDay() ?: "", it.day.toEpochDay(), it.stability, it.difficulty) }
+        (listOf(hanzi, k.heard, k.day?.toEpochDay() ?: "", k.misses) + memory.orEmpty()).joinToString("|")
+    }
 
     fun parse(text: String?): Map<String, Known> = text.orEmpty().lines().mapNotNull { line ->
         val parts = line.split('|')
         val numbers = parts.drop(1).map { it.toLongOrNull() }
         val heard = numbers.getOrNull(0)?.toInt()
         val misses = numbers.getOrNull(2)?.toInt()
-        if (heard == null || misses == null) null else parts[0] to Known(heard, numbers[1]?.let(LocalDate::ofEpochDay), misses)
+        if (heard == null || misses == null) return@mapNotNull null
+        val day = { i: Int -> numbers.getOrNull(i)?.let(LocalDate::ofEpochDay) }
+        parts[0] to Known(heard, day(1), misses, memory(day(ASKED), parts.drop(ASKED + 2)), day(ASKED - 1))
     }.toMap()
 
-    /** Two logs in one: of each phrase the one that was heard more often. */
-    fun join(here: Map<String, Known>, saved: Map<String, Known>): Map<String, Known> =
-        (here.keys + saved.keys).associateWith { p -> listOfNotNull(here[p], saved[p]).maxBy { it.heard } }
+    private fun memory(day: LocalDate?, parts: List<String>): Memory? {
+        val numbers = parts.mapNotNull { it.toDoubleOrNull() }
+        return if (day == null || numbers.size != 2) null else Memory(numbers[0], numbers[1], day)
+    }
+
+    /** Two logs in one: of each phrase the one asked later or, as neither was, heard more often. */
+    fun join(here: Map<String, Known>, saved: Map<String, Known>): Map<String, Known> = (here.keys + saved.keys).associateWith { p ->
+        listOfNotNull(here[p], saved[p]).maxWith(compareBy({ it.memory?.day ?: LocalDate.MIN }, { it.heard }))
+    }
 
     private const val PHRASE_PARTS = 4
+    private const val WORD_PARTS = 3
+
+    /** Where the last answer's day stands among a line's numbers. */
+    private const val ASKED = 4
     private const val TIMES = 3
     private const val PAUSE_S = 15L
     private const val SAME_S = 180L
-    private const val MIN_QUESTIONS = 5
-    private const val MAX_QUESTIONS = 10
+    private const val MAX_DUE = 20
     private const val OPTIONS = 4
+    private const val NEAR = 10
+    private const val GIVEN_UP_DAYS = 7L
     private const val NIGHT_H = 4L
     private const val BEFORE_BED_MIN = 30L
     private const val HOME_M = 100f

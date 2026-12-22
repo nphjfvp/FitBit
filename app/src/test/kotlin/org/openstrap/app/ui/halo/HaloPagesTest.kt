@@ -172,10 +172,13 @@ class HaloPagesTest {
         shoot("health", "Gesundheits-Check") { HealthScreen(halo, pad) {} }
         shoot("blood", "Blutwerte", "Ferritin") { BloodScreen(blood, pad) {} }
         shoot("blood-open", "Referenz", tap = "Ferritin") { BloodScreen(blood, pad) {} }
-        shoot("mandarin", "Lernzeit starten", "Quiz starten", "Schon gehört", "wǒ tiào") { MandarinScreen(mandarin, pad) {} }
-        shoot("mandarin-quiz", "Frage 1 von 5", tap = "Quiz starten") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin", "Lernzeit starten", "Runde starten", "in etwa 9 Wochen", "Schon gehört", "wǒ tiào") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin-words", "1 bis 10", "nǐ, du", tap = "Wortliste") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin-new", "Neues Wort 1 von 5", "Hallo", tap = "Runde starten") { MandarinScreen(mandarin, pad) {} }
+        repeat(5) { mandarin.nextWord() }
+        shoot("mandarin-quiz", "Frage 1 von 10") { MandarinScreen(mandarin, pad) {} }
         mandarin.answer(mandarin.quiz.value!!.question!!.options.first { it != mandarin.quiz.value!!.question!!.phrase })
-        shoot("mandarin-answer", "Falsch", "Richtig", "Weiter") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin-answer", "Frage 1 von 11", "Falsch", "Richtig", "Weiter") { MandarinScreen(mandarin, pad) {} }
         shoot("curves", "Kurven") { CurvesScreen(curves, coach, pad, {}, {}) }
         shoot("coach-setup") { CoachScreen(coach, pad) {} }
         shoot("coach-today") { TodayCoach(coach, {}) }

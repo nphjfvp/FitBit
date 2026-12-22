@@ -18,7 +18,7 @@ object HaloBackup {
         LIFTS, BLOOD, MED_LOG, MUSCLES, MANDARIN, ROUTINES, "smart_alarm", "time_buzz", "health_marks",
         "coach_provider", "coach_model", "coach_history", "coach_notes",
     )
-    val NUMBERS = setOf("workout_threshold", "med_dose", "med_max", "lifts_rest")
+    val NUMBERS = setOf("workout_threshold", "med_dose", "med_max", "lifts_rest", "mandarin_new")
     val SWITCHES = setOf("move_reminder", "find_phone", "morning_tip")
     val LEFT_OUT = setOf("coach_key", "gym", "gym_visits", "moves", "backup_alarm_index", "morning_sent", "home", "mandarin_quiz")
 

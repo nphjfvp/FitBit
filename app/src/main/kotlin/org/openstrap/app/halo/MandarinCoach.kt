@@ -57,7 +57,7 @@ enum class LearningProblem(val text: Int) {
 /**
  * The learning time of [Mandarin]: started by hand, only at home, over by itself. The phone's accelerometer and the
  * strap's steps tell what you are doing ([Motion]), the strap buzzes and the phone's voice says it. The voice only
- * plays over headphones, so nobody around ever hears it. In the evening a notification brings the quiz.
+ * plays over headphones, so nobody around ever hears it. In the evening a notification tells of the day's round.
  *
  * shortcut: any Bluetooth audio counts as headphones, a speaker too; ask for the device's name if that turns out wrong.
  */
@@ -85,6 +85,11 @@ class MandarinCoach(
     /** Every phrase there is. */
     val phrases: List<Mandarin.Phrase> by lazy {
         Mandarin.phrases(app.resources.openRawResource(R.raw.mandarin).bufferedReader().use { it.readText() })
+    }
+
+    /** The words of the path, in learning order. */
+    val words: List<Mandarin.Phrase> by lazy {
+        Mandarin.words(app.resources.openRawResource(R.raw.hsk1).bufferedReader().use { it.readText() })
     }
 
     private val _learning = MutableStateFlow<Learning?>(null)
@@ -190,7 +195,7 @@ class MandarinCoach(
         buzz()
         delay(BUZZ_LEAD_MS)
         val new = (known[p.hanzi]?.heard ?: 0) < WITH_MEANING
-        if (headphones() && audio.mode == AudioManager.MODE_NORMAL) speaker.say(p, meaning = new)
+        if (headphones() && audio.mode == AudioManager.MODE_NORMAL) if (new) speaker.say(p, meaning = true) else speaker.ask(p)
         settings.heard(p.hanzi, Mandarin.day(LocalDateTime.now()))
         _learning.update { it?.copy(phrase = p) }
         show()
@@ -253,26 +258,30 @@ class MandarinCoach(
         )
     }
 
-    /** Sets the evening's quiz for a day with phrases to ask about; past its time, it comes in a minute. */
+    /** Notes that the round of [day] is done, so this evening stays quiet. */
+    suspend fun quizDone(day: LocalDate) {
+        settings.setMandarinQuiz(day)
+        armQuiz()
+    }
+
+    /** Sets the next evening to look for something to ask: today's, or tomorrow's once that's done; past its time, in a minute. */
     private suspend fun armQuiz() {
+        if (settings.mandarin.first().isEmpty()) return
         val now = LocalDateTime.now()
-        val day = Mandarin.day(now)
-        if (!quizDue(day)) return
-        val at = maxOf(Mandarin.quizAt(day, usualBed(now.toLocalDate())), now.plusMinutes(1))
+        val today = Mandarin.day(now)
+        val done = settings.mandarinQuiz.first() == today.toEpochDay().toInt()
+        val at = maxOf(Mandarin.quizAt(if (done) today.plusDays(1) else today, usualBed(now.toLocalDate())), now.plusMinutes(1))
         alarms.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP, at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), pending(ACTION_QUIZ),
         )
     }
 
-    private suspend fun quizDue(day: LocalDate) =
-        settings.mandarinQuiz.first() != day.toEpochDay().toInt() && settings.mandarin.first().values.any { it.day == day }
-
     internal fun onQuiz() {
         scope.launch {
             val day = Mandarin.day(LocalDateTime.now())
-            if (!quizDue(day)) return@launch
-            settings.setMandarinQuiz(day)
-            notifications.notify(
+            val due = settings.mandarinQuiz.first() != day.toEpochDay().toInt() && Mandarin.reminds(settings.mandarin.first(), day)
+            quizDone(day)
+            if (due) notifications.notify(
                 QUIZ_ID,
                 NotificationCompat.Builder(app, QUIZ_CHANNEL).setSmallIcon(R.drawable.ic_stat_unstrap)
                     .setContentTitle(app.getString(R.string.halo_mandarin_quiz_title))
@@ -305,7 +314,7 @@ class MandarinCoach(
         private const val CHECK_MS = 120_000L
         /** From the buzz to the voice, for the ear to be ready. */
         private const val BUZZ_LEAD_MS = 600L
-        /** So many times a phrase comes with its meaning. */
+        /** So many times a phrase comes with its meaning after it, then the meaning asks for it. */
         private const val WITH_MEANING = 3
         private val BUZZ = listOf(150)
         private val HEADPHONES = setOf(

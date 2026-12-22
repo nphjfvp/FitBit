@@ -1,0 +1,294 @@
+你|nǐ|du
+好|hǎo|gut|你好！|Nǐ hǎo!|Hallo!
+我|wǒ|ich
+您|nín|Sie (höflich)
+谢谢|xièxie|danke
+不客气|bú kèqi|gern geschehen
+对不起|duìbuqǐ|Entschuldigung, tut mir leid
+没关系|méi guānxi|macht nichts
+再见|zàijiàn|auf Wiedersehen
+是|shì|sein (ich bin, du bist)|我是学生。|Wǒ shì xuésheng.|Ich bin Student.
+不|bù|nicht, nein|我不是老师。|Wǒ bú shì lǎoshī.|Ich bin kein Lehrer.
+人|rén|Mensch
+中国|Zhōngguó|China
+叫|jiào|heißen, rufen|你叫什么名字？|Nǐ jiào shénme míngzi?|Wie heißt du?
+什么|shénme|was
+名字|míngzi|Name
+他|tā|er
+她|tā|sie (eine Frau)
+也|yě|auch
+很|hěn|sehr|我很好。|Wǒ hěn hǎo.|Mir geht es gut.
+吗|ma|Fragewort am Satzende|你好吗？|Nǐ hǎo ma?|Wie geht es dir?
+呢|ne|und du? (Rückfrage)|我很好，你呢？|Wǒ hěn hǎo, nǐ ne?|Mir geht es gut, und dir?
+一|yī|eins
+二|èr|zwei (beim Zählen)
+三|sān|drei
+四|sì|vier
+五|wǔ|fünf
+六|liù|sechs
+七|qī|sieben
+八|bā|acht
+九|jiǔ|neun
+十|shí|zehn
+零|líng|null
+有|yǒu|haben, es gibt|我有一个问题。|Wǒ yǒu yí ge wèntí.|Ich habe eine Frage.
+没有|méiyǒu|nicht haben, es gibt nicht|我没有时间。|Wǒ méiyǒu shíjiān.|Ich habe keine Zeit.
+个|gè|Zählwort für fast alles|三个人|sān ge rén|drei Menschen
+几|jǐ|wie viele (bis etwa zehn)|你家有几口人？|Nǐ jiā yǒu jǐ kǒu rén?|Wie viele seid ihr in der Familie?
+多少|duōshao|wie viel, wie viele|多少钱？|Duōshao qián?|Wie viel kostet das?
+两|liǎng|zwei (von etwas)|两个孩子|liǎng ge háizi|zwei Kinder
+岁|suì|Jahre alt|我二十岁。|Wǒ èrshí suì.|Ich bin zwanzig.
+这|zhè|das hier, dies
+那|nà|das da, jenes
+的|de|gehört zu, von|我的书|wǒ de shū|mein Buch
+我们|wǒmen|wir
+你们|nǐmen|ihr
+他们|tāmen|sie (mehrere)
+她们|tāmen|sie (mehrere Frauen)
+们|men|Mehrzahl bei Menschen|朋友们|péngyoumen|die Freunde
+家|jiā|Zuhause, Familie
+爸爸|bàba|Papa
+妈妈|māma|Mama
+哥哥|gēge|großer Bruder
+姐姐|jiějie|große Schwester
+弟弟|dìdi|kleiner Bruder
+妹妹|mèimei|kleine Schwester
+儿子|érzi|Sohn
+女儿|nǚ'ér|Tochter
+孩子|háizi|Kind
+家人|jiārén|Angehörige
+口|kǒu|Mund; Zählwort für Familienmitglieder|我家有四口人。|Wǒ jiā yǒu sì kǒu rén.|Wir sind zu Hause zu viert.
+朋友|péngyou|Freund, Freundin
+男朋友|nánpéngyou|fester Freund
+女朋友|nǚpéngyou|feste Freundin
+谁|shéi|wer
+吃|chī|essen
+喝|hē|trinken
+水|shuǐ|Wasser
+茶|chá|Tee
+牛奶|niúnǎi|Milch
+饭|fàn|Essen, Mahlzeit
+米饭|mǐfàn|gekochter Reis
+菜|cài|Gericht, Gemüse
+面包|miànbāo|Brot
+鸡蛋|jīdàn|Ei
+水果|shuǐguǒ|Obst
+苹果|píngguǒ|Apfel
+面条儿|miàntiáor|Nudeln
+饺子|jiǎozi|Teigtaschen
+包子|bāozi|gefüllte Dampfbrötchen
+好吃|hǎochī|lecker
+杯子|bēizi|Tasse, Glas
+早饭|zǎofàn|Frühstück
+午饭|wǔfàn|Mittagessen
+晚饭|wǎnfàn|Abendessen
+做饭|zuòfàn|kochen
+要|yào|wollen, brauchen|我要一杯茶。|Wǒ yào yì bēi chá.|Ich möchte einen Tee.
+不要|búyào|nicht wollen; tu das nicht|不要说话！|Búyào shuōhuà!|Nicht reden!
+想|xiǎng|möchten, denken|我想睡觉。|Wǒ xiǎng shuìjiào.|Ich möchte schlafen.
+喜欢|xǐhuan|mögen, gern haben
+爱|ài|lieben
+请|qǐng|bitte; einladen|请坐。|Qǐng zuò.|Bitte setz dich.
+请问|qǐngwèn|Entschuldigung, darf ich fragen
+买|mǎi|kaufen
+卖|mài|verkaufen
+钱|qián|Geld
+块|kuài|Stück; Yuan (gesprochen)|这个十块钱。|Zhège shí kuài qián.|Das kostet zehn Yuan.
+元|yuán|Yuan (geschrieben)
+贵|guì|teuer
+便宜|piányi|billig
+东西|dōngxi|Ding, Sache
+商店|shāngdiàn|Geschäft
+超市|chāoshì|Supermarkt
+店|diàn|Laden (Wortteil)|书店，饭店|shūdiàn, fàndiàn|Buchladen, Restaurant
+在|zài|sein in, an, bei|我在家。|Wǒ zài jiā.|Ich bin zu Hause.
+哪儿|nǎr|wo (mit r gesprochen)|你在哪儿？|Nǐ zài nǎr?|Wo bist du?
+哪里|nǎlǐ|wo (ohne r)
+这儿|zhèr|hier (mit r gesprochen)
+那儿|nàr|dort (mit r gesprochen)
+这里|zhèlǐ|hier (ohne r)
+那里|nàlǐ|dort (ohne r)
+去|qù|gehen, hinfahren
+来|lái|kommen
+回|huí|zurückkehren|我回家。|Wǒ huí jiā.|Ich gehe nach Hause.
+到|dào|ankommen, bis|我到了。|Wǒ dào le.|Ich bin da.
+了|le|zeigt: ist geschehen, ist jetzt so|他来了。|Tā lái le.|Er ist gekommen.
+上|shàng|auf, oben; einsteigen|桌子上|zhuōzi shang|auf dem Tisch
+下|xià|unter, unten; aussteigen|桌子下|zhuōzi xià|unter dem Tisch
+里|lǐ|in, drinnen|房间里|fángjiān lǐ|im Zimmer
+外|wài|außen (kurz)
+外边|wàibian|draußen
+前|qián|vorn, vor|三天前|sān tiān qián|vor drei Tagen
+后|hòu|hinten, nach|三天后|sān tiān hòu|in drei Tagen
+边|biān|Seite, Rand
+这边|zhèbiān|diese Seite, hier drüben
+那边|nàbiān|die andere Seite, dort drüben
+学校|xuéxiào|Schule
+学生|xuésheng|Schüler, Student
+老师|lǎoshī|Lehrer
+学|xué|lernen (kurz)|我学汉语。|Wǒ xué Hànyǔ.|Ich lerne Chinesisch.
+学习|xuéxí|lernen, sich mit etwas befassen
+汉语|Hànyǔ|Chinesisch (die Sprache der Han)
+中文|Zhōngwén|Chinesisch (Sprache und Schrift)
+汉字|Hànzì|chinesisches Schriftzeichen
+字|zì|Schriftzeichen, Wort
+说|shuō|sagen, sprechen|你会说中文吗？|Nǐ huì shuō Zhōngwén ma?|Sprichst du Chinesisch?
+说话|shuōhuà|reden
+听|tīng|hören, zuhören
+听见|tīngjiàn|(etwas) hören, mitbekommen
+看|kàn|sehen, anschauen, lesen
+看见|kànjiàn|erblicken
+读|dú|vorlesen, lesen
+读书|dúshū|lesen, zur Schule gehen
+写|xiě|schreiben
+书|shū|Buch
+本|běn|Zählwort für Bücher|两本书|liǎng běn shū|zwei Bücher
+会|huì|können (gelernt)|我会开车。|Wǒ huì kāichē.|Ich kann Auto fahren.
+能|néng|können (möglich sein)|你能来吗？|Nǐ néng lái ma?|Kannst du kommen?
+可以|kěyǐ|dürfen, können|我可以坐这儿吗？|Wǒ kěyǐ zuò zhèr ma?|Darf ich hier sitzen?
+知道|zhīdào|wissen
+认识|rènshi|(jemanden) kennen
+觉得|juéde|finden, meinen|我觉得很好。|Wǒ juéde hěn hǎo.|Ich finde es gut.
+问|wèn|fragen
+问题|wèntí|Frage, Problem
+对|duì|richtig, stimmt
+今天|jīntiān|heute
+明天|míngtiān|morgen
+昨天|zuótiān|gestern
+现在|xiànzài|jetzt
+早上|zǎoshang|früher Morgen
+上午|shàngwǔ|Vormittag
+中午|zhōngwǔ|Mittag
+下午|xiàwǔ|Nachmittag
+晚上|wǎnshang|Abend
+白天|báitiān|tagsüber
+早|zǎo|früh
+晚|wǎn|spät
+天|tiān|Tag, Himmel
+年|nián|Jahr
+月|yuè|Monat, Mond
+日|rì|Tag (im Datum), Sonne
+号|hào|Nummer, Tag im Monat (gesprochen)|今天几号？|Jīntiān jǐ hào?|Der Wievielte ist heute?
+星期|xīngqī|Woche|星期一|xīngqīyī|Montag
+星期天|xīngqītiān|Sonntag (gesprochen)
+星期日|xīngqīrì|Sonntag (geschrieben)
+今年|jīnnián|dieses Jahr
+明年|míngnián|nächstes Jahr
+去年|qùnián|letztes Jahr
+点|diǎn|Uhr (Uhrzeit), Punkt|现在八点。|Xiànzài bā diǎn.|Es ist acht Uhr.
+分|fēn|Minute (Uhrzeit), kleinste Münze|八点十分|bā diǎn shí fēn|acht Uhr zehn
+分钟|fēnzhōng|Minute (Dauer)
+小时|xiǎoshí|Stunde (Dauer)
+半|bàn|halb|八点半|bā diǎn bàn|halb neun
+一半|yíbàn|die Hälfte
+时间|shíjiān|Zeit
+时候|shíhou|Zeitpunkt|你什么时候来？|Nǐ shénme shíhou lái?|Wann kommst du?
+起床|qǐchuáng|aufstehen
+睡觉|shuìjiào|schlafen gehen
+睡|shuì|schlafen (kurz)
+休息|xiūxi|sich ausruhen
+工作|gōngzuò|Arbeit, arbeiten
+上班|shàngbān|zur Arbeit gehen
+下班|xiàbān|Feierabend haben
+公司|gōngsī|Firma
+忙|máng|beschäftigt
+上学|shàngxué|zur Schule gehen
+上课|shàngkè|Unterricht haben
+下课|xiàkè|Unterrichtsschluss haben
+课|kè|Unterrichtsstunde, Lektion
+同学|tóngxué|Mitschüler, Kommilitone
+大学|dàxué|Universität
+中学|zhōngxué|weiterführende Schule
+小学|xiǎoxué|Grundschule
+大学生|dàxuéshēng|Student an der Universität
+中学生|zhōngxuéshēng|Schüler der weiterführenden Schule
+小学生|xiǎoxuéshēng|Grundschüler
+做|zuò|machen, tun|你在做什么？|Nǐ zài zuò shénme?|Was machst du gerade?
+给|gěi|geben; für|给我水。|Gěi wǒ shuǐ.|Gib mir Wasser.
+找|zhǎo|suchen
+见|jiàn|treffen, sehen|明天见！|Míngtiān jiàn!|Bis morgen!
+开|kāi|öffnen, einschalten
+坐|zuò|sitzen; fahren mit|我坐火车去。|Wǒ zuò huǒchē qù.|Ich fahre mit dem Zug.
+住|zhù|wohnen
+穿|chuān|anziehen, tragen
+玩|wán|spielen, Spaß haben
+唱|chàng|singen
+歌|gē|Lied
+打电话|dǎ diànhuà|telefonieren
+电话|diànhuà|Telefon, Anruf
+手机|shǒujī|Handy
+喂|wéi|Hallo (am Telefon)
+电脑|diànnǎo|Computer
+电视|diànshì|Fernseher
+电影|diànyǐng|Film
+电影院|diànyǐngyuàn|Kino
+大|dà|groß
+小|xiǎo|klein
+多|duō|viel
+少|shǎo|wenig
+新|xīn|neu
+热|rè|heiß
+冷|lěng|kalt
+高兴|gāoxìng|froh
+漂亮|piàoliang|hübsch
+好看|hǎokàn|schön anzusehen
+好听|hǎotīng|schön anzuhören
+好玩儿|hǎowánr|lustig, macht Spaß
+太|tài|zu sehr|太贵了！|Tài guì le!|Das ist zu teuer!
+真|zhēn|wirklich|真好！|Zhēn hǎo!|Wirklich gut!
+非常|fēicháng|außerordentlich
+都|dōu|alle, beide|我们都是学生。|Wǒmen dōu shì xuésheng.|Wir sind alle Studenten.
+和|hé|und (zwischen Dingen und Menschen)|我和你|wǒ hé nǐ|ich und du
+还|hái|noch, außerdem|他还在睡觉。|Tā hái zài shuìjiào.|Er schläft noch.
+再|zài|noch einmal, erst wieder|请再说一遍。|Qǐng zài shuō yí biàn.|Bitte sag es noch einmal.
+只|zhǐ|nur|我只有五块钱。|Wǒ zhǐ yǒu wǔ kuài qián.|Ich habe nur fünf Yuan.
+正在|zhèngzài|gerade dabei sein|我正在吃饭。|Wǒ zhèngzài chīfàn.|Ich esse gerade.
+吧|ba|macht einen Vorschlag|我们走吧。|Wǒmen zǒu ba.|Lass uns gehen.
+怎么|zěnme|wie (auf welche Weise)|这个字怎么读？|Zhège zì zěnme dú?|Wie liest man dieses Zeichen?
+怎么样|zěnmeyàng|wie ist es, wie wäre es|今天天气怎么样？|Jīntiān tiānqì zěnmeyàng?|Wie ist das Wetter heute?
+哪|nǎ|welcher|你是哪国人？|Nǐ shì nǎ guó rén?|Aus welchem Land kommst du?
+哪些|nǎxiē|welche (mehrere)
+这些|zhèxiē|diese (mehrere)
+那些|nàxiē|jene (mehrere)
+些|xiē|einige (Wortteil)
+一些|yìxiē|einige, etwas|我买了一些水果。|Wǒ mǎi le yìxiē shuǐguǒ.|Ich habe etwas Obst gekauft.
+有些|yǒuxiē|manche, ein paar
+有的|yǒude|manche (die einen, die anderen)|有的人喜欢茶。|Yǒude rén xǐhuan chá.|Manche mögen Tee.
+一点儿|yìdiǎnr|ein bisschen (von etwas)|我会说一点儿中文。|Wǒ huì shuō yìdiǎnr Zhōngwén.|Ich spreche ein bisschen Chinesisch.
+有点儿|yǒudiǎnr|ein bisschen zu, eher|今天有点儿冷。|Jīntiān yǒudiǎnr lěng.|Heute ist es etwas kalt.
+件|jiàn|Zählwort für Kleidung und Angelegenheiten|一件衣服|yí jiàn yīfu|ein Kleidungsstück
+第|dì|macht eine Zahl zur Reihenfolge|第一天|dì yī tiān|der erste Tag
+百|bǎi|hundert
+千|qiān|tausend
+它|tā|es (Tier oder Ding)
+它们|tāmen|sie (Tiere oder Dinge)
+大家|dàjiā|alle zusammen
+先生|xiānsheng|Herr
+女士|nǚshì|Dame, Frau (Anrede)
+小朋友|xiǎopéngyǒu|Kind (freundliche Anrede)
+男|nán|männlich
+女|nǚ|weiblich
+国|guó|Land, Staat
+事|shì|Angelegenheit
+衣服|yīfu|Kleidung
+桌子|zhuōzi|Tisch
+椅子|yǐzi|Stuhl
+房间|fángjiān|Zimmer
+书店|shūdiàn|Buchladen
+饭店|fàndiàn|Restaurant, Hotel
+车|chē|Fahrzeug, Auto
+开车|kāichē|Auto fahren
+出租车|chūzūchē|Taxi
+火车|huǒchē|Zug
+飞机|fēijī|Flugzeug
+天气|tiānqì|Wetter
+雨|yǔ|Regen
+下雨|xiàyǔ|regnen
+雪|xuě|Schnee
+狗|gǒu|Hund
+猫|māo|Katze
+医生|yīshēng|Arzt
+医院|yīyuàn|Krankenhaus
+病|bìng|Krankheit
+生病|shēngbìng|krank werden
+看病|kànbìng|zum Arzt gehen

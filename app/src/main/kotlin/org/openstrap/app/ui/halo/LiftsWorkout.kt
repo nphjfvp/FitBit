@@ -191,10 +191,8 @@ private fun RestCard(vm: LiftsViewModel, w: Lifts.Workout) {
                 else stringResource(R.string.halo_routine_done),
             )
         }
-        RestRow(
-            stringResource(R.string.halo_lifts_rest_every), rest, vm::setRest,
-            line = trained?.takeIf { it.plan != null }?.let { stringResource(R.string.halo_routine_rest_here, it.name) },
-        )
+        RestRow(stringResource(R.string.halo_lifts_rest_every), rest, vm::setRest)
+        if (trained?.plan != null) HaloNote(stringResource(R.string.halo_routine_rest_here, trained.name))
     }
 }
 

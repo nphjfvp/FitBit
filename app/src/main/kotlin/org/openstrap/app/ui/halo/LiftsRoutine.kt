@@ -173,8 +173,8 @@ private fun CountRow(title: String, value: Int, most: Int, onChange: (Int) -> Un
 
 /** A rest between minus and plus, [REST_STEP] seconds at a time, off below that. */
 @Composable
-internal fun RestRow(title: String, rest: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier, line: String? = null) = HaloRow(
-    title, modifier, line = line?.let { { RowLine(it) } }, divider = false,
+internal fun RestRow(title: String, rest: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) = HaloRow(
+    title, modifier, divider = false,
     trail = {
         val name = stringResource(R.string.halo_lifts_rest_title)
         HaloStepper(

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
@@ -28,17 +29,22 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.theme.MetricColors
 
-/** The quiz, a question at a time: four answers, what was right, and at the end how many were. */
+/** A round: the new words one by one, then a question at a time with four answers and what was right, and how many were. */
 @Composable
 internal fun MandarinQuiz(vm: MandarinViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
     val state by vm.quiz.collectAsStateWithLifecycle()
     // Gone while the page slides out.
     val quiz = state ?: return
     val question = quiz.question
+    val word = quiz.word
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.halo_mandarin_quiz), onBack) }
+        item { HaloPageHeader(stringResource(R.string.halo_mandarin_words), onBack) }
+        if (word != null) {
+            item { NewWord(quiz, word, onHear = { vm.say(word) }, onNext = vm::nextWord) }
+            return@HaloPageList
+        }
         if (question == null) {
-            item { ResultCard(quiz, onBack) }
+            item { ResultCard(vm, quiz, onBack) }
             return@HaloPageList
         }
         item {
@@ -53,6 +59,7 @@ internal fun MandarinQuiz(vm: MandarinViewModel, contentPadding: PaddingValues, 
                 question.options.forEachIndexed { i, p -> AnswerRow(p, question, quiz.picked, { vm.answer(p) }, divider = i > 0) }
             }
         }
+        if (quiz.picked != null) question.phrase.example?.let { item { HaloCard { Example(it) } } }
         if (quiz.picked != null) item {
             HaloButton(
                 stringResource(R.string.halo_mandarin_next), vm::nextQuestion, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
@@ -88,13 +95,38 @@ private fun AnswerRow(
     )
 }
 
+/** A word before it's first asked: how it's written and said, what it means and an example. */
 @Composable
-private fun ResultCard(quiz: QuizState, onBack: () -> Unit) {
-    val all = quiz.right == quiz.questions.size
-    HaloCard(title = { HaloTitle(stringResource(R.string.halo_mandarin_result, quiz.right, quiz.questions.size)) }) {
-        HaloNote(stringResource(if (all) R.string.halo_mandarin_all_right else R.string.halo_mandarin_again))
+private fun NewWord(quiz: QuizState, word: Mandarin.Phrase, onHear: () -> Unit, onNext: () -> Unit) {
+    HaloCard(title = { HaloTitle(stringResource(R.string.halo_mandarin_new, quiz.seen + 1, quiz.new.size)) }) {
+        PhraseLines(word)
+        word.example?.let { Example(it) }
+        HaloButton(stringResource(R.string.halo_mandarin_hear), onHear, Modifier.fillMaxWidth(), size = HaloButtonSize.Card)
         HaloButton(
-            stringResource(R.string.halo_mandarin_done), onBack, Modifier.fillMaxWidth(), HaloButtonVariant.Primary, HaloButtonSize.Card,
+            stringResource(R.string.halo_mandarin_next), onNext, Modifier.fillMaxWidth(), HaloButtonVariant.Primary, HaloButtonSize.Card,
+        )
+    }
+}
+
+@Composable
+private fun Example(e: Mandarin.Phrase) = HaloNote(stringResource(R.string.halo_mandarin_said, e.hanzi, e.pinyin, e.german))
+
+@Composable
+private fun ResultCard(vm: MandarinViewModel, quiz: QuizState, onBack: () -> Unit) {
+    val plan by vm.plan.collectAsStateWithLifecycle()
+    val due = plan?.due ?: 0
+    HaloCard(title = { HaloTitle(stringResource(R.string.halo_mandarin_result, quiz.right, quiz.asked)) }) {
+        HaloNote(stringResource(if (quiz.right == quiz.asked) R.string.halo_mandarin_all_right else R.string.halo_mandarin_again))
+        if (due > 0) {
+            HaloNote(pluralStringResource(R.plurals.halo_mandarin_more, due, due))
+            HaloButton(
+                stringResource(R.string.halo_mandarin_round_next), vm::startQuiz, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
+                HaloButtonSize.Card,
+            )
+        }
+        HaloButton(
+            stringResource(R.string.halo_mandarin_done), onBack, Modifier.fillMaxWidth(),
+            if (due > 0) HaloButtonVariant.Secondary else HaloButtonVariant.Primary, HaloButtonSize.Card,
         )
     }
 }

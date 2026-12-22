@@ -54,6 +54,7 @@ class HaloSettings(context: Context) {
     private val homeKey = stringPreferencesKey("home")
     private val mandarinKey = stringPreferencesKey(HaloBackup.MANDARIN)
     private val mandarinQuizKey = intPreferencesKey("mandarin_quiz")
+    private val mandarinNewKey = intPreferencesKey("mandarin_new")
     private val visitsKey = stringPreferencesKey("gym_visits")
     private val movesKey = booleanPreferencesKey("moves")
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
@@ -280,18 +281,25 @@ class HaloSettings(context: Context) {
         store.edit { if (h != null) it[homeKey] = "${h.latitude},${h.longitude}" else it.remove(homeKey) }
     }
 
-    /** What is known of each phrase, by its characters. */
+    /** What is known of each phrase and word, by its characters. */
     val mandarin: Flow<Map<String, Mandarin.Known>> = read { Mandarin.parse(it[mandarinKey]) }
 
     suspend fun heard(hanzi: String, day: LocalDate) = editKnown(hanzi) { it.heardOn(day) }
 
-    suspend fun answered(hanzi: String, right: Boolean) = editKnown(hanzi) { it.answered(right) }
+    suspend fun answered(hanzi: String, right: Boolean, day: LocalDate) = editKnown(hanzi) { it.answered(right, day) }
 
     private suspend fun editKnown(hanzi: String, change: (Mandarin.Known) -> Mandarin.Known) {
         store.edit { p ->
             val known = Mandarin.parse(p[mandarinKey])
             p[mandarinKey] = Mandarin.format(known + (hanzi to change(known[hanzi] ?: Mandarin.Known())))
         }
+    }
+
+    /** How many new words a day brings. */
+    val mandarinNew: Flow<Int> = read { it[mandarinNewKey] ?: DEFAULT_NEW }
+
+    suspend fun setMandarinNew(n: Int) {
+        store.edit { it[mandarinNewKey] = n }
     }
 
     /** The day whose quiz was last done or told about, as its epoch day. */
@@ -343,6 +351,7 @@ class HaloSettings(context: Context) {
         const val MED_DAYS = 120
         const val COACH_KEPT = 60
         const val DEFAULT_DOSE = 30
+        const val DEFAULT_NEW = 5
         const val DEFAULT_REST_S = 90
         const val DAY_S = 86_400L
 

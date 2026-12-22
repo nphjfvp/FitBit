@@ -187,29 +187,48 @@ class MandarinCoachTest {
         assertEquals(day.toEpochDay().toInt(), settings.mandarinQuiz.first())
     }
 
-    @Test fun `a mistake counts once, and the last answer ends the quiz`() {
-        runBlocking {
-            settings.answered(jump.hanzi, right = true)
-            settings.heard(jump.hanzi, day)
-        }
+    @Test fun `a phrase heard three times is asked for before it's said`() {
+        homeAnd(48.1)
+        val still = coach.phrases.filter { it.move == Mandarin.Move.Still }
+        runBlocking { for (p in still) repeat(3) { settings.heard(p.hanzi, day) } }
+        shadowOf(app.getSystemService(AudioManager::class.java))
+            .setOutputDevices(listOf(AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_BLE_HEADSET).build()))
+        lieStill()
+        until { spoken().size >= 2 }
+        val asked = still.first { it.german == spoken().first() }
+        assertEquals("the meaning first", listOf(asked.german, asked.hanzi), spoken().take(2))
+        coach.stop()
+        until { coach.learning.value == null }
+    }
+
+    @Test fun `a mistake counts once and comes back, and the last answer ends the round`() {
+        runBlocking { settings.answered(jump.hanzi, right = false, day.minusDays(30)) }
         val before = runBlocking { settings.mandarin.first().getValue(jump.hanzi).misses }
         val vm = MandarinViewModel(settings, coach)
-        settle()
         vm.startQuiz()
-        val questions = vm.quiz.value!!.questions
-        val index = questions.indexOfFirst { it.phrase == jump }
-        questions.forEachIndexed { i, q ->
-            vm.answer(if (i == index) q.options.first { it != q.phrase } else q.phrase)
+        settle()
+        repeat(vm.quiz.value!!.new.size) { vm.nextWord() }
+        assertNull(vm.quiz.value!!.word)
+        var missed = false
+        while (true) {
+            val q = vm.quiz.value!!.question ?: break
+            val miss = q.phrase == jump && !missed
+            missed = missed || miss
+            vm.answer(if (miss) q.options.first { it != q.phrase } else q.phrase)
             // Tapped twice, or changed: the first answer stands.
             vm.answer(q.phrase)
             settle()
             vm.nextQuestion()
         }
         settle()
-        assertNull(vm.quiz.value!!.question)
-        assertEquals(questions.size - 1, vm.quiz.value!!.right)
-        assertEquals(before + 1, runBlocking { settings.mandarin.first().getValue(jump.hanzi).misses })
+        val done = vm.quiz.value!!
+        assertEquals(done.asked - 1, done.right)
+        assertEquals("the mistake once more", listOf(jump), done.questions.drop(done.asked).map { it.phrase })
+        val known = runBlocking { settings.mandarin.first() }
+        assertEquals(before + 1, known.getValue(jump.hanzi).misses)
+        assertEquals("asked today", day, known.getValue(jump.hanzi).memory?.day)
         assertEquals(day.toEpochDay().toInt(), runBlocking { settings.mandarinQuiz.first() })
+        assertEquals("nothing more today", 0, Mandarin.due(coach.phrases + coach.words, known, day).size)
     }
 
     /** What was launched gets real time, on its own threads and on the main one. */

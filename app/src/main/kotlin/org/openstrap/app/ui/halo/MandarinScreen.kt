@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -51,31 +52,53 @@ import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.theme.Space
 
-/** Mandarin by moving: the learning time, the evening's quiz, home and what was heard so far. */
+private enum class MandarinPlace { Overview, Round, Words }
+
+/** Mandarin word by word and by moving: today's round, the word list, the learning time, home and what was heard so far. */
 @Composable
 internal fun MandarinScreen(vm: MandarinViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
     val quiz by vm.quiz.collectAsStateWithLifecycle()
-    val back = { if (quiz != null) vm.closeQuiz() else onBack() }
+    var words by rememberSaveable { mutableStateOf(false) }
+    val place = when {
+        quiz != null -> MandarinPlace.Round
+        words -> MandarinPlace.Words
+        else -> MandarinPlace.Overview
+    }
+    val back = {
+        when (place) {
+            MandarinPlace.Round -> vm.closeQuiz()
+            MandarinPlace.Words -> words = false
+            MandarinPlace.Overview -> onBack()
+        }
+    }
     BackHandler(onBack = back)
-    PushContent(quiz != null, depth = { if (it) 1 else 0 }) { asking ->
-        if (asking) MandarinQuiz(vm, contentPadding, back) else Overview(vm, contentPadding, back)
+    PushContent(place, depth = { if (it == MandarinPlace.Overview) 0 else 1 }) { shown ->
+        when (shown) {
+            MandarinPlace.Round -> MandarinQuiz(vm, contentPadding, back)
+            MandarinPlace.Words -> MandarinWords(vm, contentPadding, back)
+            MandarinPlace.Overview -> Overview(vm, contentPadding, onWords = { words = true }, onBack = back)
+        }
     }
 }
 
 @Composable
-private fun Overview(vm: MandarinViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
+private fun Overview(vm: MandarinViewModel, contentPadding: PaddingValues, onWords: () -> Unit, onBack: () -> Unit) {
     val problem by vm.problem.collectAsStateWithLifecycle()
     val learning by vm.learning.collectAsStateWithLifecycle()
     val home by vm.home.collectAsStateWithLifecycle()
     val known by vm.known.collectAsStateWithLifecycle()
+    val plan by vm.plan.collectAsStateWithLifecycle()
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.halo_mandarin_title), onBack) }
+        plan?.let {
+            item { RoundCard(it, vm::startQuiz) }
+            item { PathCard(vm, it, onWords) }
+        }
         problem?.let { item { ProblemBanner(it) } }
         item {
             val running = learning
             if (running != null) RunningLesson(running, vm::stop) else LessonCard(vm)
         }
-        if (known.isNotEmpty()) item { QuizCard(vm::startQuiz) }
         home?.let { set -> item { HomeGroup(set, vm::setHome, vm::clearHome) } }
         val heard = vm.phrases.filter { it.hanzi in known }
         if (heard.isNotEmpty()) item {
@@ -153,14 +176,6 @@ internal fun PhraseLines(phrase: Mandarin.Phrase, modifier: Modifier = Modifier,
         Text(phrase.hanzi, color = Color.White, style = GlowType.storyStat)
         Text(phrase.pinyin, color = Color.White, style = GlowType.body)
         if (meaning) Text(phrase.german, color = GlowType.noteColor, style = GlowType.body)
-    }
-}
-
-@Composable
-private fun QuizCard(onStart: () -> Unit) {
-    HaloCard(title = { HaloTitle(stringResource(R.string.halo_mandarin_quiz)) }) {
-        HaloNote(stringResource(R.string.halo_mandarin_quiz_note))
-        HaloButton(stringResource(R.string.halo_mandarin_quiz_start), onStart, Modifier.fillMaxWidth(), size = HaloButtonSize.Card)
     }
 }
 
