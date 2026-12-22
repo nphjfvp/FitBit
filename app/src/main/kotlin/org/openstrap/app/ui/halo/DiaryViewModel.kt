@@ -63,7 +63,7 @@ class DiaryViewModel(
         DiaryFindings(Diary.findings(k.mapKeys { Strings.app.get(it.key.label) } + own, Diary.values(entries, d.nights)))
     }.flowOn(work).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun today(): LocalDate = LocalDate.now(clock)
+    fun today(): LocalDate = clock.instant().atZone(clock.zone).toLocalDate()
 
     /** Reads the history anew: the view model outlives the night. */
     fun refresh() {
