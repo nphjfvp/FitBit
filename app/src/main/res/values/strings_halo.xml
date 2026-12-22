@@ -39,7 +39,7 @@
     <string name="halo_time_every">Alle</string>
     <string name="halo_time_test">Jetzt vibrieren</string>
     <string name="halo_training_group">Training</string>
-    <string name="halo_training_note">Ab dieser Herzfrequenz zählen Minuten als Training, wenn Halo nachträglich Trainings vorschlägt. Automatisch heißt 40 Prozent deiner Herzfrequenzreserve. Mit gespeichertem Gym trägt Halo Besuche mit genug Trainingsminuten selbst als Krafttraining ein.</string>
+    <string name="halo_training_note">Ab dieser Herzfrequenz zählen Minuten als Training, wenn Halo nachträglich Trainings vorschlägt. Automatisch heißt 40 Prozent deiner Herzfrequenzreserve. Mit gespeichertem Gym trägt Halo Besuche mit genug Trainingsminuten selbst als Krafttraining ein.\n\nFür Alltagssport per Standort merkt sich das Handy alle 3 Minuten grob, wo es ist. Die Orte bleiben auf dem Handy und werden nach 2 Tagen gelöscht.</string>
     <string name="halo_threshold">Trainingspuls ab</string>
     <string name="halo_threshold_auto">Automatisch</string>
     <string name="halo_bpm">%d bpm</string>
@@ -48,7 +48,7 @@
     <string name="halo_gym_set">Gym hier speichern</string>
     <string name="halo_gym_clear">Gym entfernen</string>
     <string name="halo_moves">Alltagssport per Standort</string>
-    <string name="halo_moves_note">Das Handy merkt sich alle 3 Minuten grob, wo es ist. So erkennt Halo, ob du unterwegs warst oder trainiert hast. Die Orte bleiben auf dem Handy und werden nach 2 Tagen gelöscht.</string>
+    <string name="halo_moves_note">Unterscheidet Wege zu Fuß oder mit dem Rad von Training</string>
     <string name="halo_gym_background">Damit Halo Gym und Wege im Hintergrund erkennt, braucht es den Standort \"Immer zulassen\".</string>
     <string name="halo_gym_allow">Standort immer zulassen</string>
     <string name="halo_error_location">Standort nicht gefunden</string>
