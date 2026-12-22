@@ -26,6 +26,14 @@ import java.time.LocalDate
 @Immutable
 data class DiaryData(val nights: List<Morning.Night>, val steps: Map<LocalDate, Int>, val goal: Int, val trained: Set<LocalDate>)
 
+/** The diary's findings: with a [clear] difference, with none ([unclear]), and with too [few] days to tell. */
+@Immutable
+class DiaryFindings(all: List<Diary.Finding>) {
+    val few: List<Diary.Finding> = all.filter { it.effects.isEmpty() }
+    val clear: List<Diary.Finding> = all.filter { f -> f.effects.any { it.clear } }
+    val unclear: List<Diary.Finding> = all - few.toSet() - clear.toSet()
+}
+
 /** The diary: today's and yesterday's entry, what Halo knows by itself and what goes with what. */
 class DiaryViewModel(
     private val settings: HaloSettings,
@@ -47,12 +55,12 @@ class DiaryViewModel(
     }.flowOn(work).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** What goes with what, the clearest first; null while the history is read. */
-    val findings: StateFlow<List<Diary.Finding>?> = combine(data, known, log) { d, k, entries ->
+    val findings: StateFlow<DiaryFindings?> = combine(data, known, log) { d, k, entries ->
         if (d == null || k == null) return@combine null
         val own = entries.flatMap { it.answers.keys }.distinct().associateWith { tag ->
             entries.mapNotNull { e -> e.answers[tag]?.let { e.day to it } }.toMap()
         }
-        Diary.findings(k.mapKeys { Strings.app.get(it.key.label) } + own, Diary.values(entries, d.nights))
+        DiaryFindings(Diary.findings(k.mapKeys { Strings.app.get(it.key.label) } + own, Diary.values(entries, d.nights)))
     }.flowOn(work).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun today(): LocalDate = LocalDate.now(clock)

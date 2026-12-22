@@ -101,10 +101,8 @@ internal fun DiaryScreen(vm: DiaryViewModel, contentPadding: PaddingValues, onBa
         item { EntryCard(vm, day) { editing = true } }
         item { KnownCard(vm, day) }
         findings?.let { all ->
-            val (enough, few) = all.partition { it.effects.isNotEmpty() }
-            val (clear, unclear) = enough.partition { f -> f.effects.any { it.clear } }
-            item { FindingsCard(unclear.map { it.tag }, few, any = clear.isNotEmpty()) }
-            items(clear.size) { FindingCard(clear[it]) }
+            item { FindingsCard(all) }
+            items(all.clear.size) { FindingCard(all.clear[it]) }
         }
     }
 }
@@ -151,13 +149,14 @@ private fun KnownCard(vm: DiaryViewModel, day: LocalDate) {
     }
 }
 
-/** How to read the comparison, and what it can't say yet: no [unclear] difference, or too [few] days. */
+/** How to read the comparison, and what it can't say: no clear difference, or too few days yet. */
 @Composable
-private fun FindingsCard(unclear: List<String>, few: List<Diary.Finding>, any: Boolean) {
+private fun FindingsCard(all: DiaryFindings) {
     HaloCard(title = { HaloTitle(stringResource(R.string.halo_diary_findings)) }) {
-        HaloNote(stringResource(if (any) R.string.halo_diary_findings_note else R.string.halo_diary_findings_none, Diary.LEAST))
-        if (unclear.isNotEmpty()) HaloNote(stringResource(R.string.halo_diary_unclear, unclear.joinToString()))
-        for (f in few) FactRow(f.tag, stringResource(R.string.halo_diary_days, f.yes, f.no))
+        val note = if (all.clear.isNotEmpty()) R.string.halo_diary_findings_note else R.string.halo_diary_findings_none
+        HaloNote(stringResource(note, Diary.LEAST))
+        if (all.unclear.isNotEmpty()) HaloNote(stringResource(R.string.halo_diary_unclear, all.unclear.joinToString { it.tag }))
+        for (f in all.few) FactRow(f.tag, stringResource(R.string.halo_diary_days, f.yes, f.no))
     }
 }
 

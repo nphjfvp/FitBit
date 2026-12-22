@@ -165,13 +165,14 @@ class HaloPagesTest {
         val header: @Composable () -> Unit = {
             MomentHeader("Tagebuch", TODAY, StrapChip("82%", StrapChip.Dot.Fine, "", 82), {}, {}, DayPicker(), {}, {}, null, days = false)
         }
-        val journal: @Composable () -> Unit = {
-            Box(Modifier.height(PHONE_H.dp)) {
+        val journal: @Composable (Int) -> Unit = { height ->
+            Box(Modifier.height(height.dp)) {
                 JournalScreen(JournalModels(med, lifts, blood, halo, diary), showing = true, header, pad, onOpen = {})
                 FloatingNavBar(tabItems(), Tab.entries.indexOf(Tab.Journal), {}, Modifier.align(Alignment.BottomCenter), HazeState())
             }
         }
-        shoot("journal", "Heute besser machen", "Letzter Tag", "Wie war dein Tag?", "Gym-Tagebuch", "Elvanse", "Blutwerte") { journal() }
+        shoot("journal", "Heute besser machen", "Letzter Tag", "Wie war dein Tag?", "Gym-Tagebuch", "Elvanse") { journal(PHONE_H) }
+        shoot("journal-all", "Atmen", "Mandarin", "Blutwerte") { journal(TALL) }
         shoot("diary", "Nichts davon", "6 Tage mit, 14 ohne", "statt", "Schlaf danach", "Kein klarer Unterschied") { DiaryScreen(diary, pad) {} }
         shoot("diary-questions", "Eigenes hinzufügen", tap = "Auswahl ändern") { DiaryScreen(diary, pad) {} }
         val breath = { state: Breathing.State? -> @Composable { BreathPage(state, pad, {}, {}, {}) } }
@@ -213,7 +214,7 @@ class HaloPagesTest {
         shoot("gym-routine-open", "Sätze", "Nach oben", tap = "Seitheben") { LiftsRoutine(lifts, 1, pad) {} }
 
         runBlocking { settings.startWorkout(running()) }
-        shoot("journal-running", "Training läuft") { journal() }
+        shoot("journal-running", "Training läuft") { journal(PHONE_H) }
         shoot("gym-running", "Training läuft", "Satz speichern", "Als Nächstes: Bankdrücken, Satz 3 von 4", "3 effektive Wdh.") {
             LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}, {})
         }

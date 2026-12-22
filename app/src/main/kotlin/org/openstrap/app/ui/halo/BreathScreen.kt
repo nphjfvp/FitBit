@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
@@ -125,7 +126,7 @@ private fun Running(state: State, onStop: () -> Unit) {
                 else -> stringResource(R.string.halo_breath_before)
             },
         )
-        if (breath?.felt == false) HaloNote(stringResource(R.string.halo_breath_no_buzz))
+        if (breath?.felt == false) HaloNote(stringResource(R.string.halo_breath_no_buzz), textAlign = TextAlign.Center)
         HaloButton(stringResource(R.string.halo_breath_stop), onStop, Modifier.fillMaxWidth())
     }
 }
@@ -148,6 +149,6 @@ private fun Result(done: State.Done, onAgain: () -> Unit) {
 
 private val LENGTHS = listOf(2, 5, 10)
 private val CIRCLE = 260.dp
-private const val SMALL = 0.5f
+private const val SMALL = 0.6f
 private const val GLOW = 0.4f
 private const val MS = 1_000
