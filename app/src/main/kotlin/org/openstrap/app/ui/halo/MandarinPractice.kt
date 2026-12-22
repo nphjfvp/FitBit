@@ -1,4 +1,5 @@
-@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding")
+// The keyed effect starts the drill as its page opens.
+@file:Suppress("ViewModelForwarding", "ComposeViewModelForwarding", "UnnecessaryLaunchedEffect")
 
 package org.openstrap.app.ui.halo
 

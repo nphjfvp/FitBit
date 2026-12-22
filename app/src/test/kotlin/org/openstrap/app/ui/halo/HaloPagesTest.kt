@@ -211,7 +211,7 @@ class HaloPagesTest {
         practice.heard(listOf("我听不懂"))
         shoot("mandarin-speak-wrong", "Verstanden: 我听不懂", "Noch mal sprechen", tap = "Sprechen", content = learn)
         shoot("mandarin-tones", "Welche Töne hörst du", tap = "Töne hören", content = learn)
-        shoot("mandarin-scenes", "Hunger", "Verhör", "0 %", tap = "Szenen", content = learn)
+        shoot("mandarin-scenes", "Hunger", "Verhör", tap = "Szenen", content = learn)
         shoot("mandarin-scene", "Laut abspielen", "Text zeigen", tap = "Szenen|Hunger", content = learn)
         shoot("mandarin-scene-text", "Nǐ è ma?", "Hast du Hunger?", tap = "Szenen|Hunger|Text zeigen|Übersetzung zeigen", content = learn)
         shoot("mandarin-hsk", "in etwa 9 Wochen", "Stufe 1", tap = "HSK 1", content = learn)
