@@ -137,7 +137,9 @@ object Mandarin {
                 val list = lists.first { p in it }
                 val sentence = if (hears && i % 2 == 0) sentences(list, p, known).randomOrNull(random) else null
                 val right = sentence ?: p
-                val others = near(list, p).mapNotNull { if (sentence == null) it else it.example }.filter { it != right }.take(NEAR)
+                // By ear 他 and 她 are the same.
+                val others = near(list, p).mapNotNull { if (sentence == null) it else it.example }
+                    .filter { it != right && !(hears && it.pinyin.equals(right.pinyin, ignoreCase = true)) }.take(NEAR)
                 val ask = when {
                     i % 2 == 1 -> Ask.Say
                     !hears -> Ask.Read

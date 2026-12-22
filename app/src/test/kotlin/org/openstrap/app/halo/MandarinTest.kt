@@ -151,6 +151,8 @@ class MandarinTest {
                 (w.hanzi to Known().answered(right = true, today.minusDays(9)))
             val q = Mandarin.round(listOf(talk, phrases, hsk), known, today, perDay = 0, hears = true, Random(1)).questions.single()
             assertEquals("${w.hanzi}: ${q.options.map { it.german }}", 4, q.options.map { it.german }.toSet().size)
+            val alike = (q.options - q.right).filter { it.pinyin.equals(q.right.pinyin, ignoreCase = true) }
+            assertEquals("${q.right.hanzi} sounds like", emptyList<String>(), alike.map { it.hanzi })
         }
     }
 
