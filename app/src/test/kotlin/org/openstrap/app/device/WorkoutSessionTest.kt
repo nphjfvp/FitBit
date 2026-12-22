@@ -201,6 +201,8 @@ class WorkoutSessionTest {
         s.end()
         s.state.await { it !is WorkoutState.Recording }
         runBlocking { withTimeout(WAIT_MS) { while (strap.sportStates.none { it.first == SportSession.State.STOP }) delay(POLL_MS) } }
+        // The STOP is noted before it fails: the failure has to reach the session before the strap is back.
+        Thread.sleep(SETTLE_MS)
         strap.sportFails = false
         strap.sportStates.clear()
         // Back in range: the STOP goes once, with nothing recording.
