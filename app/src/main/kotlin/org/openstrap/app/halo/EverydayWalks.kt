@@ -25,7 +25,9 @@ class EverydayWalks(
 
     /** A stretch over a workout already saved is refused there, so the ones saved before cost nothing. */
     internal suspend fun save(now: Long = System.currentTimeMillis() / MS) =
-        workouts.everydayWalks(now - LOOK_BACK_S, now).forEach { workout.saveFromHistory(it.first, it.last, Workouts.EVERYDAY_SPORT) }
+        workouts.everydaySport(now - LOOK_BACK_S, now).forEach {
+            workout.saveFromHistory(it.range.first, it.range.last, Workouts.EVERYDAY_SPORT, it.meters)
+        }
 
     private companion object {
         const val TAG = "halo"

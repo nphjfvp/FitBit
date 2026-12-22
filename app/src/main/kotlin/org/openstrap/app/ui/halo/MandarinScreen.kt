@@ -2,7 +2,6 @@
 
 package org.openstrap.app.ui.halo
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -10,8 +9,6 @@ import android.net.Uri
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -170,8 +167,7 @@ private fun QuizCard(onStart: () -> Unit) {
 /** Where learning is allowed: saved by being there. */
 @Composable
 private fun HomeGroup(saved: Boolean, onSet: () -> Unit, onClear: () -> Unit) {
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) onSet() }
-    val set = { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
+    val set = rememberLocationAsk { granted -> if (granted) onSet() }
     PageGroup(heading = stringResource(R.string.halo_mandarin_home), footnote = stringResource(R.string.halo_mandarin_home_note)) {
         if (saved) NavRow(stringResource(R.string.halo_mandarin_home), stringResource(R.string.halo_gym_saved), divider = false)
         ActionRow(stringResource(R.string.halo_mandarin_home_set), set, divider = saved)

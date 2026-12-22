@@ -44,6 +44,7 @@ class HaloViewModel(
     val timeBuzz: StateFlow<TimeBuzzConfig> = settings.timeBuzz.stateIn(viewModelScope, SharingStarted.Eagerly, TimeBuzzConfig())
     val threshold: StateFlow<Int?> = settings.workoutThreshold.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val gymPlace: StateFlow<GymPlace?> = settings.gym.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val moves: StateFlow<Boolean> = settings.moves.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val moveReminder: StateFlow<Boolean> = settings.moveReminder.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val findPhone: StateFlow<Boolean> = settings.findPhone.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -99,6 +100,8 @@ class HaloViewModel(
     fun setGymHere() = launch { if (!gym.setGymHere()) _error.value = R.string.halo_error_location }
 
     fun clearGym() = launch { gym.clearGym() }
+
+    fun setMoves(on: Boolean) = launch { settings.setMoves(on) }
 
     fun setMoveReminder(on: Boolean) = launch { settings.setMoveReminder(on) }
 

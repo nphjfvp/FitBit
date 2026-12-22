@@ -90,11 +90,12 @@ class AppContainer(val app: Application) {
     val liveSteps = org.openstrap.app.data.LiveSteps().also { it.follow(strap.todaySteps, appScope) }
     /** Each day as Today and the tabs show it, read and resolved. */
     val days: org.openstrap.app.data.DayRepository = org.openstrap.app.data.RoomDayRepository(health, liveSteps, strap.todaySteps)
+    val moves = org.openstrap.app.halo.PhoneMoves(app, haloSettings, strap, appScope)
     /** The workouts, analysed, for the lists, pages and summaries. */
     val workouts: org.openstrap.app.data.WorkoutRepository =
         org.openstrap.app.data.RoomWorkoutRepository(
             database.healthDao(), settings.profile, maxHeartRates, settings.heartZones, haloSettings.workoutThreshold,
-            haloSettings.gymVisits.map { org.openstrap.app.halo.GymVisits.capped(it, System.currentTimeMillis() / 1000) },
+            haloSettings.gymVisits.map { org.openstrap.app.halo.GymVisits.capped(it, System.currentTimeMillis() / 1000) }, moves::since,
         )
 
     init {
@@ -175,6 +176,7 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         // Halo's smart alarm and time buzz: their alarms are gone after a reboot or an update, so they're set on each start.
         container.halo.start()
         container.gym.start()
+        container.moves.start()
         container.everyday.start()
         container.morning.start()
         container.mandarin.start()

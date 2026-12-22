@@ -23,7 +23,8 @@
          From Android 12 BLE scans don't need it (neverForLocation above).
          Never in the background: a workout's foreground service is started while the app is visible. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Halo's gym: the proximity alert only fires in the background with location allowed all the time. -->
+    <!-- Halo's gym and everyday sport: the proximity alert and the phone's places only come in the background with location
+         allowed all the time. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />

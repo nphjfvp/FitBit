@@ -153,6 +153,9 @@ class WorkoutSessionTest {
             assertNull(storedOnce(from) { it?.sportType == 52 }!!.distanceMeters)
             s.setSport(from, Workouts.EVERYDAY_SPORT)
             assertEquals(walk.distanceMeters, storedOnce(from) { it?.sportType == Workouts.EVERYDAY_SPORT }!!.distanceMeters)
+            // A ride has hardly a step: the phone's way stands.
+            s.saveFromHistory(from + 3600, from + 4500, Workouts.EVERYDAY_SPORT, 3_000f)
+            assertEquals(3_000f, storedOnce(from + 3600) { it != null }!!.distanceMeters)
         } finally {
             runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()) }
         }

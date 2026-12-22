@@ -36,6 +36,8 @@ class RoomWorkoutRepository(
     private val threshold: Flow<Int?> = kotlinx.coroutines.flow.flowOf(null),
     /** When you were at the gym (Halo): walking there, on a treadmill, is training. */
     private val gymVisits: Flow<List<LongRange>> = kotlinx.coroutines.flow.flowOf(emptyList()),
+    /** Where the phone was since a time (Halo), when it keeps that. */
+    private val places: suspend (from: Long) -> List<Route.Point> = { emptyList() },
 ) : WorkoutRepository {
     /**
      * Zones fall back to the app's one max-HR rule (tested value, Tanaka, strap, raised by observed peaks) when a
@@ -103,26 +105,35 @@ class RoomWorkoutRepository(
         return Summaries.bucketAverage(Summaries.heartRateSeries(dao.heartRateOnce(w.from, w.to), dao.activityOnce(w.from, w.to)), MINUTE_S)
     }
 
-    /** Everyday sport isn't offered: Halo saves it as that ([everydayWalks]). */
+    /** Everyday sport isn't offered: Halo saves it as that ([everydaySport]). */
     override fun suggestions(from: Long, now: () -> Long): Flow<List<WorkoutSuggestions.Suggestion>> =
-        stretches(from, now).map { f -> f.stretches.filterNot { EverydaySport.walked(it.start, it.end, f.steps) } }
+        stretches(from, now).map { f -> f.stretches.filterNot { EverydaySport.was(it.start, it.end, f.steps, f.places) } }
 
-    override suspend fun everydayWalks(from: Long, now: Long): List<LongRange> {
+    override suspend fun everydaySport(from: Long, now: Long): List<EverydaySport.Trip> {
         val f = stretches(from) { now }.first()
         // One still going would be saved cut short, and what is left of it perhaps not at all.
         val over = f.stretches.filter { it.end + WorkoutSuggestions.MAX_GAP_MINUTES * MINUTE_S <= f.until }
-            .filter { EverydaySport.walked(it.start, it.end, f.steps) }.map { it.start..it.end }
-        return over + dao.workoutsOnce(from, now).filter { Workouts.everydayWalk(it, f.steps) }.map { it.start..it.end }
+            .filter { EverydaySport.was(it.start, it.end, f.steps, f.places) }.map { it.start..it.end }
+        val noticed = dao.workoutsOnce(from, now).filter { Workouts.everydaySport(it, f.steps, f.places) }.map { it.start..it.end }
+        return (over + noticed).map { EverydaySport.Trip(it, EverydaySport.meters(it.first, it.last, f.places)) }
     }
 
-    /** The [stretches] with a raised pulse, the steps by minute outside the gym, and the last minute with a pulse ([until]). */
-    private class Found(val stretches: List<WorkoutSuggestions.Suggestion>, val steps: Map<Long, Int>, val until: Long)
+    /** The heart rate by minute, and the steps by minute and the phone's places outside the gym. */
+    private class Day(val series: List<Pair<Long, Int>>, val steps: Map<Long, Int>, val places: List<Route.Point>)
+
+    /** The [stretches] with a raised pulse, what tells their kind ([Day]), and the last minute with a pulse ([until]). */
+    private class Found(
+        val stretches: List<WorkoutSuggestions.Suggestion>, val steps: Map<Long, Int>, val places: List<Route.Point>, val until: Long,
+    )
 
     /** Sleep, saved workouts and stretches answered "Not a workout" never count. */
     private fun stretches(from: Long, now: () -> Long): Flow<Found> = combine(
         combine(dao.heartRate(from, Long.MAX_VALUE), dao.activity(from, Long.MAX_VALUE), gymVisits) { hr, minutes, visits ->
-            Summaries.bucketAverage(Summaries.heartRateSeries(hr, minutes), MINUTE_S) to
-                minutes.filter { m -> visits.none { m.timestamp in it } }.associate { it.timestamp to it.steps }
+            fun away(t: Long) = visits.none { t in it }
+            Day(
+                Summaries.bucketAverage(Summaries.heartRateSeries(hr, minutes), MINUTE_S),
+                minutes.filter { away(it.timestamp) }.associate { it.timestamp to it.steps }, places(from).filter { away(it.t) },
+            )
         },
         combine(
             dao.workouts(), dao.appWorkouts(), dao.dismissedWorkouts(from), SleepSource(dao).sessions(from, Long.MAX_VALUE),
@@ -131,15 +142,14 @@ class RoomWorkoutRepository(
                 dismissed.map { it.start..it.end } + sleep.map { it.start..it.end }
         },
         combine(maxHrAndZones, threshold, ::Pair),
-    ) { data, busy, basis -> Triple(data, busy, basis) }
-        .mapLatest { (data, busy, basis) ->
-            val (series, steps) = data
+    ) { day, busy, basis -> Triple(day, busy, basis) }
+        .mapLatest { (day, busy, basis) ->
             val (maxHrZones, manual) = basis
             val (maxHr, zones) = maxHrZones
             val at = now()
             val resting = dao.restingHrIn(at - 14 * 86_400L, at, java.time.ZoneId.systemDefault()).lastOrNull()?.bpm ?: 60
-            val stretches = WorkoutSuggestions.find(series, resting, maxHr, busy, zones, manual)
-            Found(stretches, steps, series.lastOrNull()?.first ?: from)
+            val stretches = WorkoutSuggestions.find(day.series, resting, maxHr, busy, zones, manual)
+            Found(stretches, day.steps, day.places, day.series.lastOrNull()?.first ?: from)
         }
 
     override fun open(start: Long): Flow<WorkoutAnalysis?> = dao.appWorkout(start).flatMapLatest { phone ->

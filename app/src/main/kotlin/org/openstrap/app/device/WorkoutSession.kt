@@ -863,7 +863,7 @@ class WorkoutSession(
      * Saves a stretch nobody started as a workout ("Save as workout", or added after the fact), built from the
      * strap's history. A stretch over a workout already saved is refused.
      */
-    fun saveFromHistory(from: Long, to: Long, sportType: Int) = editor.saveFromHistory(from, to, sportType)
+    fun saveFromHistory(from: Long, to: Long, sportType: Int, meters: Float = 0f) = editor.saveFromHistory(from, to, sportType, meters)
 
     /** Files the saved workout [start] under another sport. */
     fun setSport(start: Long, sportType: Int) = editor.setSport(start, sportType)

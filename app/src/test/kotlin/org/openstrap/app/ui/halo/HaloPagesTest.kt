@@ -179,12 +179,13 @@ class HaloPagesTest {
         shoot("coach-setup") { CoachScreen(coach, pad) {} }
         shoot("coach-today") { TodayCoach(coach, {}) }
         shoot("coach-chat", "Wie war meine Nacht?") { Box(Modifier.height(PHONE_H.dp)) { CoachChat(coach, pad, {}, {}) } }
-        shoot("settings", "Smarter Wecker", "Morgen-Tipp") { HaloScreen(halo, pad) {} }
+        shoot("settings", "Smarter Wecker", "Alltagssport per Standort", "Morgen-Tipp") { HaloScreen(halo, pad) {} }
         runBlocking {
             settings.setSmartAlarm(SmartAlarmConfig(enabled = true, days = 0b0011111))
             settings.setTimeBuzz(TimeBuzzConfig(enabled = true))
+            settings.setMoves(true)
         }
-        shoot("settings-on", "Weckzeit") { HaloScreen(halo, pad) {} }
+        shoot("settings-on", "Weckzeit", "Standort immer zulassen") { HaloScreen(halo, pad) {} }
         shoot("settings-days", tap = "Tage") { HaloScreen(halo, pad) {} }
         shoot("gym", "Training starten", "Muskeln", "Zu kurz kommt") { LiftsScreen(lifts, pad) {} }
         shoot("gym-exercise", "Bankdrücken") { LiftsExercise(lifts, "Bankdrücken", pad, {}, {}) }

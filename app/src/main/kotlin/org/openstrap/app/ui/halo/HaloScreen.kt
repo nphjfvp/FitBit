@@ -1,12 +1,9 @@
 package org.openstrap.app.ui.halo
 
-import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -58,6 +55,7 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
     val buzz by vm.timeBuzz.collectAsStateWithLifecycle()
     val threshold by vm.threshold.collectAsStateWithLifecycle()
     val gym by vm.gymPlace.collectAsStateWithLifecycle()
+    val moves by vm.moves.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     val move by vm.moveReminder.collectAsStateWithLifecycle()
     val findPhone by vm.findPhone.collectAsStateWithLifecycle()
@@ -65,9 +63,8 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
     val gesture by vm.gesture.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<HaloSheetKind?>(null) }
     val context = LocalContext.current
-    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) vm.setGymHere()
-    }
+    val setGym = rememberLocationAsk { granted -> if (granted) vm.setGymHere() }
+    val startMoves = rememberLocationAsk { granted -> vm.setMoves(granted) }
     val openAppSettings = {
         context.startActivity(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
@@ -84,10 +81,12 @@ internal fun HaloScreen(vm: HaloViewModel, contentPadding: PaddingValues, onBack
         item { TimeBuzzGroup(buzz, vm::setTimeBuzz, vm::testBuzz) { sheet = it } }
         item {
             TrainingGroup(
-                threshold, gymSet = gym != null, backgroundLocation = vm.hasBackgroundLocation,
+                threshold, gymSet = gym != null, moves, backgroundLocation = vm.hasBackgroundLocation,
                 onThreshold = { sheet = HaloSheetKind.Threshold },
-                onSetGym = { askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
-                onClearGym = vm::clearGym, onAllowAlways = openAppSettings,
+                onSetGym = setGym,
+                onClearGym = vm::clearGym,
+                onMoves = { if (it) startMoves() else vm.setMoves(false) },
+                onAllowAlways = openAppSettings,
             )
         }
         item {
@@ -164,10 +163,12 @@ private fun TimeBuzzGroup(buzz: TimeBuzzConfig, onChange: (TimeBuzzConfig) -> Un
 private fun TrainingGroup(
     threshold: Int?,
     gymSet: Boolean,
+    moves: Boolean,
     backgroundLocation: Boolean,
     onThreshold: () -> Unit,
     onSetGym: () -> Unit,
     onClearGym: () -> Unit,
+    onMoves: (Boolean) -> Unit,
     onAllowAlways: () -> Unit,
 ) {
     PageGroup(heading = stringResource(R.string.halo_training_group), footnote = stringResource(R.string.halo_training_note)) {
@@ -179,7 +180,8 @@ private fun TrainingGroup(
         } else {
             ActionRow(stringResource(R.string.halo_gym_set), onSetGym)
         }
-        if (gymSet && !backgroundLocation) {
+        SwitchRow(stringResource(R.string.halo_moves), stringResource(R.string.halo_moves_note), moves, onMoves)
+        if ((gymSet || moves) && !backgroundLocation) {
             NoteInRows(stringResource(R.string.halo_gym_background), color = MetricColors.warn)
             ActionRow(stringResource(R.string.halo_gym_allow), onAllowAlways)
         }

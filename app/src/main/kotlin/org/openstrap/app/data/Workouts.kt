@@ -490,15 +490,16 @@ object Workouts {
     /** "Activity": what the strap files movement it logged by itself under; a record, not a sport anyone starts. */
     const val GENERIC_ACTIVITY = 223
 
-    /** Walking somewhere with a raised pulse ([EverydaySport]), past every id of the strap's: Halo's own kind. */
+    /** On the way somewhere with a raised pulse ([EverydaySport]), past every id of the strap's: Halo's own kind. */
     const val EVERYDAY_SPORT = 1_000
 
     /** Whether [type] counts as a workout: not what the strap filed by itself, and not everyday sport. */
     fun isWorkout(type: Int): Boolean = type != GENERIC_ACTIVITY && type != EVERYDAY_SPORT
 
-    /** Whether the strap's record [w] is just everyday sport: noticed by itself, as movement or a walk, and walked ([steps] by minute). */
-    fun everydayWalk(w: Workout, steps: Map<Long, Int>): Boolean = w.subtype == SUBTYPE_AUTO_DETECTED &&
-        (w.sportType == GENERIC_ACTIVITY || w.sportType in SportTypes.WALKS) && EverydaySport.walked(w.start, w.end, steps)
+    /** Whether the strap's record [w] is just everyday sport: noticed by itself, as movement or a walk, and that by [EverydaySport.was]. */
+    fun everydaySport(w: Workout, steps: Map<Long, Int>, places: List<Route.Point> = emptyList()): Boolean =
+        w.subtype == SUBTYPE_AUTO_DETECTED && (w.sportType == GENERIC_ACTIVITY || w.sportType in SportTypes.WALKS) &&
+            EverydaySport.was(w.start, w.end, steps, places)
 
     private val SPORT_NAMES = mapOf(
         1 to R.string.core_workouts_sport_outdoor_run, 2 to R.string.core_workouts_sport_treadmill,

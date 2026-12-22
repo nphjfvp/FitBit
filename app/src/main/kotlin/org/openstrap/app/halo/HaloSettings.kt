@@ -55,6 +55,7 @@ class HaloSettings(context: Context) {
     private val mandarinKey = stringPreferencesKey(HaloBackup.MANDARIN)
     private val mandarinQuizKey = intPreferencesKey("mandarin_quiz")
     private val visitsKey = stringPreferencesKey("gym_visits")
+    private val movesKey = booleanPreferencesKey("moves")
     private val backupIndexKey = intPreferencesKey("backup_alarm_index")
     private val moveKey = booleanPreferencesKey("move_reminder")
     private val findPhoneKey = booleanPreferencesKey("find_phone")
@@ -288,6 +289,13 @@ class HaloSettings(context: Context) {
 
     suspend fun setGym(g: GymPlace?) {
         store.edit { if (g != null) it[gymKey] = "${g.latitude},${g.longitude}" else { it.remove(gymKey); it.remove(visitsKey) } }
+    }
+
+    /** Whether the phone keeps where it was, to tell everyday sport from a workout ([PhoneMoves]). */
+    val moves: Flow<Boolean> = read { it[movesKey] == true }
+
+    suspend fun setMoves(on: Boolean) {
+        store.edit { it[movesKey] = on }
     }
 
     /** Visits to the gym (epoch seconds), the last [VISIT_DAYS] days; an open visit ends at Long.MAX_VALUE. */

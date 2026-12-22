@@ -40,10 +40,13 @@ class RoomWorkoutRepositoryTest {
 
     @After fun tearDown() = db.close()
 
-    private fun repo(threshold: Int? = null, gym: List<LongRange> = emptyList()): RoomWorkoutRepository {
+    private fun repo(
+        threshold: Int? = null, gym: List<LongRange> = emptyList(), places: List<Route.Point> = emptyList(),
+    ): RoomWorkoutRepository {
         val p = flowOf(profile(maxHeartRate = 190))
         return RoomWorkoutRepository(
             db.healthDao(), p, MaxHeartRates(db.healthDao(), p), flowOf(HeartZones.STANDARD), flowOf(threshold), flowOf(gym),
+            { from -> places.filter { it.t >= from } },
         )
     }
 
@@ -56,9 +59,9 @@ class RoomWorkoutRepositoryTest {
         val now = home + 3600
         val repo = repo(threshold = 110)
         dao.insertActivity(minutes(home, 15, steps = 105, bpm = 125))
-        assertEquals(emptyList<LongRange>(), withTimeout(WAIT_MS) { repo.everydayWalks(from, now) })
+        assertEquals(emptyList<LongRange>(), withTimeout(WAIT_MS) { repo.everydaySport(from, now) }.map { it.range })
         dao.insertActivity(minutes(home + 900, 5, steps = 0, bpm = 75))
-        assertEquals(listOf(home..home + 900), withTimeout(WAIT_MS) { repo.everydayWalks(from, now) })
+        assertEquals(listOf(home..home + 900), withTimeout(WAIT_MS) { repo.everydaySport(from, now) }.map { it.range })
         assertEquals(emptyList<Any>(), withTimeout(WAIT_MS) { repo.suggestions(from) { now }.first() })
     }
 
@@ -73,8 +76,31 @@ class RoomWorkoutRepositoryTest {
                 minutes(weights, 40, steps = 12, bpm = 125) + minutes(weights + 2400, 5, steps = 0, bpm = 75),
         )
         val repo = repo(threshold = 110, gym = listOf(treadmill - 600..treadmill + 1200))
-        assertEquals(emptyList<LongRange>(), withTimeout(WAIT_MS) { repo.everydayWalks(from, now) })
+        assertEquals(emptyList<LongRange>(), withTimeout(WAIT_MS) { repo.everydaySport(from, now) }.map { it.range })
         assertEquals(listOf(weights, treadmill), withTimeout(WAIT_MS) { repo.suggestions(from) { now }.first() }.map { it.start })
+    }
+
+    @Test fun `where the phone was tells a ride from steps on the spot`() = runBlocking {
+        val dao = db.healthDao()
+        val ride = start / 60 * 60
+        val treadmill = ride + 7200
+        val from = ride - 3600
+        val now = treadmill + 7200
+        dao.insertActivity(
+            minutes(ride, 15, steps = 0, bpm = 125) + minutes(ride + 900, 5, steps = 0, bpm = 75) +
+                minutes(treadmill, 15, steps = 105, bpm = 125) + minutes(treadmill + 900, 5, steps = 0, bpm = 75),
+        )
+        // Every three minutes 0.007 degrees, about 780 m, further north; then in one place.
+        val places = List(6) { Route.Point(ride + it * 180L, 48.1 + it * 0.007, 11.5, 30f) } +
+            List(6) { Route.Point(treadmill + it * 180L, 48.135, 11.5, 30f) }
+        val repo = repo(threshold = 110, places = places)
+        val trip = withTimeout(WAIT_MS) { repo.everydaySport(from, now) }.single()
+        assertEquals(ride..ride + 900, trip.range)
+        assertEquals(3_890f, trip.meters, 50f)
+        assertEquals(listOf(treadmill), withTimeout(WAIT_MS) { repo.suggestions(from) { now }.first() }.map { it.start })
+        // Places at the gym say nothing, and without them the steps decide.
+        val atTheGym = repo(threshold = 110, gym = listOf(ride - 60..ride + 960), places = places)
+        assertEquals(emptyList<Any>(), withTimeout(WAIT_MS) { atTheGym.everydaySport(from, now) })
     }
 
     @Test fun `what the strap noticed by itself is judged by its steps, what you started is not`() = runBlocking {
@@ -92,7 +118,7 @@ class RoomWorkoutRepositoryTest {
         dao.insertActivity(
             minutes(walk, 20, steps = 100, bpm = 90) + minutes(weights, 40, steps = 12, bpm = 90) + minutes(started, 20, steps = 100, bpm = 90),
         )
-        assertEquals(listOf(walk..walk + 1200), withTimeout(WAIT_MS) { repo().everydayWalks(walk - 3600, walk + 20_000) })
+        assertEquals(listOf(walk..walk + 1200), withTimeout(WAIT_MS) { repo().everydaySport(walk - 3600, walk + 20_000) }.map { it.range })
     }
 
     @Test fun `everyday sport keeps its calories and is no training`() = runBlocking {

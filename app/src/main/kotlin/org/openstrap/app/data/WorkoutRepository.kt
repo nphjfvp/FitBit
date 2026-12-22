@@ -31,8 +31,8 @@ interface WorkoutRepository {
     /** Workouts nobody started ([WorkoutSuggestions]) since [from], with [now] read afresh each time. */
     fun suggestions(from: Long, now: () -> Long): Flow<List<WorkoutSuggestions.Suggestion>>
 
-    /** What was only everyday sport ([EverydaySport]) since [from] and is over by [now], from first to last second. */
-    suspend fun everydayWalks(from: Long, now: Long): List<LongRange>
+    /** What was only everyday sport ([EverydaySport]) since [from] and is over by [now]. */
+    suspend fun everydaySport(from: Long, now: Long): List<EverydaySport.Trip>
 
     /** [date]'s heart rate a minute at a time, for adding a workout after the fact. */
     suspend fun dayMinuteHeartRate(date: LocalDate): List<Pair<Long, Int>>

@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.halo
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -151,3 +154,12 @@ private val WEEKDAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, d.M.
 
 /** A day as "Samstag, 13.12.", with its year once that isn't [today]'s. */
 internal fun dayText(date: LocalDate, today: LocalDate): String = date.format(if (date.year == today.year) WEEKDAY else DAY)
+
+/** Asks for the precise location. Since Android 12 the system ignores that without the rough one beside it. */
+@Composable
+internal fun rememberLocationAsk(onAnswer: (granted: Boolean) -> Unit): () -> Unit {
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        onAnswer(it[Manifest.permission.ACCESS_FINE_LOCATION] == true)
+    }
+    return { ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+}
