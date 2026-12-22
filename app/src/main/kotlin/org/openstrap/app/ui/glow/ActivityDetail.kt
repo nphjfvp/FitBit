@@ -990,7 +990,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val days = WeekStory.days(
         week, stepsByDay,
         later.active + ctx.r?.activity?.byDay.orEmpty().mapValues { it.value.equivalent },
-        ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.app.data.Workouts.GENERIC_ACTIVITY }
+        ctx.workouts.filter { dayOf(it) in start..end && org.openstrap.app.data.Workouts.isWorkout(it.workout.sportType) }
             .sortedBy { it.workout.start }.groupBy(::dayOf).mapValues { (_, v) -> v.map { it.sportName } },
         later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap(),
     )
@@ -1004,7 +1004,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     // Workouts go back as far as the app keeps them; the week before counts only once the app has a workout before it.
     val before = start.minusDays(7)
     val workoutsBefore = if (ctx.workouts.any { dayOf(it) < start }) ctx.workouts.count {
-        dayOf(it) in before..start.minusDays(1) && it.workout.sportType != org.openstrap.app.data.Workouts.GENERIC_ACTIVITY
+        dayOf(it) in before..start.minusDays(1) && org.openstrap.app.data.Workouts.isWorkout(it.workout.sportType)
     } else null
     val headline = when {
         totals.stepsADay != null -> DetailHeadline(Units.count(totals.stepsADay, Units.DOT_LOCALE), WeekStory.label(whole), change)

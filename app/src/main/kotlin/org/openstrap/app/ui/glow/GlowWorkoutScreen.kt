@@ -23,6 +23,7 @@ import org.openstrap.app.presentation.Ranges
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -95,6 +96,7 @@ fun GlowWorkoutDetailScreen(
     onDelete: () -> Unit,
     onTrim: (from: Long, to: Long) -> Unit = { _, _ -> },
     onUndoTrim: () -> Unit = {},
+    onChangeSport: (sportType: Int) -> Unit = {},
     /** Your BMR a minute, for a strap workout's active kcal; null without a profile. */
     bmrPerMinute: Float? = null,
     /** The active kcal of the workout's day, for In your day, and the way to that day's Calories. */
@@ -105,7 +107,7 @@ fun GlowWorkoutDetailScreen(
     // A workout recorded on the phone opens as its summary did, per kind (workouts spec 2.8), with a back arrow.
     if (a?.fromPhone == true && summary != null) {
         PastSummary(
-            summary, workouts, contentPadding, onBack, onDelete, onTrim, onUndoTrim, dayActiveKcal, onOpenDay,
+            summary, workouts, contentPadding, onBack, onDelete, onTrim, onUndoTrim, onChangeSport, dayActiveKcal, onOpenDay,
             foundTag = !a.startedByYou,
         )
         return
@@ -184,6 +186,7 @@ private fun PastSummary(
     onDelete: () -> Unit,
     onTrim: (from: Long, to: Long) -> Unit,
     onUndoTrim: () -> Unit,
+    onChangeSport: (sportType: Int) -> Unit,
     dayActiveKcal: Float?,
     onOpenDay: (() -> Unit)?,
     foundTag: Boolean,
@@ -200,12 +203,21 @@ private fun PastSummary(
     // Share opens the share screen in the page's place, as after the workout (board HaloPastWorkout); close comes back.
     var sharing by rememberSaveable { mutableStateOf(false) }
     val shareHero = remember(family, summary, usual) { summaryHero(family, summary, usual) }
-    if (sharing) {
+    var changing by rememberSaveable { mutableStateOf(false) }
+    if (sharing || changing) {
         // Full screen over the tabs: just the navigation bar, not the tab page's room for the header and the hidden bar.
-        WorkoutShareScreen(
-            summary, shareHero, emptyList(), emptyList(),
-            androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues(), onClose = { sharing = false },
-        )
+        val insets = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues()
+        if (sharing) {
+            WorkoutShareScreen(summary, shareHero, emptyList(), emptyList(), insets, onClose = { sharing = false })
+        } else {
+            BackHandler { changing = false }
+            // Everyday sport can't be started, so the picker has it only here and for a stretch just noticed.
+            val recent = remember(workouts) { Workouts.recentSports(workouts.filter { it.startedByYou }.map { it.workout.sportType }) }
+            SportPicker(
+                w.sportType, listOf(Workouts.EVERYDAY_SPORT) + recent, insets,
+                onPick = { changing = false; onChangeSport(it) }, onBack = { changing = false },
+            )
+        }
         return
     }
     val routeMap = routeMapModel()
@@ -261,6 +273,12 @@ private fun PastSummary(
                         WorkoutLoadCard(a, usual, drop = drop, onInfo = { info = true })
                     }
                     if (family != Workouts.Family.Distance && family != Workouts.Family.Strength) SplitsList(summary, liveRoute = emptyList())
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        HaloButton(
+                            stringResource(R.string.glow_choose_change_title), { changing = true },
+                            variant = HaloButtonVariant.Secondary, size = HaloButtonSize.Card,
+                        )
+                    }
                     DeleteWorkout(stringResource(R.string.glow_workout_delete_phone), onDelete)
                 }
             }

@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.openstrap.app.ble.BleScanner
 import org.openstrap.app.data.HealthRepository
@@ -93,6 +94,7 @@ class AppContainer(val app: Application) {
     val workouts: org.openstrap.app.data.WorkoutRepository =
         org.openstrap.app.data.RoomWorkoutRepository(
             database.healthDao(), settings.profile, maxHeartRates, settings.heartZones, haloSettings.workoutThreshold,
+            haloSettings.gymVisits.map { org.openstrap.app.halo.GymVisits.capped(it, System.currentTimeMillis() / 1000) },
         )
 
     init {
@@ -127,6 +129,7 @@ class AppContainer(val app: Application) {
 
     val halo = org.openstrap.app.halo.HaloScheduler(app, haloSettings, strap, database.healthDao(), workout, appScope)
     val gym = org.openstrap.app.halo.GymTracker(app, haloSettings, strap, database.healthDao(), workout, maxHeartRates, appScope)
+    val everyday = org.openstrap.app.halo.EverydayWalks(strap, workouts, workout, appScope)
     val morning = org.openstrap.app.halo.MorningAdvice(
         app, haloSettings, strap,
         recovery = { day -> org.openstrap.app.data.RecoveryEngine(database.healthDao()).compute(day, settings.profile.first()) },
@@ -172,6 +175,7 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         // Halo's smart alarm and time buzz: their alarms are gone after a reboot or an update, so they're set on each start.
         container.halo.start()
         container.gym.start()
+        container.everyday.start()
         container.morning.start()
         container.mandarin.start()
         container.phoneRinger.start()

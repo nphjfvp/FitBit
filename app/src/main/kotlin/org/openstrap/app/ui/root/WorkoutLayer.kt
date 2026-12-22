@@ -183,7 +183,8 @@ internal fun SaveStretchHost(nav: AppNavState, container: AppContainer, workouts
                 nav.setSavingStretch(null)
             },
             onBack = { nav.setSavingStretch(null) },
-            recentSports = recent, sides = sides,
+            // A ride to work has no steps to be told by, so it is filed as everyday sport by hand.
+            recentSports = listOf(Workouts.EVERYDAY_SPORT) + recent, sides = sides,
         )
     }
 }

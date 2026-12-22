@@ -5,7 +5,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.openstrap.app.data.Activity
 import org.openstrap.app.data.Route
+import org.openstrap.app.data.SportTypes
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.AppWorkout
@@ -18,8 +20,8 @@ import org.openstrap.app.data.settings.SettingsStore
  * under [WorkoutSession]'s [lock], so it can't interleave with the end of a recording. Their days' calories rows follow
  * every change ([refreshDays]), and [onSaved] tells auto sync.
  */
-// Built once, by WorkoutSession, from what that was built with.
-@Suppress("LongParameterList")
+// Built once, by WorkoutSession, from what that was built with. Each function is one change to a saved workout, or a step of one.
+@Suppress("LongParameterList", "TooManyFunctions")
 internal class SavedWorkoutEditor(
     private val dao: HealthDao,
     private val settings: SettingsStore,
@@ -63,14 +65,28 @@ internal class SavedWorkoutEditor(
         scope.launch {
             lock.withLock {
                 if (to - from < MIN_LENGTH_S || dao.appWorkoutsOnce(from, to).isNotEmpty()) return@withLock
-                val w = AppWorkout(
-                    start = from, end = to, sportType = sportType, source = AppWorkout.SOURCE_SUGGESTED, endReason = AppWorkout.END_USER,
+                val w = withSteps(
+                    AppWorkout(from, to, sportType, source = AppWorkout.SOURCE_SUGGESTED, endReason = AppWorkout.END_USER),
                 )
                 dao.upsertAppWorkout(w)
                 WorkoutGapFill(dao) { settings.profile.first() }.fill(w)
                 refreshDays(from, to)
                 onSaved(w.start)
             }
+        }
+    }
+
+    /** Files a saved workout under another sport: everyday sport that was a workout after all, or the other way round. */
+    fun setSport(start: Long, sportType: Int) = editSaved(start) { withSteps(it.copy(sportType = sportType)) }
+
+    /** [w] with its distance from the strap's steps when it was done on foot and has none, and without one when it wasn't. */
+    private suspend fun withSteps(w: AppWorkout): AppWorkout = when {
+        w.sportType !in SportTypes.ON_FOOT -> if (w.distanceFromSteps) w.copy(distanceMeters = null, distanceFromSteps = false) else w
+        w.distanceMeters != null -> w
+        else -> {
+            val minutes = dao.activityOnce(w.from, (w.end ?: w.from) - 1).map { Activity.Minute(it.timestamp, it.steps, null) }
+            val metres = Activity.distanceMeters(minutes, settings.profile.first().heightCm)?.takeIf { it > 0 }
+            w.copy(distanceMeters = metres, distanceFromSteps = metres != null)
         }
     }
 
@@ -94,7 +110,7 @@ internal class SavedWorkoutEditor(
         )
     }
 
-    private fun editSaved(start: Long, change: (AppWorkout) -> AppWorkout) {
+    private fun editSaved(start: Long, change: suspend (AppWorkout) -> AppWorkout) {
         scope.launch {
             lock.withLock {
                 val w = catching { dao.appWorkoutOnce(start) }.getOrNull()?.takeIf { it.end != null } ?: return@withLock

@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Moment
+import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 
 /**
@@ -71,7 +72,7 @@ private enum class ShortSport(
 @Suppress("MagicNumber")
 private fun shortSport(sportType: Int): ShortSport? = when (sportType) {
     1, 2, 11 -> ShortSport.Run
-    3, 40, 215 -> ShortSport.Walk
+    3, 40, 215, Workouts.EVERYDAY_SPORT -> ShortSport.Walk
     4, 8, 143 -> ShortSport.Ride
     6, 7 -> ShortSport.Swim
     15, 224 -> ShortSport.Hike

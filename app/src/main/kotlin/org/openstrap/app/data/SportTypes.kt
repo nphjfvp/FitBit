@@ -30,7 +30,7 @@ object SportTypes {
     val RUNS: Set<Int> = setOf(OUTDOOR_RUN, TREADMILL, TRAIL_RUN)
 
     /** Everything done on foot, where steps can stand in for distance. */
-    val ON_FOOT: Set<Int> = RUNS + setOf(WALK, HIKING, INDOOR_WALK, DOG_WALKING, MOUNTAIN_HIKE, RUCKING)
+    val ON_FOOT: Set<Int> = RUNS + setOf(WALK, HIKING, INDOOR_WALK, DOG_WALKING, MOUNTAIN_HIKE, RUCKING, Workouts.EVERYDAY_SPORT)
 
     /** On foot but not running: walks, hikes and rucking, where distance alone says it. */
     val WALKS: Set<Int> = ON_FOOT - RUNS

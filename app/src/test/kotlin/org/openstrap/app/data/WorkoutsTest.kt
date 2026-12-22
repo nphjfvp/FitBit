@@ -179,4 +179,14 @@ class WorkoutsTest {
         val unknown = short.copy(ownRecoveryMinutes = null)
         assertEquals(unknown, Workouts.recoverySource(listOf(unknown, long)))
     }
+
+    @Test
+    fun everydaySportIsNoWorkoutAndDoesNotTurnTheDay() {
+        assertEquals(listOf(true, false, false), listOf(1, Workouts.GENERIC_ACTIVITY, Workouts.EVERYDAY_SPORT).map(Workouts::isWorkout))
+        assertNull(Workouts.startable(Workouts.EVERYDAY_SPORT))
+        val run = Workouts.analyse(workout(), hr, emptyList(), 190, HeartZones.STANDARD)
+        val later = workout().copy(start = start + 9_000, end = start + 9_900, sportType = Workouts.EVERYDAY_SPORT)
+        val walk = Workouts.analyse(later, emptyList(), emptyList(), 190, HeartZones.STANDARD)
+        assertEquals(run, Workouts.last(listOf(run, walk)))
+    }
 }

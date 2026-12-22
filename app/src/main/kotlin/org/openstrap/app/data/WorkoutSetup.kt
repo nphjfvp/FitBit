@@ -116,7 +116,7 @@ object WorkoutSetup {
      * recent ones, and a new user's Run, Walk and Strength. Sports count by tile, so a treadmill is a run.
      */
     fun choose(started: List<Pair<Int, Long>>, now: Long): ChooseSports {
-        val mine = started.filter { it.first != Workouts.GENERIC_ACTIVITY }.map { Workouts.tileType(it.first) to it.second }
+        val mine = started.filter { Workouts.isWorkout(it.first) }.map { Workouts.tileType(it.first) to it.second }
         val usual = mine.filter { it.second >= now - USUAL_DAYS * 86_400L }.groupBy { it.first }
             .maxWithOrNull(compareBy<Map.Entry<Int, List<Pair<Int, Long>>>> { it.value.size }.thenBy { e -> e.value.maxOf { it.second } })
             ?.key

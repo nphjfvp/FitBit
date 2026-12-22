@@ -66,7 +66,7 @@ data class WorkoutAnalysis(
     /** The strap recognised this workout by itself rather than being started on it (codemap 05 §8). */
     val autoDetected: Boolean get() = !fromPhone && workout.subtype == Workouts.SUBTYPE_AUTO_DETECTED
     /** You started it, on the phone or the strap: not one the strap noticed or filed as "Activity" by itself. */
-    val startedByYou: Boolean get() = !autoDetected && workout.sportType != Workouts.GENERIC_ACTIVITY
+    val startedByYou: Boolean get() = !autoDetected && Workouts.isWorkout(workout.sportType)
 }
 
 object Workouts {
@@ -188,6 +188,10 @@ object Workouts {
         return (strap + phoneRows).sortedByDescending { it.workout.start }
     }
 
+    /** The workout that ended last, for Today's look after one: everyday sport doesn't turn the day to it. */
+    fun last(workouts: List<WorkoutAnalysis>): WorkoutAnalysis? =
+        workouts.filter { it.workout.sportType != EVERYDAY_SPORT }.maxByOrNull { it.end }
+
     /** The sport effect shown with [w]: the first that ends after its start, within [EFFECT_WINDOW_S]. */
     fun effectOf(w: Workout, effects: List<SportEffectRow>): SportEffectRow? =
         effects.filter { it.end > w.start && it.end <= w.start + EFFECT_WINDOW_S }.minByOrNull { it.end }
@@ -283,7 +287,7 @@ object Workouts {
      * strap's id for it ([STRAP_IDS]). Null for one not offered ([NOT_ON_STRAP]) or the strap's own "Activity".
      */
     fun startable(type: Int): Int? {
-        if (type == GENERIC_ACTIVITY || type !in SPORT_NAMES) return null
+        if (!isWorkout(type) || type !in SPORT_NAMES) return null
         return (STRAP_IDS[type] ?: type).takeIf { it !in NOT_ON_STRAP || it in INDOOR_SIDES_OFF_STRAP }
     }
 
@@ -302,7 +306,7 @@ object Workouts {
      * each is another one under a second name, the strap's own generic "Activity", or an id replaced by the strap's
      * ([STRAP_IDS]).
      */
-    val HIDDEN = setOf(143, 40, 224, 55, 10, 57, 58, 51, 109, 24, 226, 16, 223, 215, 18, 204, 205)
+    val HIDDEN = setOf(143, 40, 224, 55, 10, 57, 58, 51, 109, 24, 226, 16, 223, 215, 18, 204, 205, EVERYDAY_SPORT)
 
     /**
      * A sport offered once with an outdoor and an indoor kind (spec 6.3): Ready's switch picks one, and the workout is
@@ -452,7 +456,7 @@ object Workouts {
     enum class Family { Distance, IndoorCardio, Strength, Intervals, MindBody, Games }
 
     /** The outdoor sides and sports done outdoors, with GPS: runs, walks, hikes, rides, skiing. */
-    private val DISTANCE = setOf(1, 3, 4, 11, 12, 15, 215, 224, 225)
+    private val DISTANCE = setOf(1, 3, 4, 11, 12, 15, 215, 224, 225, EVERYDAY_SPORT)
 
     /** Machines and indoor sides, and the open sports whose live screen is the heart rate. */
     private val INDOOR_CARDIO = setOf(2, 5, 8, 9, 16, 21, 23, 40, 51, 57, 58, 76, 97, 108, 109, 130, 143, GENERIC_ACTIVITY)
@@ -486,6 +490,16 @@ object Workouts {
     /** "Activity": what the strap files movement it logged by itself under; a record, not a sport anyone starts. */
     const val GENERIC_ACTIVITY = 223
 
+    /** Walking somewhere with a raised pulse ([EverydaySport]), past every id of the strap's: Halo's own kind. */
+    const val EVERYDAY_SPORT = 1_000
+
+    /** Whether [type] counts as a workout: not what the strap filed by itself, and not everyday sport. */
+    fun isWorkout(type: Int): Boolean = type != GENERIC_ACTIVITY && type != EVERYDAY_SPORT
+
+    /** Whether the strap's record [w] is just everyday sport: noticed by itself, as movement or a walk, and walked ([steps] by minute). */
+    fun everydayWalk(w: Workout, steps: Map<Long, Int>): Boolean = w.subtype == SUBTYPE_AUTO_DETECTED &&
+        (w.sportType == GENERIC_ACTIVITY || w.sportType in SportTypes.WALKS) && EverydaySport.walked(w.start, w.end, steps)
+
     private val SPORT_NAMES = mapOf(
         1 to R.string.core_workouts_sport_outdoor_run, 2 to R.string.core_workouts_sport_treadmill,
         3 to R.string.core_workouts_sport_walk, 4 to R.string.core_workouts_sport_outdoor_cycling,
@@ -514,5 +528,6 @@ object Workouts {
         215 to R.string.core_workouts_sport_dog_walking, 222 to R.string.core_workouts_sport_hyrox_training,
         223 to R.string.core_workouts_sport_activity, 224 to R.string.core_workouts_sport_mountain_hike,
         225 to R.string.core_workouts_sport_rucking, 226 to R.string.core_workouts_sport_hybrid_training,
+        EVERYDAY_SPORT to R.string.halo_everyday,
     )
 }

@@ -169,7 +169,7 @@ class HealthConnectExporter(
         when (sport) {
             1, 11 -> EXERCISE_TYPE_RUNNING
             2 -> EXERCISE_TYPE_RUNNING_TREADMILL
-            3, 40, 215 -> EXERCISE_TYPE_WALKING
+            3, 40, 215, org.openstrap.app.data.Workouts.EVERYDAY_SPORT -> EXERCISE_TYPE_WALKING
             15, 224, 225 -> EXERCISE_TYPE_HIKING
             4 -> EXERCISE_TYPE_BIKING
             8, 143 -> EXERCISE_TYPE_BIKING_STATIONARY

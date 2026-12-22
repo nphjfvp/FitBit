@@ -200,8 +200,9 @@ class WidgetSnapshot(
      */
     private suspend fun momentInputs(w: RecentWorkouts, span: List<SleepSession>?, today: LocalDate, t: Long, zone: ZoneId): MomentInputs {
         val starts = w.strap.filter(::startedByYou).map { it.start } +
-            w.phone.filter { it.sportType != Workouts.GENERIC_ACTIVITY }.map { it.start }
-        val lastEnd = (w.strap.map { it.end } + w.phone.mapNotNull { it.end }).filter { it <= t }.maxOrNull()
+            w.phone.filter { Workouts.isWorkout(it.sportType) }.map { it.start }
+        val phoneEnds = w.phone.filter { it.sportType != Workouts.EVERYDAY_SPORT }.mapNotNull { it.end }
+        val lastEnd = (w.strap.map { it.end } + phoneEnds).filter { it <= t }.maxOrNull()
         // Today's main sleep, as Today picks it.
         val night = SleepHistory.endingOn(today, zone)
         val sessions = span ?: health.sleep.sessionsOnce(night.from, night.to)
@@ -296,15 +297,15 @@ class WidgetSnapshot(
             }
         }
         val yours = w.strap.filter(::startedByYou).map { it.sportType to it.start } +
-            w.phone.filter { it.sportType != Workouts.GENERIC_ACTIVITY }.map { it.sportType to it.start }
+            w.phone.filter { Workouts.isWorkout(it.sportType) }.map { it.sportType to it.start }
         val all = w.strap.map { it.sportType to it.start } + w.phone.map { it.sportType to it.start }
-        val usual = usualSport(yours) ?: usualSport(all.filter { it.first != Workouts.GENERIC_ACTIVITY }) ?: Workouts.DEFAULT_SPORTS.first()
+        val usual = usualSport(yours) ?: usualSport(all.filter { Workouts.isWorkout(it.first) }) ?: Workouts.DEFAULT_SPORTS.first()
         val ended = w.strap.map { MomentWorkout(it.sportType, it.end) } +
-            w.phone.mapNotNull { p -> p.end?.let { MomentWorkout(p.sportType, it) } }
+            w.phone.filter { it.sportType != Workouts.EVERYDAY_SPORT }.mapNotNull { p -> p.end?.let { MomentWorkout(p.sportType, it) } }
         val last = ended.filter { it.end <= t }.maxByOrNull { it.end }
         val day = DayWindow.of(today, zone)
         val dayWorkouts = (w.strap.map { it.start to it.sportType } + w.phone.map { it.start to it.sportType })
-            .filter { (start, sport) -> start in day.from..day.to && sport != Workouts.GENERIC_ACTIVITY }
+            .filter { (start, sport) -> start in day.from..day.to && Workouts.isWorkout(sport) }
             .sortedBy { it.first }.map { it.second }
         val recording = (workoutState() as? WorkoutState.Recording)?.let { MomentRecordingInput(it.workout.sportType, it.workout.start) }
         val minutes = stepsDay?.minutes.orEmpty()
@@ -372,6 +373,6 @@ private fun bedtimeNeeded(kinds: Set<WidgetKind>, rec: RecoveryResult?): Boolean
     WidgetKind.Steps in kinds || WidgetKind.Start in kinds || (WidgetKind.Moment in kinds && rec?.usualBedtime == null)
 
 /** You started it: not one the strap noticed or filed as "Activity" by itself (WorkoutAnalysis.startedByYou). */
-private fun startedByYou(w: Workout) = w.subtype != Workouts.SUBTYPE_AUTO_DETECTED && w.sportType != Workouts.GENERIC_ACTIVITY
+private fun startedByYou(w: Workout) = w.subtype != Workouts.SUBTYPE_AUTO_DETECTED && Workouts.isWorkout(w.sportType)
 
 private fun logUnread(what: String, e: Throwable) = Log.w(WIDGET_TAG, "widgets: $what not read: $e")

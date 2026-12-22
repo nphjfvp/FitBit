@@ -43,6 +43,7 @@ import kotlin.math.roundToInt
 import org.openstrap.app.data.Activity
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.EverydaySport
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.ui.dashboard.ActivityCard
 import org.openstrap.app.presentation.ActivityCopy
@@ -552,7 +553,7 @@ private fun DayFactsList(
  * under day headers ("Today", "Yesterday", "Wed 21 Oct") rather than each saying its date.
  */
 @Composable
-private fun WorkoutsList(
+internal fun WorkoutsList(
     date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion?,
     onOpen: (Long) -> Unit, onAll: () -> Unit, onAdd: () -> Unit, onSave: () -> Unit, onDismiss: () -> Unit,
 ) {
@@ -564,11 +565,17 @@ private fun WorkoutsList(
     val shown = today + before.take((LISTED_WORKOUTS - today.size).coerceAtLeast(0))
     // From every workout (newest first), so a row glows the same here and in All workouts.
     val usual = remember(workouts) { Workouts.usualLoad(workouts.map { it.workout.trainingLoad }) }
-    val note = if (today.isNotEmpty()) pluralStringResource(R.plurals.glow_activity_this_day, today.size, today.size) else null
+    val counted = today.count { Workouts.isWorkout(it.workout.sportType) }
+    val note = if (counted > 0) pluralStringResource(R.plurals.glow_activity_this_day, counted, counted) else null
+    val week = remember(workouts, date) {
+        val walks = workouts.filter { it.workout.sportType == Workouts.EVERYDAY_SPORT }.map { it.shownStart to it.activeSeconds }
+        EverydaySport.week(walks, date.plusDays(1).atStartOfDay(zone).toEpochSecond())
+    }
     ListPanel(title = stringResource(R.string.glow_activity_workouts), note = note) {
         var first = true
         fun divider() = !first.also { first = false }
         suggestion?.let { SuggestionRow(it, onSave, onDismiss, divider()) }
+        if (week.times > 0) EverydayRow(week, divider())
         if (shown.isEmpty()) MetricRow(
             stringResource(R.string.glow_activity_no_workouts), MetricColors.heart, null,
             stringResource(R.string.glow_activity_no_workouts_note), dash = false, divider = divider(),
@@ -619,6 +626,18 @@ internal fun WorkoutRow(a: WorkoutAnalysis, usual: Float?, divider: Boolean, onC
         below = { ZoneBar(a.zoneSeconds, ZONE_COLORS, Modifier.fillMaxWidth(), height = Space.S4) },
         trail = { RowTrail.Chevron() },
         onClick = onClick, divider = divider,
+    )
+}
+
+/** Everyday sport over seven days, said as the good thing it is, though it isn't a workout. */
+@Composable
+private fun EverydayRow(week: EverydaySport.Week, divider: Boolean) {
+    val more = week.minutes - week.before
+    MetricRow(
+        stringResource(R.string.halo_everyday), MetricColors.steps, Units.duration(week.minutes * SECONDS_PER_MINUTE),
+        if (week.before > 0 && more > 0) stringResource(R.string.halo_everyday_more, week.times, more)
+        else stringResource(R.string.halo_everyday_week, week.times),
+        icon = SportIcons.Walk, divider = divider,
     )
 }
 

@@ -56,7 +56,12 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
             vo2max = if (points == null) w.vo2max else r.vo2max, anaerobicTrainingEffect = null, effectFromStrap = false,
             ownRecoveryMinutes = r.ownRecoveryMinutes,
         )
-        return strapEffect(modelled) ?: modelled
+        // Everyday sport is no training: with a Load it would pull down your usual workout and ask for recovery.
+        return if (w.sportType == Workouts.EVERYDAY_SPORT) {
+            modelled.copy(epoc = null, aerobicTrainingEffect = null, recoveryMinutes = null, ownRecoveryMinutes = null, vo2max = null)
+        } else {
+            strapEffect(modelled) ?: modelled
+        }
     }
 
     /**
@@ -66,7 +71,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
      * the workout, hence [takeStrapEffects].
      */
     suspend fun strapEffect(w: AppWorkout): AppWorkout? {
-        val end = w.end ?: return null
+        val end = w.end?.takeIf { w.sportType != Workouts.EVERYDAY_SPORT } ?: return null
         val s = dao.workoutsOnce(w.from, end).firstOrNull { Workouts.strapCovers(it.start..it.end, w.from..end) } ?: return null
         return WorkoutRecorder.withStrapRecord(w, s, Workouts.effectOf(s, dao.sportEffectsOnce(s.start, s.start + Workouts.EFFECT_WINDOW_S)))
     }

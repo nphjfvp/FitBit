@@ -468,4 +468,7 @@
     <string name="halo_mandarin_channel">Mandarin-Lernzeit</string>
     <string name="halo_mandarin_quiz_channel">Mandarin-Quiz</string>
     <string name="halo_search_mandarin">Mandarin, Chinesisch, Sprache, lernen, Vokabeln, Quiz, Aussprache, Pinyin, chinese</string>
+    <string name="halo_everyday">Alltagssport</string>
+    <string name="halo_everyday_week">%1$d Mal in 7 Tagen, zählt als aktive Zeit</string>
+    <string name="halo_everyday_more">%1$d Mal in 7 Tagen, %2$d min mehr als davor</string>
 </resources>

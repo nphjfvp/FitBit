@@ -212,7 +212,7 @@ fun GlowTodayScreen(
     val isToday = state.date == now.atZone(zone).toLocalDate()
     org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
     val rec = recovery
-    val lastWorkout = workouts.maxByOrNull { it.end }
+    val lastWorkout = Workouts.last(workouts)
     val ctx = TodayContext(
         state, rec, liveHeartRate, workouts, lastWorkout, isToday, now.epochSecond, zone, moment,
         restingRange = rememberNormal(Metric.RestingHr, state.date, history),
@@ -426,7 +426,7 @@ private data class TodayContext(
 
     /** The day's workouts you'd call workouts, oldest first: the strap's own "Activity" records aren't. */
     val dayWorkouts: List<WorkoutAnalysis>
-        get() = workouts.filter { it.workout.start in state.dayStart..state.dayEnd && it.workout.sportType != Workouts.GENERIC_ACTIVITY }
+        get() = workouts.filter { it.workout.start in state.dayStart..state.dayEnd && Workouts.isWorkout(it.workout.sportType) }
             .sortedBy { it.workout.start }
 
     /** The evening and night, when Charge waits for sleep to fill it back. */

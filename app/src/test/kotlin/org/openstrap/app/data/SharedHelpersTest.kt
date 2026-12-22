@@ -146,7 +146,7 @@ class SharedHelpersTest {
     fun sportSetsAreTheOnesTheyReplace() {
         assertEquals(setOf(1, 2, 11), SportTypes.RUNS)
         assertEquals(setOf(24, 50, 52, 222, 226), SportTypes.STRENGTH)
-        assertEquals(setOf(3, 15, 40, 215, 224, 225), SportTypes.WALKS)
+        assertEquals(setOf(3, 15, 40, 215, 224, 225, Workouts.EVERYDAY_SPORT), SportTypes.WALKS)
         assertTrue(SportTypes.HIKES.all { it in SportTypes.WALKS })
     }
 

@@ -18,6 +18,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.WorkoutHeartRate
@@ -33,6 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * A past phone workout's trim lives on its heart rate card (the user's choice, 2026-11-04): Trim in the title row opens
  * the trimmer in a sheet, Save trims and closes it, and a trimmed workout says so on the card with Undo as a button.
+ * Its sport is changed on the same page.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h2400dp")
@@ -55,13 +57,15 @@ class WorkoutTrimCardTest {
         )
     }
 
-    private fun show(s: PhoneSummary, onTrim: (Long, Long) -> Unit = { _, _ -> }, onUndo: () -> Unit = {}) {
+    private fun show(
+        s: PhoneSummary, onTrim: (Long, Long) -> Unit = { _, _ -> }, onUndo: () -> Unit = {}, onChangeSport: (Int) -> Unit = {},
+    ) {
         val host = GlassHost()
         compose.compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host) {
                 GlowWorkoutDetailScreen(
                     s.analysis, s, listOf(s.analysis), null, PaddingValues(),
-                    onBack = {}, onDelete = {}, onTrim = onTrim, onUndoTrim = onUndo,
+                    onBack = {}, onDelete = {}, onTrim = onTrim, onUndoTrim = onUndo, onChangeSport = onChangeSport,
                 )
                 // The sheet draws in the app's overlay, whose blur isn't needed to tap it.
                 host.layers.forEach { layer -> key(layer) { layer.content.value() } }
@@ -92,6 +96,16 @@ class WorkoutTrimCardTest {
         undo.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         undo.performScrollTo().performClick()
         assertTrue(undone)
+    }
+
+    @Test fun `Change sport files the workout under the picked one, everyday sport first`() {
+        var picked: Int? = null
+        show(summary(), onChangeSport = { picked = it })
+        compose.compose.onNodeWithText("Change sport").performScrollTo().performClick()
+        compose.compose.onNodeWithText("Alltagssport").performClick()
+        assertEquals(Workouts.EVERYDAY_SPORT, picked)
+        // Back on the workout's page.
+        compose.compose.onNodeWithText("Trim").assertExists()
     }
 
     private companion object {

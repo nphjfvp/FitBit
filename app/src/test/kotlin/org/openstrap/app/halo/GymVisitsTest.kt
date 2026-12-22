@@ -33,6 +33,12 @@ class GymVisitsTest {
         GymVisits.workouts(listOf(min(100)..min(200)), hr(10, 60, 130), threshold = 110, busy = emptyList()),
     )
 
+    @Test fun aVisitLeftOpenEndsAfterFourHours() {
+        val visits = listOf(min(0)..min(90), min(200)..Long.MAX_VALUE)
+        assertEquals(visits, GymVisits.capped(visits, now = min(300)))
+        assertEquals(listOf(min(0)..min(90), min(200)..min(440)), GymVisits.capped(visits, now = min(500)))
+    }
+
     @Test fun openVisitCountsUpToNow() = assertEquals(
         listOf(min(10)..min(30)),
         GymVisits.workouts(listOf(min(0)..Long.MAX_VALUE), hr(10, 30, 130), threshold = 110, busy = emptyList()),

@@ -27,6 +27,7 @@ import org.openstrap.app.data.Moment
 import org.openstrap.app.data.MomentResolver
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.Workouts
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.layoutMoment
@@ -88,7 +89,7 @@ internal fun rememberTodayMoment(
     }
     // Your usual workout time comes from workouts you started, not walks the strap noticed by itself.
     val workoutStarts = remember(workouts) { workouts.filter { it.startedByYou }.map { it.workout.start } }
-    val lastWorkout = remember(workouts) { workouts.maxByOrNull { it.end } }
+    val lastWorkout = remember(workouts) { Workouts.last(workouts) }
     // The moment is the clock's, whichever day is shown: browsing yesterday at night is still night (the mood follows
     // it), and only Today's layout goes back to waking for a past day. Today's wake and usual bedtime are kept from
     // when today was last loaded, so a past day doesn't lose them. Until today's recovery has loaded once, the

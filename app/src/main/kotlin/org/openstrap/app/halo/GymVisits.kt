@@ -4,6 +4,11 @@ package org.openstrap.app.halo
 object GymVisits {
     const val MIN_MINUTES = 10
     private const val MINUTE = 60L
+    private const val MAX_VISIT_S = 4 * 3600L
+
+    /** [visits] with one open for hours closed after [MAX_VISIT_S]: an exit the phone never noticed would keep it open for good. */
+    fun capped(visits: List<LongRange>, now: Long): List<LongRange> =
+        visits.map { if (it.last == Long.MAX_VALUE && now - it.first > MAX_VISIT_S) it.first..(it.first + MAX_VISIT_S) else it }
 
     /**
      * For each visit ([visits], epoch seconds; an open one ends at Long.MAX_VALUE), the stretch from its first to its last

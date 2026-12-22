@@ -38,9 +38,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.data.Workouts
+import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.app.data.db.AppWorkoutHeartRate
+import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.halo.Blood
@@ -67,9 +73,12 @@ import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.dashboard.DayPicker
 import org.openstrap.app.ui.dashboard.MomentHeader
 import org.openstrap.app.ui.dashboard.StrapChip
+import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
+import org.openstrap.app.ui.glow.WorkoutsList
 import org.openstrap.app.ui.root.Tab
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.app.ui.workout.PhoneSummary
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -187,7 +196,34 @@ class HaloPagesTest {
         shoot("gym-running", "Training läuft", "Satz speichern") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
         shoot("gym-set", "Satz ändern", tap = "80 kg × 9") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
         shoot("gym-add", "Übung suchen oder neu eingeben", tap = "Übung hinzufügen") { LiftsWorkout(lifts, now - RUNNING_S, pad, {}, {}) }
+
+        val walks = listOf(everyday(0, 18), everyday(1, 22), everyday(9, 10))
+        val weights = WorkoutRecorder.analyse(AppWorkout(at(2), at(2) + 3_600, STRENGTH, averageHeartRate = 118), emptyList(), MAX_HR, HeartZones.STANDARD)
+        shoot("everyday-list", "Alltagssport", "2 Mal in 7 Tagen, 30 min mehr als davor") {
+            WorkoutsList(TODAY, walks.map { it.analysis } + weights, null, {}, {}, {}, {}, {})
+        }
+        shoot("everyday-walk", "Alltagssport", "Change sport") { EverydayPage(walks.first(), pad) }
+        shoot("everyday-change", "Now", tap = "Change sport") { EverydayPage(walks.first(), pad) }
         assertEquals(emptyList<String>(), missing)
+    }
+
+    /** A walk home of [minutes] minutes, [days] days ago, as saved from the strap's history. */
+    private fun everyday(days: Int, minutes: Int): PhoneSummary {
+        val start = at(days, hour = 14)
+        val end = start + minutes * 60L
+        val w = AppWorkout(
+            start, end, Workouts.EVERYDAY_SPORT, averageHeartRate = 118, distanceMeters = minutes * 75f, distanceFromSteps = true,
+            activeKcal = minutes * 5f, totalKcal = minutes * 6f,
+        )
+        val hr = (start..end step 5).map { AppWorkoutHeartRate(start, it, 108 + ((it - start) / 60).toInt(), false) }
+        return PhoneSummary(
+            WorkoutRecorder.analyse(w, hr, MAX_HR, HeartZones.STANDARD), hr.map { WorkoutHeartRate(start, it.timestamp, it.bpm) }, start, end, null,
+        )
+    }
+
+    @Composable
+    private fun EverydayPage(s: PhoneSummary, pad: PaddingValues) = Box(Modifier.height(TALL.dp)) {
+        GlowWorkoutDetailScreen(s.analysis, s, listOf(s.analysis), null, pad, {}, {}, onTrim = { _, _ -> })
     }
 
     /** Draws [content], taps [tap] if given, stores the picture [name], and notes which of [texts] aren't there. */
@@ -308,6 +344,9 @@ class HaloPagesTest {
         val TODAY: LocalDate = LocalDate.of(2026, 3, 18)
         const val TAG = "page"
         const val PHONE_H = 914
+        const val TALL = 1_900
+        const val STRENGTH = 52
+        const val MAX_HR = 190
         const val RUNNING_S = 1_900L
         const val ROUNDS = 25
         const val FRAMES_MS = 80L

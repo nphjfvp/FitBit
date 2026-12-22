@@ -865,6 +865,9 @@ class WorkoutSession(
      */
     fun saveFromHistory(from: Long, to: Long, sportType: Int) = editor.saveFromHistory(from, to, sportType)
 
+    /** Files the saved workout [start] under another sport. */
+    fun setSport(start: Long, sportType: Int) = editor.setSport(start, sportType)
+
     /** "Not a workout": remembered for that time range, so the same stretch isn't offered again. */
     fun dismissSuggestion(from: Long, to: Long) = editor.dismissSuggestion(from, to)
 

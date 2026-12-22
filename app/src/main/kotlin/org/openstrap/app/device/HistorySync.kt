@@ -485,7 +485,9 @@ class HistorySync internal constructor(
             val row = workoutRow(w.summary)
             // One you started on the phone over the same time is the same workout: nothing new to tell.
             val yours = Workouts.phoneTwin(row, dao.appWorkoutsOnce(row.start, row.end), now) != null
-            if (!yours && Workouts.notifyAutoDetected(row, storedBefore, now)) {
+            // Neither is a walk somewhere: Halo files it as everyday sport once the sync is done.
+            val steps = dao.activityOnce(row.start, row.end).associate { it.timestamp to it.steps }
+            if (!yours && !Workouts.everydayWalk(row, steps) && Workouts.notifyAutoDetected(row, storedBefore, now)) {
                 catching { onAutoDetected(row) }.onFailure { log("auto-detect notification: $it") }
             }
         } else {

@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.theme
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import org.openstrap.app.data.Workouts
 
 /** Each sport's icon, and the few the workout screens use, all from [AppIcons] (Hugeicons); Icon() tints them. */
 internal object SportIcons {
@@ -11,7 +12,7 @@ internal object SportIcons {
     val Lap: ImageVector get() = AppIcons.Flag03
 
     private val RUN = setOf(1, 2, 11)
-    private val WALK = setOf(3, 15, 40, 215, 224, 225)
+    private val WALK = setOf(3, 15, 40, 215, 224, 225, Workouts.EVERYDAY_SPORT)
     private val STRENGTH = setOf(24, 50, 52, 222, 226)
 
     fun of(sportType: Int): ImageVector = when (sportType) {

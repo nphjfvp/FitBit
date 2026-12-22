@@ -94,10 +94,7 @@ class GymTracker(
 
     private suspend fun saveGymWorkouts() {
         val now = System.currentTimeMillis() / MS
-        // An exit the phone never noticed would keep a visit open for good: past MAX_VISIT_S it counts as over.
-        val visits = settings.gymVisits.first()
-            .map { if (it.last == Long.MAX_VALUE && now - it.first > MAX_VISIT_S) it.first..(it.first + MAX_VISIT_S) else it }
-            .filter { it.last != Long.MAX_VALUE }
+        val visits = GymVisits.capped(settings.gymVisits.first(), now).filter { it.last != Long.MAX_VALUE }
         if (visits.isEmpty()) return
         val from = visits.minOf { it.first }
         val series = Summaries.bucketAverage(
@@ -129,6 +126,5 @@ class GymTracker(
         private const val DAY_S = 86_400L
         private const val RESTING_DAYS = 14
         private const val DEFAULT_RESTING = 60
-        private const val MAX_VISIT_S = 4 * 3600L
     }
 }

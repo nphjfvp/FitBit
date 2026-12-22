@@ -38,6 +38,7 @@ import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.SportTypes
 import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.AppWorkoutRoutePoint
@@ -130,6 +131,30 @@ class WorkoutSessionTest {
                 w = stored(start)
             }
             w
+        }
+    }
+
+    @Test
+    fun everydaySportHasItsWayFromStepsUntilItIsFiledAsAnother() {
+        val settings = SettingsStore(context)
+        val from = clock.now / 60 * 60 - 7200
+        runBlocking {
+            settings.saveProfile(profile())
+            db.healthDao().insertActivity(List(16) { ActivityMinute(from + it * 60L, 105, 0, 0, 125) })
+        }
+        try {
+            val s = session(settings = settings)
+            s.saveFromHistory(from, from + 900, Workouts.EVERYDAY_SPORT)
+            val walk = storedOnce(from) { it != null }!!
+            // 15 minutes at 105 steps, about 0.7 m each.
+            assertTrue("${walk.distanceMeters} m", walk.distanceMeters!! in 900f..1_300f)
+            assertTrue(walk.distanceFromSteps)
+            s.setSport(from, 52)
+            assertNull(storedOnce(from) { it?.sportType == 52 }!!.distanceMeters)
+            s.setSport(from, Workouts.EVERYDAY_SPORT)
+            assertEquals(walk.distanceMeters, storedOnce(from) { it?.sportType == Workouts.EVERYDAY_SPORT }!!.distanceMeters)
+        } finally {
+            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()) }
         }
     }
 
