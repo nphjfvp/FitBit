@@ -149,7 +149,7 @@ private fun ColumnScope.Speak(vm: PracticeViewModel, drill: DrillState) {
         Modifier.fillMaxWidth(), if (drill.verdict == null) HaloButtonVariant.Primary else HaloButtonVariant.Secondary, HaloButtonSize.Card,
     )
     if (drill.verdict == null) {
-        HaloButton(stringResource(R.string.halo_mandarin_give_up), vm::giveUp, variant = HaloButtonVariant.Text)
+        HaloButton(stringResource(R.string.halo_mandarin_give_up), vm::giveUp, Modifier.fillMaxWidth(), HaloButtonVariant.Text)
         HaloNote(stringResource(R.string.halo_mandarin_speak_note))
     }
 }

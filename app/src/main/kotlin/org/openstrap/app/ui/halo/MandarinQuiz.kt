@@ -65,7 +65,7 @@ internal fun MandarinQuiz(vm: MandarinViewModel, contentPadding: PaddingValues, 
                 HaloNote(stringResource(if (say) R.string.halo_mandarin_ask_chinese else R.string.halo_mandarin_ask_german))
                 // Where it can't be played, or not be told by ear yet.
                 if (question.byEar && !shown && quiz.picked == null) HaloButton(
-                    stringResource(R.string.halo_mandarin_show), { shown = true }, variant = HaloButtonVariant.Text,
+                    stringResource(R.string.halo_mandarin_show), { shown = true }, Modifier.fillMaxWidth(), HaloButtonVariant.Text,
                 )
             }
         }
