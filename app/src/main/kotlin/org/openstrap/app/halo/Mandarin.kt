@@ -34,8 +34,8 @@ object Mandarin {
     fun phrases(text: String): List<Phrase> = text.lines().mapNotNull { line ->
         val parts = line.split('|')
         if (parts.size != PHRASE_PARTS) return@mapNotNull null
-        val (key, hanzi, pinyin, german) = parts
-        Move.entries.firstOrNull { it.key == key }?.let { Phrase(it, hanzi, pinyin, german) }
+        val (key, hanzi, pinyin) = parts
+        Move.entries.firstOrNull { it.key == key }?.let { Phrase(it, hanzi, pinyin, german = parts.last()) }
     }
 
     /** The phrase to say for [move]: one three times before the next is new, and a mistaken one sooner again. */
