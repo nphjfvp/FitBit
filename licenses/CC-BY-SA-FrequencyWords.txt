@@ -1,0 +1,11 @@
+app/src/main/res/raw/talk.txt
+
+The choice and order of the words, and the number at the end of each line (how many of 100 words said in films it is),
+are based on the Chinese word counts of FrequencyWords, https://github.com/hermitdave/FrequencyWords, by Hermit Dave,
+which were counted in OpenSubtitles 2018, https://opus.nlpl.eu/OpenSubtitles2018.php, from http://www.opensubtitles.org/.
+The counts are licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.
+
+Changed: traditional and simplified characters counted together, compounds counted to the word they are made of, a choice
+of 458 words, reordered, with pinyin, German meanings and example sentences added.
+
+talk.txt is under the same license: https://creativecommons.org/licenses/by-sa/4.0/

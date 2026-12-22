@@ -1,0 +1,96 @@
+# Sich kennenlernen
+A|你好！你叫什么名字？|Nǐ hǎo! Nǐ jiào shénme míngzi?|Hallo! Wie heißt du?
+B|我叫小明。你呢？|Wǒ jiào Xiǎomíng. Nǐ ne?|Ich heiße Xiaoming. Und du?
+A|我叫安安。很高兴认识你。|Wǒ jiào Ān'ān. Hěn gāoxìng rènshi nǐ.|Ich heiße An'an. Freut mich, dich kennenzulernen.
+B|我也很高兴。你从哪里来？|Wǒ yě hěn gāoxìng. Nǐ cóng nǎlǐ lái?|Freut mich auch. Woher kommst du?
+A|我从德国来。|Wǒ cóng Déguó lái.|Ich komme aus Deutschland.
+B|你会说中文吗？|Nǐ huì shuō Zhōngwén ma?|Sprichst du Chinesisch?
+A|会一点。请说慢一点。|Huì yìdiǎn. Qǐng shuō màn yìdiǎn.|Ein bisschen. Sprich bitte langsamer.
+B|没问题！你说得很好。|Méi wèntí! Nǐ shuō de hěn hǎo.|Kein Problem! Du sprichst sehr gut.
+# Hunger
+A|你饿吗？|Nǐ è ma?|Hast du Hunger?
+B|我太饿了！今天还没吃饭。|Wǒ tài è le! Jīntiān hái méi chīfàn.|Ich habe riesigen Hunger! Ich habe heute noch nichts gegessen.
+A|我们一起去吃吧。|Wǒmen yìqǐ qù chī ba.|Lass uns zusammen essen gehen.
+B|好啊！去哪儿？|Hǎo a! Qù nǎr?|Gern! Wohin?
+A|我知道一个很好的地方。|Wǒ zhīdào yí ge hěn hǎo de dìfang.|Ich kenne einen sehr guten Ort.
+B|太好了。你请我吗？|Tài hǎo le. Nǐ qǐng wǒ ma?|Super. Lädst du mich ein?
+A|当然！|Dāngrán!|Natürlich!
+# Am Telefon
+A|喂？你在哪儿？|Wéi? Nǐ zài nǎr?|Hallo? Wo bist du?
+B|我在家。怎么了？|Wǒ zài jiā. Zěnme le?|Zu Hause. Was ist los?
+A|我们今天要见面的！|Wǒmen jīntiān yào jiànmiàn de!|Wir wollten uns heute treffen!
+B|天啊，我忘了！对不起！|Tiān a, wǒ wàng le! Duìbuqǐ!|Oh Gott, das habe ich vergessen! Tut mir leid!
+A|没关系。你什么时候能来？|Méi guānxi. Nǐ shénme shíhou néng lái?|Macht nichts. Wann kannst du kommen?
+B|等我十分钟，我马上到。|Děng wǒ shí fēnzhōng, wǒ mǎshàng dào.|Warte zehn Minuten, ich bin gleich da.
+A|好，快点！|Hǎo, kuàidiǎn!|Gut, beeil dich!
+# Im Café
+A|您好！您想喝什么？|Nín hǎo! Nín xiǎng hē shénme?|Guten Tag! Was möchten Sie trinken?
+B|一杯咖啡，谢谢。|Yì bēi kāfēi, xièxie.|Einen Kaffee, danke.
+A|还要别的吗？|Hái yào biéde ma?|Sonst noch etwas?
+B|有什么好吃的？|Yǒu shénme hǎochī de?|Was gibt es Leckeres?
+A|这个很好吃，也不贵。|Zhège hěn hǎochī, yě bú guì.|Das hier ist sehr lecker und nicht teuer.
+B|好，我要两个。多少钱？|Hǎo, wǒ yào liǎng ge. Duōshao qián?|Gut, ich nehme zwei. Wie viel kostet das?
+A|二十五。|Èrshíwǔ.|Fünfundzwanzig.
+# Wo ist mein Handy?
+A|你看到我的手机了吗？|Nǐ kàndào wǒ de shǒujī le ma?|Hast du mein Handy gesehen?
+B|没有。你找过房间了吗？|Méiyǒu. Nǐ zhǎo guo fángjiān le ma?|Nein. Hast du schon im Zimmer gesucht?
+A|找过了，哪儿都没有！|Zhǎo guo le, nǎr dōu méiyǒu!|Ja, es ist nirgends!
+B|我给你打电话吧。|Wǒ gěi nǐ dǎ diànhuà ba.|Ich rufe dich mal an.
+A|好主意！你听到了吗？|Hǎo zhǔyi! Nǐ tīngdào le ma?|Gute Idee! Hörst du es?
+B|声音是从你衣服里来的。|Shēngyīn shì cóng nǐ yīfu lǐ lái de.|Das Geräusch kommt aus deiner Kleidung.
+A|啊，找到了！真不好意思。|A, zhǎodào le! Zhēn bù hǎoyìsi.|Ah, da ist es! Wie peinlich.
+# Beim Arzt
+A|请坐。您怎么了？|Qǐng zuò. Nín zěnme le?|Setzen Sie sich. Was fehlt Ihnen?
+B|医生，我的手很疼。|Yīshēng, wǒ de shǒu hěn téng.|Meine Hand tut sehr weh.
+A|疼多久了？|Téng duō jiǔ le?|Seit wann tut sie weh?
+B|两天了。|Liǎng tiān le.|Seit zwei Tagen.
+A|让我看看。这里疼吗？|Ràng wǒ kànkan. Zhèlǐ téng ma?|Lassen Sie mal sehen. Tut es hier weh?
+B|啊！就是这里！|A! Jiù shì zhèlǐ!|Au! Genau hier!
+A|没事，别担心。好好休息就会好的。|Méishì, bié dānxīn. Hǎohāo xiūxi jiù huì hǎo de.|Keine Sorge. Mit viel Ruhe wird es wieder gut.
+# Geburtstag
+A|生日快乐！这是给你的。|Shēngrì kuàilè! Zhè shì gěi nǐ de.|Alles Gute zum Geburtstag! Das ist für dich.
+B|谢谢！这是什么？|Xièxie! Zhè shì shénme?|Danke! Was ist das?
+A|你打开看看。|Nǐ dǎkāi kànkan.|Mach es auf.
+B|天啊，太漂亮了！|Tiān a, tài piàoliang le!|Oh Gott, ist das schön!
+A|你喜欢吗？|Nǐ xǐhuan ma?|Gefällt es dir?
+B|非常喜欢！你真好。|Fēicháng xǐhuan! Nǐ zhēn hǎo.|Sehr! Das ist so lieb von dir.
+A|大家一起喝酒吧。干杯！|Dàjiā yìqǐ hējiǔ ba. Gānbēi!|Trinken wir alle zusammen. Prost!
+# Liebeserklärung
+A|我有话想跟你说。|Wǒ yǒu huà xiǎng gēn nǐ shuō.|Ich muss dir etwas sagen.
+B|什么事？你看起来很紧张。|Shénme shì? Nǐ kàn qǐlái hěn jǐnzhāng.|Was denn? Du siehst nervös aus.
+A|我喜欢你。从第一次见到你就喜欢你。|Wǒ xǐhuan nǐ. Cóng dì yī cì jiàndào nǐ jiù xǐhuan nǐ.|Ich mag dich. Seit ich dich zum ersten Mal gesehen habe.
+B|真的吗？|Zhēnde ma?|Wirklich?
+A|真的。你愿意跟我在一起吗？|Zhēnde. Nǐ yuànyì gēn wǒ zài yìqǐ ma?|Wirklich. Willst du mit mir zusammen sein?
+B|我愿意。其实我也喜欢你。|Wǒ yuànyì. Qíshí wǒ yě xǐhuan nǐ.|Ja. Eigentlich mag ich dich auch.
+# Flucht
+A|快跑！他们来了！|Kuài pǎo! Tāmen lái le!|Lauf! Sie kommen!
+B|谁？发生什么事了？|Shéi? Fāshēng shénme shì le?|Wer? Was ist passiert?
+A|没时间说了。上车！|Méi shíjiān shuō le. Shàng chē!|Keine Zeit für Erklärungen. Steig ein!
+B|你会开车吗？|Nǐ huì kāichē ma?|Kannst du Auto fahren?
+A|不会。|Bú huì.|Nein.
+B|什么？我们会死的！|Shénme? Wǒmen huì sǐ de!|Was? Wir werden sterben!
+A|相信我。|Xiāngxìn wǒ.|Vertrau mir.
+# Streit
+A|你昨天晚上去哪儿了？|Nǐ zuótiān wǎnshang qù nǎr le?|Wo warst du gestern Abend?
+B|我在公司工作。|Wǒ zài gōngsī gōngzuò.|Ich habe in der Firma gearbeitet.
+A|真的吗？我给你老板打电话了。|Zhēnde ma? Wǒ gěi nǐ lǎobǎn dǎ diànhuà le.|Wirklich? Ich habe deinen Chef angerufen.
+B|好吧，对不起。我应该告诉你的。|Hǎo ba, duìbuqǐ. Wǒ yīnggāi gàosu nǐ de.|Na gut, tut mir leid. Ich hätte es dir sagen sollen.
+A|告诉我什么？|Gàosu wǒ shénme?|Mir was sagen?
+B|我不想再工作了。我要离开这里。|Wǒ bù xiǎng zài gōngzuò le. Wǒ yào líkāi zhèlǐ.|Ich will nicht mehr arbeiten. Ich gehe weg von hier.
+A|你疯了吗？|Nǐ fēng le ma?|Bist du verrückt?
+# Verhör
+A|你认识这个人吗？|Nǐ rènshi zhège rén ma?|Kennen Sie diesen Menschen?
+B|不认识。从来没见过。|Bú rènshi. Cónglái méi jiàn guo.|Nein. Nie gesehen.
+A|可是有人看到你们在一起。|Kěshì yǒurén kàndào nǐmen zài yìqǐ.|Aber jemand hat Sie zusammen gesehen.
+B|他们看错了。不是我。|Tāmen kàncuò le. Bú shì wǒ.|Die haben sich geirrt. Ich war es nicht.
+A|那你昨天晚上在哪里？|Nà nǐ zuótiān wǎnshang zài nǎlǐ?|Und wo waren Sie gestern Abend?
+B|我在家睡觉。|Wǒ zài jiā shuìjiào.|Zu Hause, ich habe geschlafen.
+A|你最好说清楚。到底发生了什么？|Nǐ zuìhǎo shuō qīngchu. Dàodǐ fāshēng le shénme?|Reden Sie lieber Klartext. Was ist wirklich passiert?
+# Abschied
+A|你真的要走吗？|Nǐ zhēnde yào zǒu ma?|Willst du wirklich gehen?
+B|对。明天早上我就回德国了。|Duì. Míngtiān zǎoshang wǒ jiù huí Déguó le.|Ja. Morgen früh fliege ich zurück nach Deutschland.
+A|你什么时候回来？|Nǐ shénme shíhou huílái?|Wann kommst du wieder?
+B|我也不知道。可能明年。|Wǒ yě bù zhīdào. Kěnéng míngnián.|Weiß ich auch nicht. Vielleicht nächstes Jahr.
+A|别忘了给我打电话。|Bié wàng le gěi wǒ dǎ diànhuà.|Vergiss nicht, mich anzurufen.
+B|一定。我会想你的。|Yídìng. Wǒ huì xiǎng nǐ de.|Bestimmt. Ich werde dich vermissen.
+A|再见，朋友。|Zàijiàn, péngyou.|Mach's gut, mein Freund.

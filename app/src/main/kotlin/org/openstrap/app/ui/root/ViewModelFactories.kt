@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.root
 
+import android.icu.text.Transliterator
 import androidx.lifecycle.ViewModelProvider
 import kotlinx.coroutines.flow.first
 import androidx.lifecycle.createSavedStateHandle
@@ -35,6 +36,7 @@ import org.openstrap.app.ui.halo.DiaryData
 import org.openstrap.app.ui.halo.DiaryViewModel
 import org.openstrap.app.ui.halo.MandarinViewModel
 import org.openstrap.app.ui.halo.MedViewModel
+import org.openstrap.app.ui.halo.PracticeViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
@@ -152,8 +154,15 @@ internal object ViewModelFactories {
         initializer { MandarinViewModel(c.haloSettings, c.mandarin) }
     }
 
+    fun practice(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            val pinyin = Transliterator.getInstance("Han-Latin")
+            PracticeViewModel(c.haloSettings, c.mandarin, sound = pinyin::transliterate)
+        }
+    }
+
     fun breath(c: AppContainer): ViewModelProvider.Factory =
-        viewModelFactory { initializer { BreathViewModel(c.strap::buzz, c.strap.heartRateReadings) } }
+        viewModelFactory { initializer { BreathViewModel(c.haloSettings, c.strap::buzz, c.strap.heartRateReadings) } }
 
     fun diary(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer {

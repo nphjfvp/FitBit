@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
 import org.openstrap.app.device.StrapController
@@ -52,6 +53,8 @@ enum class LearningProblem(val text: Int) {
     Unsure(R.string.halo_error_location),
     Away(R.string.halo_mandarin_away),
     NoVoice(R.string.halo_mandarin_no_voice),
+    NoHeadphones(R.string.halo_mandarin_no_headphones),
+    NoEar(R.string.halo_mandarin_no_ear),
 }
 
 /**
@@ -84,13 +87,26 @@ class MandarinCoach(
 
     /** Every phrase there is. */
     val phrases: List<Mandarin.Phrase> by lazy {
-        Mandarin.phrases(app.resources.openRawResource(R.raw.mandarin).bufferedReader().use { it.readText() })
+        Mandarin.phrases(read(R.raw.mandarin))
     }
 
-    /** The words of the path, in learning order. */
-    val words: List<Mandarin.Phrase> by lazy {
-        Mandarin.words(app.resources.openRawResource(R.raw.hsk1).bufferedReader().use { it.readText() })
+    private fun read(file: Int) = app.resources.openRawResource(file).bufferedReader().use { it.readText() }
+
+    private val talk by lazy { Mandarin.words(read(R.raw.talk)) }
+    private val hsk by lazy { Mandarin.words(read(R.raw.hsk1)) }
+
+    /** The talks to listen to. */
+    val scenes: List<Scenes.Scene> by lazy { Scenes.parse(read(R.raw.scenes)) }
+
+    /** The words of a [path], in learning order. */
+    fun words(path: Mandarin.Path): List<Mandarin.Phrase> = when (path) {
+        Mandarin.Path.Talk -> talk
+        Mandarin.Path.Hsk -> hsk
     }
+
+    /** All there is to ask about, the words of [path] first. */
+    fun lists(path: Mandarin.Path): List<List<Mandarin.Phrase>> =
+        listOf(words(path), phrases) + (Mandarin.Path.entries - path).map(::words)
 
     private val _learning = MutableStateFlow<Learning?>(null)
     val learning: StateFlow<Learning?> = _learning.asStateFlow()
@@ -120,15 +136,31 @@ class MandarinCoach(
             !places.hasBackgroundLocation -> LearningProblem.NotAllowed
             here == null -> LearningProblem.Unsure
             Mandarin.away(0, metres(here, home), here.accuracy) == null -> LearningProblem.Away
-            !speaker.ready() -> LearningProblem.NoVoice
+            !canSpeak() -> LearningProblem.NoVoice
             else -> null
         }
-        if (problem == null) {
-            job?.cancelAndJoin()
-            job = scope.launch { catching { run(home, minutes) }.onFailure { e -> Log.w(TAG, "mandarin: $e") } }
-        }
+        if (problem == null) begin(minutes) { move(home, it) }
         return problem
     }
+
+    /** Starts [minutes] of asking for words by ear alone, or returns what is in the way. */
+    suspend fun listen(minutes: Int): LearningProblem? {
+        val problem = when {
+            !headphones() -> LearningProblem.NoHeadphones
+            !canSpeak() -> LearningProblem.NoVoice
+            else -> null
+        }
+        if (problem == null) begin(minutes, ::askByEar)
+        return problem
+    }
+
+    private suspend fun begin(minutes: Int, lesson: suspend (Long) -> Unit) {
+        job?.cancelAndJoin()
+        job = scope.launch { catching { run(minutes, lesson) }.onFailure { e -> Log.w(TAG, "mandarin: $e") } }
+    }
+
+    /** Whether the phone has a Chinese voice. A voice that never comes up counts as none. */
+    suspend fun canSpeak(): Boolean = withTimeoutOrNull(VOICE_MS) { speaker.ready() } == true
 
     fun stop() {
         job?.cancel()
@@ -139,23 +171,43 @@ class MandarinCoach(
         if ((aloud || headphones()) && speaker.ready()) speaker.say(p, meaning = false)
     }
 
+    /** Plays the whole of [scene], out loud as it's only ever asked for by a tap; false without a voice for it. */
+    suspend fun play(scene: Scenes.Scene): Boolean = canSpeak().also { if (it) speaker.play(scene.lines) }
+
+    /** Stops what a tap had it say. */
+    fun hush() = speaker.stop()
+
     /** One short buzz on the strap; nothing without it. */
     suspend fun buzz() {
         catching { strap.buzz(BUZZ) }
     }
 
     // Held for as long as the learning time runs, with the limit as a net; released below.
-    private suspend fun run(home: GymPlace, minutes: Int) {
+    private suspend fun run(minutes: Int, lesson: suspend (Long) -> Unit) {
         val until = seconds() + minutes * MINUTE_S
-        val motion = Motion()
-        val feeling = Feeling(motion)
         val lock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "halo:mandarin")
         lock.acquire((minutes + 1) * MINUTE_S * MS)
         val noisy = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
         ContextCompat.registerReceiver(app, unplugged, noisy, ContextCompat.RECEIVER_NOT_EXPORTED)
-        sensors.registerListener(feeling, sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SAMPLE_US)
         _learning.value = Learning(until)
         show()
+        try {
+            lesson(until)
+        } finally {
+            speaker.stop()
+            app.unregisterReceiver(unplugged)
+            if (lock.isHeld) lock.release()
+            _learning.value = null
+            notifications.cancel(ID)
+            withContext(NonCancellable) { armQuiz() }
+        }
+    }
+
+    /** Says what the body does until [until], or until the phone is away from [home]. */
+    private suspend fun move(home: GymPlace, until: Long) {
+        val motion = Motion()
+        val feeling = Feeling(motion)
+        sensors.registerListener(feeling, sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SAMPLE_US)
         try {
             coroutineScope {
                 val steps = launch { strap.todaySteps.filterNotNull().collect { motion.steps(it.steps) } }
@@ -165,13 +217,24 @@ class MandarinCoach(
                 atHome.cancel()
             }
         } finally {
-            speaker.stop()
             sensors.unregisterListener(feeling)
-            app.unregisterReceiver(unplugged)
-            if (lock.isHeld) lock.release()
-            _learning.value = null
-            notifications.cancel(ID)
-            withContext(NonCancellable) { armQuiz() }
+        }
+    }
+
+    /**
+     * Goes through what was begun until [until], or until the headphones are gone: what a sentence means, then how to say
+     * the next, and so on. Nothing is counted as known by it, as nobody hears the answers.
+     */
+    private suspend fun askByEar(until: Long) {
+        val pool = Drills.pool(words(settings.mandarinPath.first()), settings.mandarin.first()).map { it.example ?: it }
+        generateSequence { pool.shuffled() }.flatten().forEachIndexed { i, p ->
+            // A call goes first.
+            while (audio.mode != AudioManager.MODE_NORMAL) delay(TICK_MS)
+            if (seconds() >= until || !headphones()) return
+            _learning.update { it?.copy(phrase = p) }
+            show()
+            speaker.teach(p, backwards = i % 2 == 1)
+            delay(TICK_MS)
         }
     }
 
@@ -312,6 +375,7 @@ class MandarinCoach(
         private const val SAMPLE_US = 20_000
         private const val TICK_MS = 1_000L
         private const val CHECK_MS = 120_000L
+        private const val VOICE_MS = 3_000L
         /** From the buzz to the voice, for the ear to be ready. */
         private const val BUZZ_LEAD_MS = 600L
         /** So many times a phrase comes with its meaning after it, then the meaning asks for it. */

@@ -13,6 +13,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
+import org.openstrap.app.halo.Mandarin
 import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ChipVariant
 import org.openstrap.app.ui.glow.HaloButton
@@ -60,8 +61,18 @@ internal fun PathCard(vm: MandarinViewModel, plan: WordPlan, onWords: () -> Unit
     val perDay by vm.newPerDay.collectAsStateWithLifecycle()
     val left = plan.all - plan.begun
     HaloCard(title = { HaloTitle(stringResource(R.string.halo_mandarin_path)) }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
+            for (p in Mandarin.Path.entries) HaloChip(
+                stringResource(if (p == Mandarin.Path.Talk) R.string.halo_mandarin_path_talk else R.string.halo_mandarin_path_hsk),
+                { vm.setPath(p) }, Modifier.weight(1f), ChipVariant.Choice, ChipSize.Main, selected = plan.path == p,
+            )
+        }
+        HaloNote(
+            stringResource(if (plan.path == Mandarin.Path.Talk) R.string.halo_mandarin_talk_note else R.string.halo_mandarin_hsk_note),
+        )
         HaloProgress(plan.begun.toFloat() / plan.all, color = MetricColors.readiness)
         HaloNote(stringResource(R.string.halo_mandarin_progress, plan.begun, plan.all))
+        if (plan.inFilms > 0) HaloNote(stringResource(R.string.halo_mandarin_films, plan.inFilms))
         NavRow(stringResource(R.string.halo_mandarin_list), onClick = onWords, divider = false)
         HaloNote(stringResource(R.string.halo_mandarin_per_day))
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
@@ -78,10 +89,16 @@ internal fun PathCard(vm: MandarinViewModel, plan: WordPlan, onWords: () -> Unit
 @Composable
 internal fun MandarinWords(vm: MandarinViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
     val known by vm.known.collectAsStateWithLifecycle()
-    val words = vm.words
+    val plan by vm.plan.collectAsStateWithLifecycle()
+    val path = plan?.path ?: return
+    val words = vm.words(path)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.halo_mandarin_list), onBack) }
-        item { HaloNote(stringResource(R.string.halo_mandarin_list_note)) }
+        item {
+            HaloNote(
+                stringResource(if (path == Mandarin.Path.Talk) R.string.halo_mandarin_list_talk else R.string.halo_mandarin_list_note),
+            )
+        }
         items((words.size + GROUP - 1) / GROUP) { g ->
             val from = g * GROUP
             val to = minOf(from + GROUP, words.size)

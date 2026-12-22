@@ -223,7 +223,11 @@ private fun StrapPage(
         Page.Coach -> CoachScreen(viewModel(key = "coach", factory = ViewModelFactories.coach(container)), padding, onBack = close)
         Page.Lifts -> LiftsScreen(viewModel(key = "lifts", factory = ViewModelFactories.lifts(container)), padding, onBack = close)
         Page.Mandarin ->
-            MandarinScreen(viewModel(key = "mandarin", factory = ViewModelFactories.mandarin(container)), padding, onBack = close)
+            MandarinScreen(
+                viewModel(key = "mandarin", factory = ViewModelFactories.mandarin(container)),
+                viewModel(key = "practice", factory = ViewModelFactories.practice(container)),
+                padding, onBack = close,
+            )
         Page.Breath -> BreathScreen(viewModel(key = "breath", factory = ViewModelFactories.breath(container)), padding, onBack = close)
         Page.Diary -> DiaryScreen(viewModel(key = "diary", factory = ViewModelFactories.diary(container)), padding, onBack = close)
         Page.Blood -> BloodScreen(viewModel(key = "blood", factory = ViewModelFactories.blood(container)), padding, onBack = close)

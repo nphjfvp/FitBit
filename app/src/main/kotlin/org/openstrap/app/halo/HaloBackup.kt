@@ -17,7 +17,7 @@ object HaloBackup {
     const val DIARY = "diary"
     val TEXTS = setOf(
         LIFTS, BLOOD, MED_LOG, MUSCLES, MANDARIN, ROUTINES, DIARY, "diary_tags", "smart_alarm", "time_buzz", "health_marks",
-        "coach_provider", "coach_model", "coach_history", "coach_notes",
+        "coach_provider", "coach_model", "coach_history", "coach_notes", "mandarin_path", "breath_feel",
     )
     val NUMBERS = setOf("workout_threshold", "med_dose", "med_max", "lifts_rest", "mandarin_new")
     val SWITCHES = setOf("move_reminder", "find_phone", "morning_tip")

@@ -36,6 +36,7 @@ import org.openstrap.app.testing.idleStrap
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.app.ui.halo.MandarinViewModel
+import org.openstrap.app.ui.halo.PracticeViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -43,6 +44,7 @@ import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowTextToSpeech
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.Locale
 
@@ -68,6 +70,7 @@ class MandarinCoachTest {
     @Before fun setUp() = runBlocking {
         settings.setHome(null)
         settings.setMandarinQuiz(day.minusDays(1))
+        settings.setMandarinPath(Mandarin.Path.Talk)
     }
 
     @After fun tearDown() {
@@ -205,6 +208,7 @@ class MandarinCoachTest {
         runBlocking { settings.answered(jump.hanzi, right = false, day.minusDays(30)) }
         val before = runBlocking { settings.mandarin.first().getValue(jump.hanzi).misses }
         val vm = MandarinViewModel(settings, coach)
+        pumped { coach.canSpeak() }
         vm.startQuiz()
         settle()
         repeat(vm.quiz.value!!.new.size) { vm.nextWord() }
@@ -214,9 +218,9 @@ class MandarinCoachTest {
             val q = vm.quiz.value!!.question ?: break
             val miss = q.phrase == jump && !missed
             missed = missed || miss
-            vm.answer(if (miss) q.options.first { it != q.phrase } else q.phrase)
+            vm.answer(if (miss) q.options.first { it != q.right } else q.right)
             // Tapped twice, or changed: the first answer stands.
-            vm.answer(q.phrase)
+            vm.answer(q.right)
             settle()
             vm.nextQuestion()
         }
@@ -228,7 +232,77 @@ class MandarinCoachTest {
         assertEquals(before + 1, known.getValue(jump.hanzi).misses)
         assertEquals("asked today", day, known.getValue(jump.hanzi).memory?.day)
         assertEquals(day.toEpochDay().toInt(), runBlocking { settings.mandarinQuiz.first() })
-        assertEquals("nothing more today", 0, Mandarin.due(coach.phrases + coach.words, known, day).size)
+        assertEquals("nothing more today", 0, Mandarin.due(coach.lists(Mandarin.Path.Talk).flatten(), known, day).size)
+    }
+
+    private fun plug(device: Int) = shadowOf(app.getSystemService(AudioManager::class.java))
+        .setOutputDevices(listOf(AudioDeviceInfoBuilder.newBuilder().setType(device).build()))
+
+    @Test fun `listening needs headphones but no home, and counts nothing as known`() {
+        val before = runBlocking { settings.mandarin.first() }
+        plug(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
+        assertEquals(LearningProblem.NoHeadphones, pumped { coach.listen(15) })
+        assertNull(coach.learning.value)
+        plug(AudioDeviceInfo.TYPE_BLE_HEADSET)
+        assertNull(pumped { coach.listen(15) })
+        until { spoken().size >= 3 }
+        val p = coach.words(Mandarin.Path.Talk).map { it.example ?: it }.first { it.hanzi == spoken().first() }
+        assertEquals("heard, meant, heard", listOf(p.hanzi, p.german, p.hanzi), spoken().take(3))
+        assertEquals(p, coach.learning.value?.phrase)
+        coach.stop()
+        until { coach.learning.value == null }
+        assertEquals(before, runBlocking { settings.mandarin.first() })
+    }
+
+    @Test fun `a round by ear stays silent without headphones until it's tapped`() {
+        plug(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
+        pumped { coach.canSpeak() }
+        val vm = MandarinViewModel(settings, coach)
+        vm.startQuiz()
+        settle()
+        repeat(vm.quiz.value!!.new.size) { vm.nextWord() }
+        settle()
+        val q = vm.quiz.value!!.question!!
+        assertTrue("asked by ear", q.byEar)
+        assertEquals(emptyList<String>(), spoken())
+        vm.say(q.right)
+        settle()
+        assertEquals(listOf(q.right.hanzi), spoken())
+    }
+
+    @Test fun `without a Chinese voice the round is asked in writing`() {
+        val vm = MandarinViewModel(settings, coach)
+        vm.startQuiz()
+        settle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        settle()
+        assertEquals(LearningProblem.NoVoice, vm.problem.value)
+        assertTrue(vm.quiz.value!!.questions.none { it.byEar })
+    }
+
+    @Test fun `practice counts the first try and leaves the memory alone`() {
+        val before = runBlocking { settings.mandarin.first() }
+        val vm = PracticeViewModel(settings, coach, sound = { it })
+        vm.start(Drills.Kind.Speak)
+        settle()
+        vm.heard(emptyList())
+        assertNull("closed without a word", vm.drill.value!!.verdict)
+        vm.heard(listOf("错"))
+        assertEquals(false, vm.drill.value!!.verdict)
+        vm.heard(listOf(vm.drill.value!!.task!!.phrase.hanzi))
+        assertEquals("said again", true to 0, vm.drill.value!!.let { it.verdict to it.right })
+        vm.next()
+        vm.heard(listOf("错", vm.drill.value!!.task!!.phrase.hanzi))
+        assertEquals(true to 1, vm.drill.value!!.let { it.verdict to it.right })
+        vm.start(Drills.Kind.Build)
+        settle()
+        val task = vm.drill.value!!.task as Drills.Task.Build
+        for (p in Drills.parts(task.phrase)) vm.tap(task.parts.indices.first { it !in vm.drill.value!!.built && task.parts[it] == p })
+        vm.check()
+        assertEquals(true, vm.drill.value!!.verdict)
+        vm.tap(0)
+        assertEquals("done is done", task.parts.size, vm.drill.value!!.built.size)
+        assertEquals(before, runBlocking { settings.mandarin.first() })
     }
 
     /** What was launched gets real time, on its own threads and on the main one. */

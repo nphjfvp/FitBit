@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
@@ -37,8 +40,11 @@ internal fun MandarinQuiz(vm: MandarinViewModel, contentPadding: PaddingValues, 
     val quiz = state ?: return
     val question = quiz.question
     val word = quiz.word
+    val problem by vm.problem.collectAsStateWithLifecycle()
+    var shown by rememberSaveable(quiz.at) { mutableStateOf(false) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.halo_mandarin_words), onBack) }
+        problem?.let { item { ProblemBanner(it) } }
         if (word != null) {
             item { NewWord(quiz, word, onHear = { vm.say(word) }, onNext = vm::nextWord) }
             return@HaloPageList
@@ -49,9 +55,18 @@ internal fun MandarinQuiz(vm: MandarinViewModel, contentPadding: PaddingValues, 
         }
         item {
             HaloCard(title = { HaloTitle(stringResource(R.string.halo_mandarin_question, quiz.at + 1, quiz.questions.size)) }) {
-                if (question.toGerman) PhraseLines(question.phrase, meaning = false)
-                else Text(question.phrase.german, color = Color.White, style = GlowType.detailSentence)
-                HaloNote(stringResource(if (question.toGerman) R.string.halo_mandarin_ask_german else R.string.halo_mandarin_ask_chinese))
+                val say = question.ask == Mandarin.Ask.Say
+                if (say) Text(question.phrase.german, color = Color.White, style = GlowType.detailSentence)
+                else if (!question.byEar || shown || quiz.picked != null) PhraseLines(question.right, meaning = false)
+                if (question.byEar) HaloButton(
+                    stringResource(R.string.halo_mandarin_hear), { vm.say(question.right) }, Modifier.fillMaxWidth(),
+                    size = HaloButtonSize.Card,
+                )
+                HaloNote(stringResource(if (say) R.string.halo_mandarin_ask_chinese else R.string.halo_mandarin_ask_german))
+                // Where it can't be played, or not be told by ear yet.
+                if (question.byEar && !shown && quiz.picked == null) HaloButton(
+                    stringResource(R.string.halo_mandarin_show), { shown = true }, variant = HaloButtonVariant.Text,
+                )
             }
         }
         item {
@@ -59,7 +74,8 @@ internal fun MandarinQuiz(vm: MandarinViewModel, contentPadding: PaddingValues, 
                 question.options.forEachIndexed { i, p -> AnswerRow(p, question, quiz.picked, { vm.answer(p) }, divider = i > 0) }
             }
         }
-        if (quiz.picked != null) question.phrase.example?.let { item { HaloCard { Example(it) } } }
+        val more = if (question.ask == Mandarin.Ask.Sentence) question.phrase else question.phrase.example
+        if (quiz.picked != null && more != null) item { HaloCard { Example(more) } }
         if (quiz.picked != null) item {
             HaloButton(
                 stringResource(R.string.halo_mandarin_next), vm::nextQuestion, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
@@ -78,7 +94,8 @@ private fun AnswerRow(
     onPick: () -> Unit,
     divider: Boolean,
 ) {
-    val right = option == question.phrase
+    val right = option == question.right
+    val say = question.ask == Mandarin.Ask.Say
     val verdict = when {
         picked == null -> null
         right -> R.string.halo_mandarin_right
@@ -87,9 +104,9 @@ private fun AnswerRow(
     }
     val ink = if (right) MetricColors.readiness else MetricColors.warn
     HaloRow(
-        if (question.toGerman) option.german else option.hanzi, titleLines = 2,
+        if (say) option.hanzi else option.german, titleLines = 2,
         titleInk = if (picked != null && !right && option != picked) GlowType.noteColor else Color.White,
-        line = if (question.toGerman) null else ({ RowLine(option.pinyin) }),
+        line = if (say) ({ RowLine(option.pinyin) }) else null,
         value = verdict?.let { stringResource(it) }, valueInk = ink,
         onClick = onPick.takeIf { picked == null }, divider = divider,
     )

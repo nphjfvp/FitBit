@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.halo.Breathing
+import org.openstrap.app.halo.Breathing.Feel
 import org.openstrap.app.halo.Breathing.Phase
 import org.openstrap.app.halo.Breathing.State
 import org.openstrap.app.ui.components.HoldLiveHeartRate
@@ -51,20 +52,30 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 
-/** Slow breathing led by the strap's buzz and a circle. Leaving the page ends it. */
+/** Slow breathing led by a circle and, unless switched off, the strap's buzz. Leaving the page ends it. */
 @Composable
 internal fun BreathScreen(vm: BreathViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val feel by vm.feel.collectAsStateWithLifecycle()
     val running = state != null && state !is State.Done
     HoldLiveHeartRate(running)
     KeepScreenOn(running)
     DisposableEffect(vm) { onDispose { vm.stop() } }
     BackHandler(onBack = onBack)
-    BreathPage(state, contentPadding, vm::start, vm::stop, onBack)
+    BreathPage(state, feel, contentPadding, vm::setFeel, vm::start, vm::stop, onBack)
 }
 
 @Composable
-internal fun BreathPage(state: State?, contentPadding: PaddingValues, onStart: (Int) -> Unit, onStop: () -> Unit, onBack: () -> Unit) {
+internal fun BreathPage(
+    state: State?,
+    /** Null until it's read. */
+    feel: Feel?,
+    contentPadding: PaddingValues,
+    onFeel: (Feel) -> Unit,
+    onStart: (Int) -> Unit,
+    onStop: () -> Unit,
+    onBack: () -> Unit,
+) {
     var minutes by rememberSaveable { mutableIntStateOf(LENGTHS[1]) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.halo_breath_title), onBack) }
@@ -73,7 +84,7 @@ internal fun BreathPage(state: State?, contentPadding: PaddingValues, onStart: (
                 is State.Measure, is State.Breathe -> Running(state, onStop)
                 is State.Done -> Result(state) { onStart(minutes) }
                 null -> HaloCard(title = { HaloTitle(stringResource(R.string.halo_breath_lead)) }) {
-                    HaloNote(stringResource(R.string.halo_breath_how))
+                    HaloNote(stringResource(if (feel == Feel.Off) R.string.halo_breath_how_circle else R.string.halo_breath_how))
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                         for (n in LENGTHS) HaloChip(
                             stringResource(R.string.halo_length_min, n), { minutes = n }, Modifier.weight(1f), ChipVariant.Choice,
@@ -85,8 +96,30 @@ internal fun BreathPage(state: State?, contentPadding: PaddingValues, onStart: (
                 }
             }
         }
+        if (state == null) item { FeelCard(feel, onFeel) }
     }
 }
+
+/** How long the strap buzzes, the only thing about it that can be changed. */
+@Composable
+private fun FeelCard(feel: Feel?, onFeel: (Feel) -> Unit) {
+    HaloCard(title = { HaloTitle(stringResource(R.string.halo_breath_feel)) }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
+            for (f in Feel.entries) HaloChip(
+                stringResource(f.label), { onFeel(f) }, Modifier.weight(1f), ChipVariant.Choice, ChipSize.Main, selected = feel == f,
+            )
+        }
+        HaloNote(stringResource(R.string.halo_breath_feel_note))
+    }
+}
+
+private val Feel.label: Int
+    get() = when (this) {
+        Feel.Off -> R.string.halo_breath_feel_off
+        Feel.Soft -> R.string.halo_breath_feel_soft
+        Feel.Medium -> R.string.halo_breath_feel_medium
+        Feel.Strong -> R.string.halo_breath_feel_strong
+    }
 
 @Composable
 private fun StartButton(text: Int, onClick: () -> Unit) =

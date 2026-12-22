@@ -2,6 +2,7 @@ package org.openstrap.app.ui.halo
 
 import android.app.Application
 import android.os.Looper
+import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,6 +58,7 @@ import org.openstrap.app.halo.GymPlace
 import org.openstrap.app.halo.GymTracker
 import org.openstrap.app.halo.HaloScheduler
 import org.openstrap.app.halo.Diary
+import org.openstrap.app.halo.Drills
 import org.openstrap.app.halo.HaloSettings
 import org.openstrap.app.halo.Lifts
 import org.openstrap.app.halo.MandarinCoach
@@ -87,11 +89,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowTextToSpeech
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 import kotlin.math.sin
 
 /**
@@ -128,6 +132,7 @@ class HaloPagesTest {
     )
     private val diary = DiaryViewModel(settings, { DiaryData(diaryNights(), steps(TODAY.minusDays(20), TODAY), 8_000, emptySet()) }, clock)
     private lateinit var mandarin: MandarinViewModel
+    private lateinit var practice: PracticeViewModel
     private val halo by lazy {
         val dao = db.healthDao()
         val strap = idleStrap()
@@ -135,7 +140,9 @@ class HaloPagesTest {
         val max = MaxHeartRates(dao, flowOf(profile()), scope)
         val workout = WorkoutSession(app, dao, store, strap, max, scope = scope)
         val places = GymTracker(app, settings, strap, dao, workout, max, scope)
-        mandarin = MandarinViewModel(settings, MandarinCoach(app, settings, strap, places, { null }, "", scope), clock)
+        val teacher = MandarinCoach(app, settings, strap, places, { null }, "", scope)
+        mandarin = MandarinViewModel(settings, teacher, clock)
+        practice = PracticeViewModel(settings, teacher, sound = { it })
         HaloViewModel(
             settings, HaloScheduler(app, settings, strap, dao, workout, scope), places,
             { recovery() },
@@ -175,8 +182,8 @@ class HaloPagesTest {
         shoot("journal-all", "Atmen", "Mandarin", "Blutwerte") { journal(TALL) }
         shoot("diary", "Nichts davon", "6 Tage mit, 14 ohne", "statt", "Schlaf danach", "Kein klarer Unterschied") { DiaryScreen(diary, pad) {} }
         shoot("diary-questions", "Eigenes hinzufügen", tap = "Auswahl ändern") { DiaryScreen(diary, pad) {} }
-        val breath = { state: Breathing.State? -> @Composable { BreathPage(state, pad, {}, {}, {}) } }
-        shoot("breath", "Atmen", "5 min", "Starten", content = breath(null))
+        val breath = { state: Breathing.State? -> @Composable { BreathPage(state, Breathing.Feel.Soft, pad, {}, {}, {}, {}) } }
+        shoot("breath", "Atmen", "5 min", "Starten", "Zart", content = breath(null))
         shoot("breath-in", "Einatmen", "Noch 1:20", content = breath(Breathing.State.Breathe(Breathing.Phase.In, 80, felt = true)))
         shoot("breath-out", "Ausatmen", "Band vibriert gerade nicht", content = breath(Breathing.State.Breathe(Breathing.Phase.Out, 76, felt = false)))
         shoot("breath-done", "Geschafft", "Puls danach", "63", content = breath(Breathing.State.Done(68, 63, felt = true)))
@@ -184,13 +191,30 @@ class HaloPagesTest {
         shoot("health", "Gesundheits-Check") { HealthScreen(halo, pad) {} }
         shoot("blood", "Blutwerte", "Ferritin") { BloodScreen(blood, pad) {} }
         shoot("blood-open", "Referenz", tap = "Ferritin") { BloodScreen(blood, pad) {} }
-        shoot("mandarin", "Lernzeit starten", "Runde starten", "in etwa 9 Wochen", "Schon gehört", "wǒ tiào") { MandarinScreen(mandarin, pad) {} }
-        shoot("mandarin-words", "1 bis 10", "nǐ, du", tap = "Wortliste") { MandarinScreen(mandarin, pad) {} }
-        shoot("mandarin-new", "Neues Wort 1 von 5", "nǐ", tap = "Runde starten") { MandarinScreen(mandarin, pad) {} }
+        voice()
+        val learn = @Composable { MandarinScreen(mandarin, practice, pad) {} }
+        shoot("mandarin", "Gespräche", "Runde starten", "in etwa 14 Wochen", "Üben", "Beim Bewegen", content = learn)
+        shoot("mandarin-moving", "Lernzeit starten", "Schon gehört", "wǒ tiào", tap = "Beim Bewegen", content = learn)
+        shoot("mandarin-listen", "Lernzeit starten", "nur über Kopfhörer", tap = "Freihändig hören", content = learn)
+        shoot("mandarin-words", "1 bis 10", "nǐ, du", tap = "Wortliste", content = learn)
+        shoot("mandarin-new", "Neues Wort 1 von 5", "nǐ", tap = "Runde starten", content = learn)
         repeat(5) { mandarin.nextWord() }
-        shoot("mandarin-quiz", "Frage 1 von 10") { MandarinScreen(mandarin, pad) {} }
-        mandarin.answer(mandarin.quiz.value!!.question!!.options.first { it != mandarin.quiz.value!!.question!!.phrase })
-        shoot("mandarin-answer", "Frage 1 von 11", "Falsch", "Richtig", "Weiter") { MandarinScreen(mandarin, pad) {} }
+        shoot("mandarin-quiz", "Frage 1 von 10", "Anhören", "Text zeigen", content = learn)
+        mandarin.answer(mandarin.quiz.value!!.question!!.let { q -> q.options.first { it != q.right } })
+        shoot("mandarin-answer", "Frage 1 von 11", "Falsch", "Richtig", "Weiter", content = learn)
+        mandarin.closeQuiz()
+        shoot("mandarin-build", "Aufgabe 1 von 10", "Übrige Wörter", tap = "Sätze bauen", content = learn)
+        (practice.drill.value!!.task as Drills.Task.Build).parts.indices.forEach(practice::tap)
+        practice.check()
+        shoot("mandarin-build-wrong", "Lösung", "andere Reihenfolge", "Weiter", tap = "Sätze bauen", content = learn)
+        shoot("mandarin-speak", "Aufgabe 1 von 10", "Lösung zeigen", tap = "Sprechen", content = learn)
+        practice.heard(listOf("我听不懂"))
+        shoot("mandarin-speak-wrong", "Verstanden: 我听不懂", "Noch mal sprechen", tap = "Sprechen", content = learn)
+        shoot("mandarin-tones", "Welche Töne hörst du", tap = "Töne hören", content = learn)
+        shoot("mandarin-scenes", "Hunger", "Verhör", "0 %", tap = "Szenen", content = learn)
+        shoot("mandarin-scene", "Laut abspielen", "Text zeigen", tap = "Szenen|Hunger", content = learn)
+        shoot("mandarin-scene-text", "Nǐ è ma?", "Hast du Hunger?", tap = "Szenen|Hunger|Text zeigen|Übersetzung zeigen", content = learn)
+        shoot("mandarin-hsk", "in etwa 9 Wochen", "Stufe 1", tap = "HSK 1", content = learn)
         shoot("curves", "Kurven") { CurvesScreen(curves, coach, pad, {}, {}) }
         shoot("coach-setup") { CoachScreen(coach, pad) {} }
         shoot("coach-today") { TodayCoach(coach, {}) }
@@ -251,11 +275,19 @@ class HaloPagesTest {
         GlowWorkoutDetailScreen(s.analysis, s, listOf(s.analysis), null, pad, {}, {}, onTrim = { _, _ -> })
     }
 
-    /** Draws [content], taps [tap] if given, stores the picture [name], and notes which of [texts] aren't there. */
+    /** Brings up the phone's voice, with Chinese. */
+    private fun voice() {
+        mandarin.say(mandarin.phrases.first())
+        settle()
+        ShadowTextToSpeech.addLanguageAvailability(Locale.SIMPLIFIED_CHINESE)
+        shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)
+    }
+
+    /** Draws [content], taps [tap] if given (or one after the other, parted by |), stores the picture [name], and notes which of [texts] aren't there. */
     private fun shoot(name: String, vararg texts: String, tap: String? = null, content: @Composable () -> Unit) {
         page = content
         settle()
-        tap?.let {
+        tap?.split('|')?.forEach {
             rules.compose.onAllNodes(hasText(it, substring = true)).onFirst().performClick()
             settle()
         }

@@ -55,6 +55,8 @@ class HaloSettings(context: Context) {
     private val mandarinKey = stringPreferencesKey(HaloBackup.MANDARIN)
     private val mandarinQuizKey = intPreferencesKey("mandarin_quiz")
     private val mandarinNewKey = intPreferencesKey("mandarin_new")
+    private val mandarinPathKey = stringPreferencesKey("mandarin_path")
+    private val breathFeelKey = stringPreferencesKey("breath_feel")
     private val diaryKey = stringPreferencesKey(HaloBackup.DIARY)
     private val diaryTagsKey = stringPreferencesKey("diary_tags")
     private val visitsKey = stringPreferencesKey("gym_visits")
@@ -302,6 +304,22 @@ class HaloSettings(context: Context) {
 
     suspend fun setMandarinNew(n: Int) {
         store.edit { it[mandarinNewKey] = n }
+    }
+
+    /** Where new words come from. */
+    val mandarinPath: Flow<Mandarin.Path> =
+        read { p -> Mandarin.Path.entries.firstOrNull { it.name == p[mandarinPathKey] } ?: Mandarin.Path.Talk }
+
+    suspend fun setMandarinPath(path: Mandarin.Path) {
+        store.edit { it[mandarinPathKey] = path.name }
+    }
+
+    /** How the strap leads the breathing. */
+    val breathFeel: Flow<Breathing.Feel> =
+        read { p -> Breathing.Feel.entries.firstOrNull { it.name == p[breathFeelKey] } ?: Breathing.Feel.Soft }
+
+    suspend fun setBreathFeel(feel: Breathing.Feel) {
+        store.edit { it[breathFeelKey] = feel.name }
     }
 
     /** The day whose quiz was last done or told about, as its epoch day. */

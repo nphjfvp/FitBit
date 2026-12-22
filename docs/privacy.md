@@ -37,6 +37,7 @@ No message and no photo is sent without a tap of yours. Switching to the other p
   - **Gym detection** saves one place, your gym, and has Android tell unstrap when you arrive or leave, also in the background.
   - **The Mandarin learning time** saves one place, your home, and looks every few minutes whether you're still there, only while the learning time runs.
   - **Everyday sport by location** notes roughly where the phone is every three minutes, also in the background, to tell a walk from a workout. The places stay in a file on the phone for two days, in no backup, and are deleted when you switch it off.
+- **No microphone.** Speaking in the Mandarin practice opens the speech recognition app of your phone, often Google's, when you tap **Sprechen**. That app records you and may send the recording to its maker. unstrap gets only the text it made out, compares it and keeps nothing.
 - **Notifications** for the "Helio Strap" connection notification, health alerts, the off-body reminder and new versions of unstrap.
 - **Health Connect** read and write, only if you export to or restore from it.
 - **Phone state and notification access** only if you turn on phone alerts (see [Phone access](#phone-access)).

@@ -138,4 +138,4 @@ Pushing a `vX.Y.Z` tag publishes a signed release through CI ([`android.yml`](.g
 
 ## License
 
-[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), your choice. Fonts are under the SIL OFL 1.1 ([licenses/](licenses)). The Mandarin words are HSK level 1 as listed by [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT), and when to repeat them follows [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) (MIT). unstrap is not affiliated with Zepp Health or Amazfit.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), your choice. Fonts are under the SIL OFL 1.1 ([licenses/](licenses)). The Mandarin words are HSK level 1 as listed by [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT). The words for talks and films ([talk.txt](app/src/main/res/raw/talk.txt)) build on the film subtitle counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) and are under [CC BY-SA 4.0](licenses/CC-BY-SA-FrequencyWords.txt) like these. When to repeat them follows [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) (MIT). unstrap is not affiliated with Zepp Health or Amazfit.

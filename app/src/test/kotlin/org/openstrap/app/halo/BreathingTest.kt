@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.halo.Breathing.Feel
 import org.openstrap.app.halo.Breathing.Phase
 import org.openstrap.app.halo.Breathing.State
 import java.io.IOException
@@ -34,7 +35,7 @@ class BreathingTest {
     }
 
     @Test fun `it measures, breathes six times a minute with the strap, and measures again`() = runTest {
-        val states = Breathing.session(1, { buzz(it) }, pulse()).toList()
+        val states = Breathing.session(1, Feel.Strong, { buzz(it) }, pulse()).toList()
         assertEquals("30 s before, a minute, 30 s after", 120_000L, currentTime)
         assertEquals(State.Measure(after = false), states.first())
         val breaths = states.filterIsInstance<State.Breathe>()
@@ -48,19 +49,38 @@ class BreathingTest {
     }
 
     @Test fun `without the strap it still breathes and says so`() = runTest {
-        val states = Breathing.session(1, { throw IOException("not connected") }, flow {}).toList()
+        val states = Breathing.session(1, Feel.Soft, { throw IOException("not connected") }, flow {}).toList()
         assertEquals(120_000L, currentTime)
         assertEquals(12, states.filterIsInstance<State.Breathe>().map { it.phase to it.left }.distinct().size)
         assertEquals("no pulse is no zero", State.Done(null, null, felt = false), states.last())
     }
 
     @Test fun `a slow strap doesn't slow the breathing`() = runTest {
-        Breathing.session(1, { delay(9_000) }, pulse()).toList()
+        Breathing.session(1, Feel.Soft, { delay(9_000) }, pulse()).toList()
         assertEquals(120_000L, currentTime)
     }
 
+    @Test fun `switched off the strap stays still and nothing is missing`() = runTest {
+        val states = Breathing.session(1, Feel.Off, { buzz(it) }, pulse()).toList()
+        assertEquals(0, buzzes.size)
+        assertEquals(State.Done(80, 70, felt = true), states.last())
+    }
+
+    @Test fun `a gentler buzz is a shorter one, and in, out and over still differ`() {
+        val on = Feel.entries - Feel.Off
+        for (f in on) {
+            val patterns = listOf(f.pattern(Phase.In), f.pattern(Phase.Out), f.over)
+            assertEquals("$f", 3, patterns.distinct().size)
+            assertEquals("$f: once in, twice out", listOf(1, 3), patterns.take(2).map { it.size })
+        }
+        // Every other number is a pause.
+        fun shaking(f: Feel) = Phase.entries.sumOf { p -> f.pattern(p).filterIndexed { i, _ -> i % 2 == 0 }.sum() }
+        assertEquals(on, on.sortedBy(::shaking))
+        assertTrue("less than half", shaking(Feel.Soft) * 2 < shaking(Feel.Strong))
+    }
+
     @Test fun `stopping stops the buzzing`() = runTest {
-        Breathing.session(5, { buzz(it) }, pulse()).first { it is State.Breathe && it.phase == Phase.Out }
+        Breathing.session(5, Feel.Soft, { buzz(it) }, pulse()).first { it is State.Breathe && it.phase == Phase.Out }
         delay(60_000)
         assertEquals(2, buzzes.size)
     }

@@ -1,0 +1,458 @@
+你|nǐ|du|4.242
+好|hǎo|gut|你好！|Nǐ hǎo!|Hallo!|0.806
+我|wǒ|ich|4.718
+是|shì|sein (ich bin, du bist)|是我。|Shì wǒ.|Ich bin es.|2.158
+不|bù|nicht, nein|不是我。|Bú shì wǒ.|Ich war es nicht.|1.258
+吗|ma|Fragewort am Satzende|你好吗？|Nǐ hǎo ma?|Wie geht es dir?|0.936
+的|de|gehört zu, von|是我的。|Shì wǒ de.|Das ist meins.|5.088
+他|tā|er|是他吗？|Shì tā ma?|Ist er es?|1.163
+在|zài|sein in, an, bei|他不在。|Tā bú zài.|Er ist nicht da.|1.315
+了|le|zeigt: ist geschehen, ist jetzt so|好了。|Hǎo le.|So, fertig.|2.754
+什么|shénme|was|是什么？|Shì shénme?|Was ist es?|0.716
+说|shuō|sagen, sprechen|你说什么？|Nǐ shuō shénme?|Was sagst du?|0.532
+她|tā|sie (eine Frau)|她说什么了？|Tā shuō shénme le?|Was hat sie gesagt?|0.649
+我们|wǒmen|wir|是我们的。|Shì wǒmen de.|Das gehört uns.|1.168
+走|zǒu|losgehen, weggehen|他走了。|Tā zǒu le.|Er ist weg.|0.218
+吧|ba|macht einen Vorschlag|走吧。|Zǒu ba.|Gehen wir.|0.647
+有|yǒu|haben, es gibt|你有吗？|Nǐ yǒu ma?|Hast du so etwas?|0.679
+没有|méiyǒu|nicht haben, es gibt nicht|我没有。|Wǒ méiyǒu.|Habe ich nicht.|0.359
+没|méi|nicht (bei Vergangenem)|我没说。|Wǒ méi shuō.|Ich habe es nicht gesagt.|0.220
+知道|zhīdào|wissen|我不知道。|Wǒ bù zhīdào.|Ich weiß nicht.|0.563
+这|zhè|das hier, dies|这是什么？|Zhè shì shénme?|Was ist das?|0.712
+那|nà|das da, jenes|那不是我的。|Nà bú shì wǒ de.|Das da gehört mir nicht.|0.416
+去|qù|gehen, hinfahren|你去吗？|Nǐ qù ma?|Gehst du hin?|0.477
+来|lái|kommen|他来了。|Tā lái le.|Da kommt er.|0.456
+很|hěn|sehr|很好。|Hěn hǎo.|Sehr gut.|0.470
+就|jiù|gleich, genau, dann eben|我就来。|Wǒ jiù lái.|Ich komme gleich.|0.895
+都|dōu|alle, beide|我们都去。|Wǒmen dōu qù.|Wir gehen alle hin.|0.532
+啊|a|macht den Satz lebhafter|是啊。|Shì a.|Ja, genau.|0.546
+你们|nǐmen|ihr|你们好！|Nǐmen hǎo!|Hallo, ihr!|0.286
+他们|tāmen|sie (mehrere)|他们走了。|Tāmen zǒu le.|Sie sind weg.|0.465
+人|rén|Mensch|他是好人。|Tā shì hǎo rén.|Er ist ein guter Mensch.|0.406
+谁|shéi|wer|你是谁？|Nǐ shì shéi?|Wer bist du?|0.164
+要|yào|wollen, brauchen|你要什么？|Nǐ yào shénme?|Was willst du?|0.639
+想|xiǎng|möchten, denken|我想走了。|Wǒ xiǎng zǒu le.|Ich möchte jetzt gehen.|0.507
+也|yě|auch|我也是。|Wǒ yě shì.|Ich auch.|0.433
+会|huì|können (gelernt), werden|他会来的。|Tā huì lái de.|Er wird schon kommen.|0.691
+对|duì|richtig, stimmt|对，是我。|Duì, shì wǒ.|Ja, das bin ich.|0.331
+对不起|duìbuqǐ|Entschuldigung, tut mir leid|对不起，我不会。|Duìbuqǐ, wǒ bú huì.|Tut mir leid, das kann ich nicht.|0.063
+没关系|méi guānxi|macht nichts|0.021
+谢谢|xièxie|danke|谢谢你。|Xièxie nǐ.|Danke dir.|0.148
+不客气|bú kèqi|gern geschehen|0.000
+可以|kěyǐ|dürfen, können|我可以走了吗？|Wǒ kěyǐ zǒu le ma?|Darf ich jetzt gehen?|0.274
+做|zuò|machen, tun|你在做什么？|Nǐ zài zuò shénme?|Was machst du gerade?|0.330
+看|kàn|sehen, anschauen, lesen|你看！|Nǐ kàn!|Schau mal!|0.275
+到|dào|ankommen, bis|我们到了。|Wǒmen dào le.|Wir sind da.|0.280
+给|gěi|geben; für|给我吧。|Gěi wǒ ba.|Gib es mir.|0.301
+呢|ne|und du? (Rückfrage)|我很好，你呢？|Wǒ hěn hǎo, nǐ ne?|Mir geht es gut, und dir?|0.261
+怎么|zěnme|wie (auf welche Weise)|怎么说？|Zěnme shuō?|Wie sagt man das?|0.224
+怎么了|zěnme le|was ist los|你怎么了？|Nǐ zěnme le?|Was hast du denn?|0.000
+现在|xiànzài|jetzt|我现在就去。|Wǒ xiànzài jiù qù.|Ich gehe jetzt sofort hin.|0.264
+一|yī|eins|0.076
+个|gè|Zählwort für fast alles|我有一个。|Wǒ yǒu yí ge.|Ich habe eins.|0.616
+这个|zhège|dieses hier|我要这个。|Wǒ yào zhège.|Ich nehme das hier.|0.237
+那个|nàge|jenes da; äh (Füllwort)|那个是谁的？|Nàge shì shéi de?|Wem gehört das da?|0.140
+能|néng|können (möglich sein)|你能来吗？|Nǐ néng lái ma?|Kannst du kommen?|0.426
+还|hái|noch, außerdem|你还在吗？|Nǐ hái zài ma?|Bist du noch da?|0.295
+让|ràng|lassen; dazu bringen|让我看看。|Ràng wǒ kànkan.|Lass mich mal sehen.|0.338
+把|bǎ|stellt nach vorn, womit etwas geschieht|把那个给我。|Bǎ nàge gěi wǒ.|Gib mir das da.|0.333
+和|hé|und (zwischen Dingen und Menschen)|他和我都去。|Tā hé wǒ dōu qù.|Er und ich gehen beide hin.|0.417
+跟|gēn|mit; folgen|跟我来。|Gēn wǒ lái.|Komm mit.|0.222
+一起|yìqǐ|zusammen|我们一起去吧。|Wǒmen yìqǐ qù ba.|Lass uns zusammen hingehen.|0.106
+真|zhēn|wirklich|你真好。|Nǐ zhēn hǎo.|Du bist echt lieb.|0.147
+真的|zhēnde|echt, tatsächlich|真的吗？|Zhēnde ma?|Echt jetzt?|0.151
+事|shì|Angelegenheit|你有事吗？|Nǐ yǒu shì ma?|Gibt es etwas?|0.176
+没事|méishì|alles gut, nichts passiert|我没事。|Wǒ méishì.|Mir fehlt nichts.|0.071
+但是|dànshì|aber|我想去，但是不能。|Wǒ xiǎng qù, dànshì bù néng.|Ich will hin, kann aber nicht.|0.383
+为什么|wèishénme|warum|为什么不？|Wèishénme bù?|Warum nicht?|0.153
+因为|yīnwèi|weil|因为我想你。|Yīnwèi wǒ xiǎng nǐ.|Weil ich dich vermisse.|0.154
+所以|suǒyǐ|deshalb|他没来，所以我走了。|Tā méi lái, suǒyǐ wǒ zǒu le.|Er kam nicht, also bin ich gegangen.|0.123
+如果|rúguǒ|wenn, falls|如果他来，我就走。|Rúguǒ tā lái, wǒ jiù zǒu.|Wenn er kommt, gehe ich.|0.220
+上|shàng|auf, oben; einsteigen|上来吧。|Shànglái ba.|Komm hoch.|0.210
+下|xià|unter, unten; aussteigen|下来！|Xiàlái!|Komm runter!|0.093
+这里|zhèlǐ|hier (ohne r)|我在这里。|Wǒ zài zhèlǐ.|Ich bin hier.|0.201
+那里|nàlǐ|dort (ohne r)|我们去那里吧。|Wǒmen qù nàlǐ ba.|Gehen wir dorthin.|0.066
+哪里|nǎlǐ|wo (ohne r)|你在哪里？|Nǐ zài nǎlǐ?|Wo bist du?|0.066
+家|jiā|Zuhause, Familie|我在家。|Wǒ zài jiā.|Ich bin zu Hause.|0.047
+里|lǐ|in, drinnen|家里有人吗？|Jiā lǐ yǒu rén ma?|Ist jemand zu Hause?|0.139
+回家|huíjiā|nach Hause gehen|我们回家吧。|Wǒmen huíjiā ba.|Lass uns heimgehen.|0.036
+回来|huílái|zurückkommen|他回来了。|Tā huílái le.|Er ist zurück.|0.083
+时候|shíhou|Zeitpunkt|你什么时候来？|Nǐ shénme shíhou lái?|Wann kommst du?|0.110
+多|duō|viel|人很多。|Rén hěn duō.|Es sind viele Leute da.|0.158
+太|tài|zu sehr|太好了！|Tài hǎo le!|Super!|0.089
+再|zài|noch einmal, erst wieder|再来一个。|Zài lái yí ge.|Noch eins, bitte.|0.139
+再见|zàijiàn|auf Wiedersehen|0.041
+见|jiàn|treffen, sehen|我想见你。|Wǒ xiǎng jiàn nǐ.|Ich will dich treffen.|0.085
+过|guò|schon einmal erlebt; vorbeigehen|我们见过吗？|Wǒmen jiàn guo ma?|Kennen wir uns?|0.165
+着|zhe|zeigt: dauert gerade an|看着我。|Kàn zhe wǒ.|Schau mich an.|0.196
+得|de|verbindet, was man tut, mit dem Wie|你说得对。|Nǐ shuō de duì.|Du hast recht.|0.202
+被|bèi|werden (etwas geschieht einem)|我被他看见了。|Wǒ bèi tā kànjiàn le.|Er hat mich gesehen.|0.202
+别|bié|nicht (als Bitte oder Verbot)|别走！|Bié zǒu!|Geh nicht!|0.116
+不要|búyào|nicht wollen; tu das nicht|不要说了。|Búyào shuō le.|Sag nichts mehr.|0.147
+叫|jiào|heißen, rufen|你叫什么？|Nǐ jiào shénme?|Wie heißt du?|0.119
+名字|míngzi|Name|你叫什么名字？|Nǐ jiào shénme míngzi?|Wie ist dein Name?|0.045
+快|kuài|schnell|快来！|Kuài lái!|Komm schnell!|0.138
+等|děng|warten|等我！|Děng wǒ!|Warte auf mich!|0.108
+一下|yíxià|kurz mal|等一下。|Děng yíxià.|Warte kurz.|0.098
+已经|yǐjīng|schon, bereits|他已经走了。|Tā yǐjīng zǒu le.|Er ist schon weg.|0.144
+觉得|juéde|finden, meinen|你觉得呢？|Nǐ juéde ne?|Was meinst du?|0.123
+喜欢|xǐhuan|mögen, gern haben|你喜欢他吗？|Nǐ xǐhuan tā ma?|Magst du ihn?|0.134
+爱|ài|lieben|我爱你。|Wǒ ài nǐ.|Ich liebe dich.|0.082
+告诉|gàosu|jemandem etwas mitteilen|告诉我！|Gàosu wǒ!|Sag es mir!|0.171
+自己|zìjǐ|selbst|你自己看。|Nǐ zìjǐ kàn.|Sieh selbst.|0.173
+听|tīng|hören, zuhören|听我说。|Tīng wǒ shuō.|Hör mir zu.|0.114
+懂|dǒng|verstehen|我听不懂。|Wǒ tīng bu dǒng.|Ich verstehe das nicht.|0.026
+找|zhǎo|suchen|你在找什么？|Nǐ zài zhǎo shénme?|Was suchst du?|0.114
+东西|dōngxi|Ding, Sache|那是我的东西。|Nà shì wǒ de dōngxi.|Das sind meine Sachen.|0.110
+从|cóng|von, aus|你从哪里来？|Nǐ cóng nǎlǐ lái?|Woher kommst du?|0.123
+应该|yīnggāi|sollte|我应该走了。|Wǒ yīnggāi zǒu le.|Ich sollte jetzt los.|0.113
+请|qǐng|bitte; einladen|请说。|Qǐng shuō.|Bitte, sprich.|0.113
+问|wèn|fragen|我可以问你吗？|Wǒ kěyǐ wèn nǐ ma?|Darf ich dich etwas fragen?|0.048
+问题|wèntí|Frage, Problem|没问题。|Méi wèntí.|Kein Problem.|0.098
+需要|xūyào|benötigen|我需要你。|Wǒ xūyào nǐ.|Ich brauche dich.|0.135
+可能|kěnéng|möglich, kann sein|不可能！|Bù kěnéng!|Unmöglich!|0.127
+只|zhǐ|nur|我只有一个。|Wǒ zhǐ yǒu yí ge.|Ich habe nur eins.|0.144
+只是|zhǐshì|es ist bloß|我只是问问。|Wǒ zhǐshì wènwen.|Ich frage ja nur.|0.148
+一点|yìdiǎn|ein bisschen|快一点！|Kuài yìdiǎn!|Mach schneller!|0.064
+慢|màn|langsam|请说慢一点。|Qǐng shuō màn yìdiǎn.|Sprich bitte langsamer.|0.002
+怎么样|zěnmeyàng|wie ist es, wie wäre es|你觉得怎么样？|Nǐ juéde zěnmeyàng?|Wie findest du es?|0.051
+这样|zhèyàng|so, auf diese Weise|别这样。|Bié zhèyàng.|Hör auf damit.|0.198
+一样|yíyàng|gleich, genauso|我们都一样。|Wǒmen dōu yíyàng.|Wir sind alle gleich.|0.097
+这么|zhème|so sehr|你怎么这么快？|Nǐ zěnme zhème kuài?|Wieso bist du so schnell?|0.129
+那么|nàme|na dann, also|那么，我走了。|Nàme, wǒ zǒu le.|Na dann, ich gehe.|0.097
+像|xiàng|ähneln, wie|你很像他。|Nǐ hěn xiàng tā.|Du bist ihm sehr ähnlich.|0.132
+又|yòu|schon wieder|他又来了。|Tā yòu lái le.|Er ist schon wieder da.|0.119
+用|yòng|benutzen|我可以用一下吗？|Wǒ kěyǐ yòng yíxià ma?|Darf ich das kurz benutzen?|0.090
+才|cái|gerade erst, nicht früher|他现在才来。|Tā xiànzài cái lái.|Er kommt erst jetzt.|0.091
+还是|háishi|oder (in Fragen); doch lieber|你去还是我去？|Nǐ qù háishi wǒ qù?|Gehst du oder ich?|0.090
+还有|háiyǒu|es gibt noch, dazu kommt|还有吗？|Háiyǒu ma?|Gibt es noch mehr?|0.111
+开始|kāishǐ|anfangen|开始吧。|Kāishǐ ba.|Fang an.|0.084
+然后|ránhòu|danach|然后呢？|Ránhòu ne?|Und dann?|0.081
+看到|kàndào|sehen, zu Gesicht bekommen|你看到他了吗？|Nǐ kàndào tā le ma?|Hast du ihn gesehen?|0.131
+找到|zhǎodào|finden (nach dem Suchen)|我找到了！|Wǒ zhǎodào le!|Ich habe es gefunden!|0.075
+地方|dìfang|Ort, Stelle|这是什么地方？|Zhè shì shénme dìfang?|Was ist das für ein Ort?|0.080
+一定|yídìng|bestimmt, unbedingt|我一定来。|Wǒ yídìng lái.|Ich komme ganz bestimmt.|0.079
+希望|xīwàng|hoffen|我希望是这样。|Wǒ xīwàng shì zhèyàng.|Ich hoffe es.|0.079
+朋友|péngyou|Freund, Freundin|我们是朋友。|Wǒmen shì péngyou.|Wir sind Freunde.|0.079
+孩子|háizi|Kind|他还是个孩子。|Tā háishi ge háizi.|Er ist doch noch ein Kind.|0.100
+工作|gōngzuò|Arbeit, arbeiten|你在哪里工作？|Nǐ zài nǎlǐ gōngzuò?|Wo arbeitest du?|0.088
+天|tiān|Tag, Himmel|我等了一天。|Wǒ děng le yì tiān.|Ich habe den ganzen Tag gewartet.|0.092
+今天|jīntiān|heute|你今天有事吗？|Nǐ jīntiān yǒu shì ma?|Hast du heute etwas vor?|0.077
+明天|míngtiān|morgen|明天见！|Míngtiān jiàn!|Bis morgen!|0.038
+昨天|zuótiān|gestern|昨天你去哪里了？|Zuótiān nǐ qù nǎlǐ le?|Wo warst du gestern?|0.012
+晚上|wǎnshang|Abend|今天晚上见。|Jīntiān wǎnshang jiàn.|Wir sehen uns heute Abend.|0.029
+今晚|jīnwǎn|heute Abend|今晚你能来吗？|Jīnwǎn nǐ néng lái ma?|Kannst du heute Abend kommen?|0.037
+早上|zǎoshang|früher Morgen|早上好！|Zǎoshang hǎo!|Guten Morgen!|0.030
+晚安|wǎn'ān|gute Nacht|0.016
+天啊|tiān a|ach du meine Güte|0.000
+哦|ò|ach so|哦，我知道了。|Ò, wǒ zhīdào le.|Ach so, alles klar.|0.138
+嗯|ǹg|mhm, ja|嗯，好的。|Ǹg, hǎo de.|Mhm, in Ordnung.|0.089
+拿|ná|nehmen, holen|拿着！|Ná zhe!|Hier, nimm!|0.077
+一直|yìzhí|die ganze Zeit|我一直在等你。|Wǒ yìzhí zài děng nǐ.|Ich warte schon die ganze Zeit auf dich.|0.075
+当然|dāngrán|natürlich|当然可以。|Dāngrán kěyǐ.|Na klar, gern.|0.082
+更|gèng|noch mehr, noch besser|这个更好。|Zhège gèng hǎo.|Das hier ist besser.|0.089
+最|zuì|am meisten|我最喜欢这个。|Wǒ zuì xǐhuan zhège.|Das hier mag ich am liebsten.|0.073
+帮|bāng|helfen|帮帮我！|Bāngbang wǒ!|Hilf mir!|0.082
+明白|míngbai|klar sein, begreifen|我明白了。|Wǒ míngbai le.|Verstanden.|0.070
+的话|dehuà|falls (steht am Ende)|不想去的话，就别去。|Bù xiǎng qù dehuà, jiù bié qù.|Wenn du nicht hinwillst, lass es.|0.070
+爸爸|bàba|Papa|爸爸在家吗？|Bàba zài jiā ma?|Ist Papa zu Hause?|0.087
+妈妈|māma|Mama|妈妈，我回来了！|Māma, wǒ huílái le!|Mama, ich bin wieder da!|0.122
+离开|líkāi|verlassen, fortgehen|他什么时候离开的？|Tā shénme shíhou líkāi de?|Wann ist er weggegangen?|0.069
+一切|yíqiè|alles|一切都好吗？|Yíqiè dōu hǎo ma?|Ist alles in Ordnung?|0.069
+时间|shíjiān|Zeit|我没时间。|Wǒ méi shíjiān.|Ich habe keine Zeit.|0.069
+相信|xiāngxìn|glauben, vertrauen|相信我。|Xiāngxìn wǒ.|Vertrau mir.|0.068
+发生|fāshēng|passieren|发生什么事了？|Fāshēng shénme shì le?|Was ist passiert?|0.067
+打|dǎ|schlagen; (Anruf) machen|别打他！|Bié dǎ tā!|Schlag ihn nicht!|0.067
+电话|diànhuà|Telefon, Anruf|有你的电话。|Yǒu nǐ de diànhuà.|Anruf für dich.|0.036
+打电话|dǎ diànhuà|telefonieren|给我打电话。|Gěi wǒ dǎ diànhuà.|Ruf mich an.|0.027
+喂|wéi|Hallo (am Telefon)|喂，你在哪里？|Wéi, nǐ zài nǎlǐ?|Hallo, wo steckst du?|0.049
+几|jǐ|wie viele (bis etwa zehn)|你要几个？|Nǐ yào jǐ ge?|Wie viele willst du?|0.034
+点|diǎn|Uhr (Uhrzeit), Punkt|现在几点？|Xiànzài jǐ diǎn?|Wie spät ist es?|0.066
+快点|kuàidiǎn|beeil dich|快点走吧！|Kuàidiǎn zǒu ba!|Los, schnell weg hier!|0.047
+有点|yǒudiǎn|ein bisschen zu, eher|有点晚了。|Yǒudiǎn wǎn le.|Es ist etwas spät geworden.|0.040
+钱|qián|Geld|我没有钱。|Wǒ méiyǒu qián.|Ich habe kein Geld.|0.077
+多少|duōshao|wie viel, wie viele|多少钱？|Duōshao qián?|Wie viel kostet das?|0.036
+大|dà|groß|这个太大了。|Zhège tài dà le.|Das ist zu groß.|0.066
+小|xiǎo|klein|他们家很小。|Tāmen jiā hěn xiǎo.|Ihre Wohnung ist klein.|0.051
+起来|qǐlái|aufstehen, hoch|快起来！|Kuài qǐlái!|Steh schnell auf!|0.073
+抱歉|bàoqiàn|bedauern|很抱歉，我来晚了。|Hěn bàoqiàn, wǒ lái wǎn le.|Sorry, ich bin zu spät.|0.065
+必须|bìxū|müssen|我必须走了。|Wǒ bìxū zǒu le.|Ich muss los.|0.071
+认为|rènwéi|der Ansicht sein|我不这么认为。|Wǒ bú zhème rènwéi.|Das sehe ich anders.|0.064
+非常|fēicháng|außerordentlich|非常好！|Fēicháng hǎo!|Ausgezeichnet!|0.064
+也许|yěxǔ|vielleicht|也许你是对的。|Yěxǔ nǐ shì duì de.|Vielleicht hast du recht.|0.066
+大家|dàjiā|alle zusammen|大家好！|Dàjiā hǎo!|Hallo, alle zusammen!|0.062
+有人|yǒurén|jemand|有人来了。|Yǒurén lái le.|Da kommt jemand.|0.062
+意思|yìsi|Bedeutung, Sinn|这是什么意思？|Zhè shì shénme yìsi?|Was soll das heißen?|0.061
+死|sǐ|sterben|他死了。|Tā sǐ le.|Er ist tot.|0.108
+杀|shā|töten|别杀我！|Bié shā wǒ!|Bring mich nicht um!|0.069
+准备|zhǔnbèi|vorbereiten|准备好了吗？|Zhǔnbèi hǎo le ma?|Bist du so weit?|0.059
+出来|chūlái|herauskommen|快出来！|Kuài chūlái!|Komm schnell raus!|0.063
+出去|chūqù|hinausgehen|你出去！|Nǐ chūqù!|Raus mit dir!|0.042
+进来|jìnlái|hereinkommen|请进来。|Qǐng jìnlái.|Komm bitte rein.|0.027
+进去|jìnqù|hineingehen|我们进去吧。|Wǒmen jìnqù ba.|Gehen wir rein.|0.023
+过来|guòlái|herkommen|你过来一下。|Nǐ guòlái yíxià.|Komm mal kurz her.|0.059
+回去|huíqù|zurückgehen|我不想回去。|Wǒ bù xiǎng huíqù.|Ich will nicht zurück.|0.032
+不过|búguò|allerdings|可以，不过要快。|Kěyǐ, búguò yào kuài.|Ja, aber es muss schnell gehen.|0.063
+一些|yìxiē|einige, etwas|我有一些问题。|Wǒ yǒu yìxiē wèntí.|Ich habe ein paar Fragen.|0.103
+这些|zhèxiē|diese (mehrere)|这些都是你的吗？|Zhèxiē dōu shì nǐ de ma?|Gehören die alle dir?|0.103
+那些|nàxiē|jene (mehrere)|那些人是谁？|Nàxiē rén shì shéi?|Wer sind die Leute da?|0.070
+为了|wèile|für, um zu|这都是为了你。|Zhè dōu shì wèile nǐ.|Das ist alles für dich.|0.055
+带|dài|mitbringen, mitnehmen|带我去吧。|Dài wǒ qù ba.|Nimm mich mit.|0.055
+女人|nǚrén|Frau|那个女人是谁？|Nàge nǚrén shì shéi?|Wer ist diese Frau?|0.055
+男人|nánrén|Mann|她不喜欢那个男人。|Tā bù xǐhuan nàge nánrén.|Sie mag diesen Mann nicht.|0.048
+女孩|nǚhái|Mädchen|那个女孩很喜欢你。|Nàge nǚhái hěn xǐhuan nǐ.|Das Mädchen mag dich sehr.|0.035
+比|bǐ|als (im Vergleich)|他比我大。|Tā bǐ wǒ dà.|Er ist älter als ich.|0.053
+一次|yí cì|ein Mal|再说一次。|Zài shuō yí cì.|Sag das noch mal.|0.052
+第一次|dì yī cì|das erste Mal|我第一次来这里。|Wǒ dì yī cì lái zhèlǐ.|Ich bin zum ersten Mal hier.|0.018
+这次|zhè cì|dieses Mal|这次不一样。|Zhè cì bù yíyàng.|Diesmal ist es anders.|0.022
+得到|dédào|bekommen|你会得到的。|Nǐ huì dédào de.|Du wirst es bekommen.|0.051
+感觉|gǎnjué|fühlen, Gefühl|你感觉怎么样？|Nǐ gǎnjué zěnmeyàng?|Wie fühlst du dich?|0.055
+是不是|shì bu shì|ob oder ob nicht, stimmt es|是不是他说的？|Shì bu shì tā shuō de?|Hat er das gesagt?|0.049
+以为|yǐwéi|(fälschlich) glauben|我以为你走了。|Wǒ yǐwéi nǐ zǒu le.|Ich dachte, du wärst weg.|0.049
+而且|érqiě|und außerdem|太晚了，而且我没钱。|Tài wǎn le, érqiě wǒ méi qián.|Es ist zu spät, und Geld habe ich auch nicht.|0.049
+所有|suǒyǒu|sämtliche|所有人都来了。|Suǒyǒu rén dōu lái le.|Alle sind gekommen.|0.090
+事情|shìqing|Sache, Vorfall|事情是这样的。|Shìqing shì zhèyàng de.|Die Sache ist so.|0.076
+任何|rènhé|irgendein, jeder beliebige|你可以问我任何问题。|Nǐ kěyǐ wèn wǒ rènhé wèntí.|Du kannst mich alles fragen.|0.051
+这种|zhè zhǒng|solch ein, diese Art|我不喜欢这种人。|Wǒ bù xǐhuan zhè zhǒng rén.|Solche Leute mag ich nicht.|0.097
+生活|shēnghuó|Leben, leben|我喜欢这里的生活。|Wǒ xǐhuan zhèlǐ de shēnghuó.|Ich mag das Leben hier.|0.048
+以前|yǐqián|früher|我以前见过他。|Wǒ yǐqián jiàn guo tā.|Ich habe ihn schon mal gesehen.|0.034
+之前|zhīqián|bevor, davor|走之前告诉我。|Zǒu zhīqián gàosu wǒ.|Sag mir Bescheid, bevor du gehst.|0.048
+以后|yǐhòu|später, von jetzt an|以后别来了。|Yǐhòu bié lái le.|Komm nicht mehr her.|0.021
+发现|fāxiàn|entdecken, bemerken|你是怎么发现的？|Nǐ shì zěnme fāxiàn de?|Wie hast du das bemerkt?|0.048
+可是|kěshì|aber doch|可是我不想去。|Kěshì wǒ bù xiǎng qù.|Aber ich will nicht hin.|0.117
+两|liǎng|zwei (von etwas)|我们两个人去。|Wǒmen liǎng ge rén qù.|Wir gehen zu zweit hin.|0.052
+不用|búyòng|nicht nötig|不用谢。|Búyòng xiè.|Nichts zu danken.|0.046
+错|cuò|falsch|对不起，是我的错。|Duìbuqǐ, shì wǒ de cuò.|Tut mir leid, meine Schuld.|0.027
+没错|méi cuò|genau so ist es|没错，就是他。|Méi cuò, jiù shì tā.|Genau, das ist er.|0.045
+不错|búcuò|nicht schlecht|很不错！|Hěn búcuò!|Ziemlich gut!|0.043
+世界|shìjiè|Welt|世界真小。|Shìjiè zhēn xiǎo.|Die Welt ist klein.|0.043
+记得|jìde|sich erinnern|你还记得我吗？|Nǐ hái jìde wǒ ma?|Erinnerst du dich noch an mich?|0.043
+忘|wàng|vergessen|别忘了我。|Bié wàng le wǒ.|Vergiss mich nicht.|0.020
+这儿|zhèr|hier (mit r gesprochen)|他不在这儿。|Tā bú zài zhèr.|Er ist nicht hier.|0.054
+那儿|nàr|dort (mit r gesprochen)|谁在那儿？|Shéi zài nàr?|Wer ist da?|0.022
+哪儿|nǎr|wo (mit r gesprochen)|你去哪儿？|Nǐ qù nǎr?|Wohin gehst du?|0.033
+住|zhù|wohnen|你住在哪儿？|Nǐ zhù zài nǎr?|Wo wohnst du?|0.043
+新|xīn|neu|这是新的吗？|Zhè shì xīn de ma?|Ist das neu?|0.043
+肯定|kěndìng|sicher, zweifellos|肯定是他。|Kěndìng shì tā.|Das war sicher er.|0.043
+最好|zuìhǎo|am besten|你最好别去。|Nǐ zuìhǎo bié qù.|Geh da lieber nicht hin.|0.042
+行|xíng|geht klar|行吗？|Xíng ma?|Geht das?|0.030
+不行|bùxíng|geht nicht|不行，太晚了。|Bùxíng, tài wǎn le.|Nein, es ist zu spät.|0.042
+先|xiān|zuerst|你先走。|Nǐ xiān zǒu.|Geh du schon vor.|0.041
+您|nín|Sie (höflich)|您好！|Nín hǎo!|Guten Tag!|0.092
+先生|xiānsheng|Herr|先生，请等一下。|Xiānsheng, qǐng děng yíxià.|Mein Herr, einen Moment bitte.|0.149
+小姐|xiǎojiě|Fräulein, junge Frau|小姐，您找谁？|Xiǎojiě, nín zhǎo shéi?|Zu wem möchten Sie?|0.039
+担心|dānxīn|sich Sorgen machen|别担心。|Bié dānxīn.|Mach dir keine Sorgen.|0.044
+小心|xiǎoxīn|vorsichtig|小心一点！|Xiǎoxīn yìdiǎn!|Sei vorsichtig!|0.030
+开心|kāixīn|glücklich|今天我很开心。|Jīntiān wǒ hěn kāixīn.|Heute bin ich richtig glücklich.|0.018
+放心|fàngxīn|beruhigt sein|你放心吧。|Nǐ fàngxīn ba.|Da kannst du ganz beruhigt sein.|0.007
+到底|dàodǐ|denn nun, eigentlich (fragt nach)|你到底想说什么？|Nǐ dàodǐ xiǎng shuō shénme?|Was willst du eigentlich sagen?|0.040
+最后|zuìhòu|zuletzt, letzter|这是最后一次。|Zhè shì zuìhòu yí cì.|Das ist das letzte Mal.|0.040
+认识|rènshi|(jemanden) kennen|你认识他吗？|Nǐ rènshi tā ma?|Kennst du ihn?|0.043
+高兴|gāoxìng|froh|很高兴认识你。|Hěn gāoxìng rènshi nǐ.|Freut mich, dich kennenzulernen.|0.041
+重要|zhòngyào|wichtig|这很重要。|Zhè hěn zhòngyào.|Das ist wichtig.|0.038
+跑|pǎo|rennen, weglaufen|快跑！|Kuài pǎo!|Lauf weg!|0.038
+停|tíng|anhalten|停下！|Tíngxià!|Halt an!|0.013
+警察|jǐngchá|Polizei, Polizist|我是警察。|Wǒ shì jǐngchá.|Ich bin von der Polizei.|0.037
+干什么|gàn shénme|was machst du da|你想干什么？|Nǐ xiǎng gàn shénme?|Was hast du vor?|0.037
+干嘛|gànmá|wozu denn|你问这个干嘛？|Nǐ wèn zhège gànmá?|Wozu fragst du das?|0.037
+好像|hǎoxiàng|anscheinend|他好像不在家。|Tā hǎoxiàng bú zài jiā.|Er ist wohl nicht zu Hause.|0.037
+继续|jìxù|weitermachen|请继续。|Qǐng jìxù.|Bitte weiter.|0.041
+它|tā|es (Tier oder Ding)|它在哪儿？|Tā zài nǎr?|Wo ist es?|0.257
+听到|tīngdào|(etwas) hören, mitbekommen|你听到了吗？|Nǐ tīngdào le ma?|Hast du das gehört?|0.036
+听说|tīngshuō|erfahren haben, dass|我听说你要走。|Wǒ tīngshuō nǐ yào zǒu.|Ich habe gehört, du gehst weg.|0.022
+医生|yīshēng|Arzt|我要看医生。|Wǒ yào kàn yīshēng.|Ich muss zum Arzt.|0.035
+要是|yàoshi|wenn (gesprochen)|要是他不来呢？|Yàoshi tā bù lái ne?|Und wenn er nicht kommt?|0.035
+只要|zhǐyào|solange, wenn nur|只要你开心就好。|Zhǐyào nǐ kāixīn jiù hǎo.|Hauptsache, du bist glücklich.|0.037
+马上|mǎshàng|sofort|我马上到。|Wǒ mǎshàng dào.|Ich bin gleich da.|0.034
+过去|guòqù|Vergangenheit; hingehen|让它过去吧。|Ràng tā guòqù ba.|Lass es gut sein.|0.037
+儿子|érzi|Sohn|这是我儿子。|Zhè shì wǒ érzi.|Das ist mein Sohn.|0.033
+女儿|nǚ'ér|Tochter|我有一个女儿。|Wǒ yǒu yí ge nǚ'ér.|Ich habe eine Tochter.|0.025
+说话|shuōhuà|reden|你怎么不说话？|Nǐ zěnme bù shuōhuà?|Warum sagst du nichts?|0.033
+累|lèi|müde|我太累了。|Wǒ tài lèi le.|Ich bin total müde.|0.005
+看起来|kàn qǐlái|aussehen, wirken|你看起来很累。|Nǐ kàn qǐlái hěn lèi.|Du siehst müde aus.|0.033
+睡觉|shuìjiào|schlafen gehen|我要睡觉了。|Wǒ yào shuìjiào le.|Ich gehe jetzt schlafen.|0.014
+休息|xiūxi|sich ausruhen|你应该休息一下。|Nǐ yīnggāi xiūxi yíxià.|Du solltest dich mal ausruhen.|0.015
+买|mǎi|kaufen|你买了什么？|Nǐ mǎi le shénme?|Was hast du gekauft?|0.038
+吃|chī|essen|你吃了吗？|Nǐ chī le ma?|Hast du schon gegessen?|0.094
+饭|fàn|Essen, Mahlzeit|一起吃饭吧。|Yìqǐ chīfàn ba.|Lass uns zusammen essen.|0.005
+喝|hē|trinken|你想喝什么？|Nǐ xiǎng hē shénme?|Was möchtest du trinken?|0.029
+水|shuǐ|Wasser|我想喝水。|Wǒ xiǎng hē shuǐ.|Ich möchte Wasser trinken.|0.013
+咖啡|kāfēi|Kaffee|你喝咖啡吗？|Nǐ hē kāfēi ma?|Trinkst du Kaffee?|0.011
+酒|jiǔ|Alkohol|他喝酒了。|Tā hē jiǔ le.|Er hat Alkohol getrunken.|0.011
+好吃|hǎochī|lecker|真好吃！|Zhēn hǎochī!|Echt lecker!|0.009
+饿|è|hungrig|我饿了。|Wǒ è le.|Ich habe Hunger.|0.009
+二|èr|zwei (beim Zählen)|0.010
+三|sān|drei|三天以后见。|Sān tiān yǐhòu jiàn.|Bis in drei Tagen.|0.029
+四|sì|vier|0.005
+五|wǔ|fünf|五点见。|Wǔ diǎn jiàn.|Wir sehen uns um fünf.|0.005
+六|liù|sechs|0.003
+七|qī|sieben|0.003
+八|bā|acht|0.002
+九|jiǔ|neun|0.002
+十|shí|zehn|十点见。|Shí diǎn jiàn.|Wir treffen uns um zehn.|0.002
+分钟|fēnzhōng|Minute (Dauer)|等我五分钟。|Děng wǒ wǔ fēnzhōng.|Warte fünf Minuten auf mich.|0.014
+年|nián|Jahr|我们认识十年了。|Wǒmen rènshi shí nián le.|Wir kennen uns seit zehn Jahren.|0.049
+岁|suì|Jahre alt|他才三岁。|Tā cái sān suì.|Er ist erst drei.|0.023
+小时|xiǎoshí|Stunde (Dauer)|我等了两个小时。|Wǒ děng le liǎng ge xiǎoshí.|Ich habe zwei Stunden gewartet.|0.027
+完|wán|fertig, zu Ende|我说完了。|Wǒ shuō wán le.|Ich habe alles gesagt.|0.023
+完全|wánquán|völlig|你完全错了。|Nǐ wánquán cuò le.|Du liegst völlig falsch.|0.033
+中国|Zhōngguó|China|我想去中国。|Wǒ xiǎng qù Zhōngguó.|Ich möchte nach China.|0.009
+中文|Zhōngwén|Chinesisch (Sprache und Schrift)|我会说一点中文。|Wǒ huì shuō yìdiǎn Zhōngwén.|Ich spreche ein bisschen Chinesisch.|0.001
+德国|Déguó|Deutschland|我从德国来。|Wǒ cóng Déguó lái.|Ich komme aus Deutschland.|0.007
+美国|Měiguó|USA|他去美国了。|Tā qù Měiguó le.|Er ist in die USA gegangen.|0.032
+其他|qítā|andere, übrige|其他人呢？|Qítā rén ne?|Und die anderen?|0.046
+永远|yǒngyuǎn|für immer|我永远爱你。|Wǒ yǒngyuǎn ài nǐ.|Ich werde dich immer lieben.|0.034
+家伙|jiāhuo|Kerl, Typ|那个家伙是谁？|Nàge jiāhuo shì shéi?|Wer ist der Typ da?|0.032
+或者|huòzhě|oder (in Aussagen)|今天或者明天都行。|Jīntiān huòzhě míngtiān dōu xíng.|Heute oder morgen, beides geht.|0.031
+别人|biérén|andere Leute|别告诉别人。|Bié gàosu biérén.|Sag es niemandem.|0.030
+送|sòng|hinbringen, schenken|我送你回家。|Wǒ sòng nǐ huíjiā.|Ich bringe dich nach Hause.|0.029
+玩|wán|spielen, Spaß haben|我们出去玩吧。|Wǒmen chūqù wán ba.|Lass uns etwas unternehmen.|0.029
+放|fàng|hinlegen, loslassen|放开我！|Fàngkāi wǒ!|Lass mich los!|0.039
+总是|zǒngshì|immer, jedes Mal|你总是这样。|Nǐ zǒngshì zhèyàng.|Du bist immer so.|0.029
+经常|jīngcháng|oft|我经常来这儿。|Wǒ jīngcháng lái zhèr.|Ich bin oft hier.|0.010
+好好|hǎohāo|ordentlich, gründlich|你好好想想。|Nǐ hǎohāo xiǎngxiang.|Denk gut darüber nach.|0.029
+坐|zuò|sitzen; fahren mit|请坐。|Qǐng zuò.|Setz dich bitte.|0.042
+站|zhàn|stehen; Haltestelle|别站在那儿。|Bié zhàn zài nàr.|Steh nicht da herum.|0.027
+了解|liǎojiě|gut kennen, Bescheid wissen|你不了解他。|Nǐ bù liǎojiě tā.|Du kennst ihn nicht wirklich.|0.028
+兄弟|xiōngdì|Brüder, Kumpel|他们是兄弟。|Tāmen shì xiōngdì.|Sie sind Brüder.|0.028
+结束|jiéshù|enden|都结束了。|Dōu jiéshù le.|Es ist alles vorbei.|0.028
+机会|jīhuì|Gelegenheit, Chance|再给我一次机会。|Zài gěi wǒ yí cì jīhuì.|Gib mir noch eine Chance.|0.028
+安全|ānquán|sicher, Sicherheit|你现在安全了。|Nǐ xiànzài ānquán le.|Du bist jetzt in Sicherheit.|0.028
+拜托|bàituō|ich bitte dich|拜托，别说了！|Bàituō, bié shuō le!|Bitte, kein Wort mehr!|0.028
+求|qiú|anflehen|求你了！|Qiú nǐ le!|Ich flehe dich an!|0.017
+决定|juédìng|entscheiden|你决定吧。|Nǐ juédìng ba.|Entscheide du.|0.028
+确定|quèdìng|sicher sein, festlegen|你确定吗？|Nǐ quèdìng ma?|Bist du sicher?|0.030
+怎么办|zěnme bàn|was tun|现在怎么办？|Xiànzài zěnme bàn?|Was machen wir jetzt?|0.027
+办法|bànfǎ|Weg, Lösung|没办法。|Méi bànfǎ.|Da kann man nichts machen.|0.029
+无法|wúfǎ|unmöglich können (förmlich)|我无法相信。|Wǒ wúfǎ xiāngxìn.|Ich kann es nicht glauben.|0.030
+怎么回事|zěnme huí shì|wie ist das passiert|这是怎么回事？|Zhè shì zěnme huí shì?|Was ist hier los?|0.025
+清楚|qīngchu|deutlich, genau wissen|我不清楚。|Wǒ bù qīngchu.|Das weiß ich nicht genau.|0.027
+帮助|bāngzhù|Hilfe, unterstützen|谢谢你的帮助。|Xièxie nǐ de bāngzhù.|Danke für deine Hilfe.|0.029
+帮忙|bāngmáng|mit anpacken|需要帮忙吗？|Xūyào bāngmáng ma?|Brauchst du Hilfe?|0.018
+忙|máng|beschäftigt|你忙吗？|Nǐ máng ma?|Hast du viel zu tun?|0.020
+公司|gōngsī|Firma|他在公司。|Tā zài gōngsī.|Er ist in der Firma.|0.027
+房子|fángzi|Haus, Wohnung|这是谁的房子？|Zhè shì shéi de fángzi?|Wem gehört das Haus?|0.026
+房间|fángjiān|Zimmer|回你的房间去！|Huí nǐ de fángjiān qù!|Geh auf dein Zimmer!|0.024
+门|mén|Tür|门开着。|Mén kāi zhe.|Die Tür ist offen.|0.012
+开|kāi|öffnen, einschalten|快开门！|Kuài kāi mén!|Mach schnell auf!|0.024
+打开|dǎkāi|aufmachen|把门打开。|Bǎ mén dǎkāi.|Mach die Tür auf.|0.016
+车|chē|Fahrzeug, Auto|上车！|Shàng chē!|Steig ein!|0.025
+开车|kāichē|Auto fahren|你会开车吗？|Nǐ huì kāichē ma?|Kannst du Auto fahren?|0.011
+那边|nàbiān|die andere Seite, dort drüben|他在那边。|Tā zài nàbiān.|Er ist da drüben.|0.044
+里面|lǐmiàn|innen drin|里面有什么？|Lǐmiàn yǒu shénme?|Was ist da drin?|0.028
+外面|wàimiàn|draußen|他在外面等你。|Tā zài wàimiàn děng nǐ.|Er wartet draußen auf dich.|0.019
+根本|gēnběn|überhaupt (nicht)|我根本不认识他。|Wǒ gēnběn bú rènshi tā.|Ich kenne ihn überhaupt nicht.|0.026
+关于|guānyú|über (ein Thema)|这是关于你的。|Zhè shì guānyú nǐ de.|Es geht um dich.|0.026
+搞|gǎo|treiben, anstellen|你在搞什么？|Nǐ zài gǎo shénme?|Was treibst du da?|0.026
+弄|nòng|hinkriegen, zurechtmachen|这是你弄的吗？|Zhè shì nǐ nòng de ma?|Hast du das gemacht?|0.024
+计划|jìhuà|Plan, planen|我有个计划。|Wǒ yǒu ge jìhuà.|Ich habe einen Plan.|0.028
+打算|dǎsuàn|vorhaben|你打算怎么办？|Nǐ dǎsuàn zěnme bàn?|Was willst du jetzt tun?|0.023
+试试|shìshi|mal probieren|我可以试试吗？|Wǒ kěyǐ shìshi ma?|Darf ich es mal probieren?|0.011
+算了|suànle|egal, vergiss es|算了，我自己去。|Suànle, wǒ zìjǐ qù.|Schon gut, ich gehe allein.|0.008
+宝贝|bǎobèi|Schatz|宝贝，过来。|Bǎobèi, guòlái.|Schatz, komm her.|0.027
+亲爱的|qīn'ài de|Liebling|亲爱的，你在哪儿？|Qīn'ài de, nǐ zài nǎr?|Liebling, wo bist du?|0.041
+每个|měi ge|jeder|每个人都知道。|Měi ge rén dōu zhīdào.|Das weiß jeder.|0.027
+每天|měi tiān|jeden Tag|我每天都想你。|Wǒ měi tiān dōu xiǎng nǐ.|Ich denke jeden Tag an dich.|0.014
+见面|jiànmiàn|sich treffen|我们什么时候见面？|Wǒmen shénme shíhou jiànmiàn?|Wann treffen wir uns?|0.010
+其实|qíshí|in Wahrheit|其实我不知道。|Qíshí wǒ bù zhīdào.|Eigentlich weiß ich es nicht.|0.025
+漂亮|piàoliang|hübsch|你今天很漂亮。|Nǐ jīntiān hěn piàoliang.|Du siehst heute hübsch aus.|0.025
+穿|chuān|anziehen, tragen|我穿什么？|Wǒ chuān shénme?|Was ziehe ich an?|0.028
+衣服|yīfu|Kleidung|这是我的新衣服。|Zhè shì wǒ de xīn yīfu.|Das sind meine neuen Sachen.|0.022
+愿意|yuànyì|bereit sein, gern tun|你愿意跟我来吗？|Nǐ yuànyì gēn wǒ lái ma?|Willst du mit mir kommen?|0.024
+麻烦|máfan|Ärger, lästig|我有麻烦了。|Wǒ yǒu máfan le.|Ich stecke in Schwierigkeiten.|0.025
+讲|jiǎng|erzählen, erklären|你讲得很好。|Nǐ jiǎng de hěn hǎo.|Das hast du gut erklärt.|0.020
+故事|gùshi|Geschichte|给我讲个故事。|Gěi wǒ jiǎng ge gùshi.|Erzähl mir eine Geschichte.|0.022
+害怕|hàipà|Angst haben|别害怕。|Bié hàipà.|Hab keine Angst.|0.036
+救|jiù|retten|快救救他！|Kuài jiùjiu tā!|Rettet ihn, schnell!|0.022
+救命|jiùmìng|Hilfe! (Notruf)|0.009
+手|shǒu|Hand|把手给我。|Bǎ shǒu gěi wǒ.|Gib mir deine Hand.|0.022
+手机|shǒujī|Handy|我的手机呢？|Wǒ de shǒujī ne?|Wo ist mein Handy?|0.010
+枪|qiāng|Schusswaffe|他有枪！|Tā yǒu qiāng!|Er hat eine Waffe!|0.025
+危险|wēixiǎn|gefährlich, Gefahr|太危险了！|Tài wēixiǎn le!|Das ist zu gefährlich!|0.020
+注意|zhùyì|aufpassen, beachten|请注意！|Qǐng zhùyì!|Achtung bitte!|0.022
+改变|gǎibiàn|verändern|我想改变我的生活。|Wǒ xiǎng gǎibiàn wǒ de shēnghuó.|Ich will mein Leben ändern.|0.024
+老|lǎo|alt|我老了。|Wǒ lǎo le.|Ich bin alt geworden.|0.021
+老板|lǎobǎn|Chef, Wirt|老板，多少钱？|Lǎobǎn, duōshao qián?|Chef, was macht das?|0.013
+老师|lǎoshī|Lehrer|他是我的老师。|Tā shì wǒ de lǎoshī.|Er ist mein Lehrer.|0.015
+老婆|lǎopó|Ehefrau (locker)|这是我老婆。|Zhè shì wǒ lǎopó.|Das ist meine Frau.|0.015
+老公|lǎogōng|Ehemann (locker)|我老公在工作。|Wǒ lǎogōng zài gōngzuò.|Mein Mann arbeitet gerade.|0.007
+父亲|fùqīn|Vater|他父亲死了。|Tā fùqīn sǐ le.|Sein Vater ist tot.|0.042
+母亲|mǔqīn|Mutter|她是我母亲。|Tā shì wǒ mǔqīn.|Sie ist meine Mutter.|0.024
+疯|fēng|verrückt|你疯了吗？|Nǐ fēng le ma?|Bist du verrückt?|0.023
+抓|zhuā|fangen, packen|抓住他！|Zhuāzhù tā!|Haltet ihn fest!|0.035
+刚才|gāngcái|gerade eben|他刚才还在这里。|Tā gāngcái hái zài zhèlǐ.|Eben war er noch hier.|0.022
+保护|bǎohù|beschützen|我会保护你。|Wǒ huì bǎohù nǐ.|Ich beschütze dich.|0.022
+笑|xiào|lachen|你笑什么？|Nǐ xiào shénme?|Worüber lachst du?|0.020
+开玩笑|kāi wánxiào|scherzen|你在开玩笑吧？|Nǐ zài kāi wánxiào ba?|Das ist ein Scherz, oder?|0.015
+哭|kū|weinen|别哭了。|Bié kū le.|Nicht mehr weinen.|0.013
+关系|guānxi|Beziehung|他们是什么关系？|Tāmen shì shénme guānxi?|Wie stehen die beiden zueinander?|0.020
+从来|cónglái|noch nie, schon immer|我从来没去过。|Wǒ cónglái méi qù guo.|Ich war noch nie dort.|0.021
+结婚|jiéhūn|heiraten|你结婚了吗？|Nǐ jiéhūn le ma?|Bist du verheiratet?|0.020
+至少|zhìshǎo|mindestens|至少他来了。|Zhìshǎo tā lái le.|Wenigstens ist er gekommen.|0.020
+差不多|chàbuduō|ungefähr, fast|差不多好了。|Chàbuduō hǎo le.|Ist fast fertig.|0.010
+挺|tǐng|ziemlich|挺好的。|Tǐng hǎo de.|Ganz okay.|0.020
+奇怪|qíguài|seltsam|真奇怪。|Zhēn qíguài.|Echt seltsam.|0.020
+虽然|suīrán|obwohl|虽然很累，但是我很开心。|Suīrán hěn lèi, dànshì wǒ hěn kāixīn.|Ich bin zwar müde, aber glücklich.|0.022
+特别|tèbié|besonders|今天很特别。|Jīntiān hěn tèbié.|Heute ist ein besonderer Tag.|0.019
+够|gòu|genug|够了！|Gòu le!|Es reicht!|0.019
+难|nán|schwierig|中文很难吗？|Zhōngwén hěn nán ma?|Ist Chinesisch schwer?|0.009
+容易|róngyì|leicht, einfach|这不容易。|Zhè bù róngyì.|Das ist nicht leicht.|0.017
+简单|jiǎndān|unkompliziert|很简单。|Hěn jiǎndān.|Ganz einfach.|0.016
+学习|xuéxí|lernen, sich mit etwas befassen|我在学习中文。|Wǒ zài xuéxí Zhōngwén.|Ich lerne gerade Chinesisch.|0.008
+学校|xuéxiào|Schule|孩子在学校。|Háizi zài xuéxiào.|Das Kind ist in der Schule.|0.019
+电影|diànyǐng|Film|我们去看电影吧。|Wǒmen qù kàn diànyǐng ba.|Lass uns ins Kino gehen.|0.018
+有意思|yǒu yìsi|interessant|这个电影很有意思。|Zhège diànyǐng hěn yǒu yìsi.|Der Film ist interessant.|0.006
+谈谈|tántan|sich aussprechen, bereden|我们谈谈吧。|Wǒmen tántan ba.|Lass uns reden.|0.020
+闭嘴|bìzuǐ|den Mund halten|你闭嘴！|Nǐ bìzuǐ!|Sei still!|0.020
+声音|shēngyīn|Stimme, Geräusch|那是什么声音？|Nà shì shénme shēngyīn?|Was ist das für ein Geräusch?|0.019
+眼睛|yǎnjing|Auge|看着我的眼睛。|Kàn zhe wǒ de yǎnjing.|Schau mir in die Augen.|0.018
+欢迎|huānyíng|willkommen|欢迎回来！|Huānyíng huílái!|Willkommen zurück!|0.020
+最近|zuìjìn|in letzter Zeit|你最近忙吗？|Nǐ zuìjìn máng ma?|Hast du zurzeit viel zu tun?|0.017
+不好意思|bù hǎoyìsi|Verzeihung (bei Kleinigkeiten)|不好意思，我听错了。|Bù hǎoyìsi, wǒ tīngcuò le.|Entschuldige, ich habe mich verhört.|0.017
+猜|cāi|raten|你猜我是谁。|Nǐ cāi wǒ shì shéi.|Rate mal, wer ich bin.|0.017
+狗|gǒu|Hund|这是你的狗吗？|Zhè shì nǐ de gǒu ma?|Ist das dein Hund?|0.017
+赢|yíng|gewinnen|我们赢了！|Wǒmen yíng le!|Wir haben gewonnen!|0.016
+同意|tóngyì|einverstanden sein|我同意。|Wǒ tóngyì.|Ich bin einverstanden.|0.016
+主意|zhǔyi|Idee|好主意！|Hǎo zhǔyi!|Gute Idee!|0.016
+照顾|zhàogù|sich kümmern um|照顾好自己。|Zhàogù hǎo zìjǐ.|Pass gut auf dich auf.|0.017
+照片|zhàopiàn|Foto|这是谁的照片？|Zhè shì shéi de zhàopiàn?|Wessen Foto ist das?|0.018
+讨厌|tǎoyàn|nicht ausstehen können|我讨厌他。|Wǒ tǎoyàn tā.|Ich kann ihn nicht leiden.|0.017
+突然|tūrán|plötzlich|他突然走了。|Tā tūrán zǒu le.|Er ging plötzlich weg.|0.015
+多久|duō jiǔ|wie lange|还要多久？|Hái yào duō jiǔ?|Wie lange dauert es noch?|0.015
+回答|huídá|antworten|回答我！|Huídá wǒ!|Antworte mir!|0.015
+消息|xiāoxi|Nachricht, Neuigkeit|有个好消息。|Yǒu ge hǎo xiāoxi.|Es gibt eine gute Nachricht.|0.016
+结果|jiéguǒ|Ergebnis|结果怎么样？|Jiéguǒ zěnmeyàng?|Was kam dabei heraus?|0.016
+原来|yuánlái|wie sich zeigt, eigentlich|原来是你！|Yuánlái shì nǐ!|Du bist das also!|0.012
+原因|yuányīn|Grund|是什么原因？|Shì shénme yuányīn?|Was ist der Grund?|0.020
+选择|xuǎnzé|wählen, Wahl|你没有选择。|Nǐ méiyǒu xuǎnzé.|Du hast keine Wahl.|0.022
+接受|jiēshòu|annehmen, akzeptieren|我不能接受。|Wǒ bù néng jiēshòu.|Das kann ich nicht akzeptieren.|0.021
+理解|lǐjiě|nachvollziehen|我能理解你。|Wǒ néng lǐjiě nǐ.|Ich kann dich verstehen.|0.016
+失去|shīqù|verlieren|我不想失去你。|Wǒ bù xiǎng shīqù nǐ.|Ich will dich nicht verlieren.|0.021
+伤害|shānghài|verletzen|我不会伤害你。|Wǒ bú huì shānghài nǐ.|Ich tue dir nichts.|0.017
+成为|chéngwéi|werden (zu etwas)|他想成为医生。|Tā xiǎng chéngwéi yīshēng.|Er möchte Arzt werden.|0.030
+成功|chénggōng|Erfolg haben|你会成功的。|Nǐ huì chénggōng de.|Du schaffst das.|0.020
+情况|qíngkuàng|Lage, Umstände|现在是什么情况？|Xiànzài shì shénme qíngkuàng?|Wie ist die Lage?|0.033
+国家|guójiā|Land, Staat|这是我的国家。|Zhè shì wǒ de guójiā.|Das ist mein Land.|0.019
+哪|nǎ|welcher|哪个是你的？|Nǎge shì nǐ de?|Welches ist deins?|0.074
+不管|bùguǎn|ganz egal, was|不管怎么样，我都去。|Bùguǎn zěnmeyàng, wǒ dōu qù.|Ich gehe hin, egal wie.|0.026
+绝对|juéduì|absolut|绝对不行！|Juéduì bùxíng!|Auf keinen Fall!|0.018
+该死|gāisǐ|verdammt|该死，我忘了！|Gāisǐ, wǒ wàng le!|Verdammt, ich habe es vergessen!|0.033
+糟糕|zāogāo|Mist, schlimm|糟糕，我的手机呢？|Zāogāo, wǒ de shǒujī ne?|Mist, wo ist mein Telefon?|0.014
+混蛋|húndàn|Mistkerl|你这个混蛋！|Nǐ zhège húndàn!|Du Mistkerl!|0.026
+生气|shēngqì|wütend sein|你生气了吗？|Nǐ shēngqì le ma?|Bist du sauer?|0.010
+紧张|jǐnzhāng|nervös|别紧张。|Bié jǐnzhāng.|Ganz ruhig.|0.012
+厉害|lìhai|beeindruckend, heftig|你真厉害！|Nǐ zhēn lìhai!|Du bist echt gut!|0.013
+聪明|cōngming|klug|你很聪明。|Nǐ hěn cōngming.|Du bist klug.|0.014
+可爱|kě'ài|süß, niedlich|你真可爱。|Nǐ zhēn kě'ài.|Du bist echt süß.|0.015
+帅|shuài|gut aussehend (Mann)|他很帅。|Tā hěn shuài.|Er sieht gut aus.|0.001
+高|gāo|hoch, groß gewachsen|他比我高。|Tā bǐ wǒ gāo.|Er ist größer als ich.|0.016
+贵|guì|teuer|太贵了！|Tài guì le!|Zu teuer!|0.002
+冷|lěng|kalt|你冷吗？|Nǐ lěng ma?|Ist dir kalt?|0.007
+热|rè|heiß|今天太热了。|Jīntiān tài rè le.|Heute ist es zu heiß.|0.006
+病|bìng|Krankheit|他病了。|Tā bìng le.|Er ist krank.|0.007
+医院|yīyuàn|Krankenhaus|他在医院。|Tā zài yīyuàn.|Er ist im Krankenhaus.|0.014
+疼|téng|wehtun|哪里疼？|Nǎlǐ téng?|Wo tut es weh?|0.006
+一会儿|yíhuìr|einen Moment, gleich|一会儿见。|Yíhuìr jiàn.|Bis gleich.|0.008
+生日快乐|shēngrì kuàilè|alles Gute zum Geburtstag|0.003
+加油|jiāyóu|los, du packst das|0.013
+干杯|gānbēi|Prost|0.006

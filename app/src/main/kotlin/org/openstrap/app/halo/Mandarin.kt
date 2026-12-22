@@ -21,8 +21,21 @@ object Mandarin {
         StandUp("stand", true), Jump("jump", true),
     }
 
-    /** A phrase for a [move], or a word, which has none but may come with an [example]. */
-    data class Phrase(val move: Move?, val hanzi: String, val pinyin: String, val german: String, val example: Phrase? = null)
+    /** Which words come next: those films say most often, or level 1 of the HSK exam. What was begun on one is known on the other. */
+    enum class Path { Talk, Hsk }
+
+    /**
+     * A phrase for a [move], or a word, which has none but may come with an [example] and with its [share] of all the
+     * words said in films, in percent.
+     */
+    data class Phrase(
+        val move: Move?,
+        val hanzi: String,
+        val pinyin: String,
+        val german: String,
+        val example: Phrase? = null,
+        val share: Double = 0.0,
+    )
 
     /**
      * How often a phrase was heard, the last day it was, and its wrong answers not yet made good; once it was asked, how
@@ -44,8 +57,13 @@ object Mandarin {
         )
     }
 
-    /** "What does it mean?" when [toGerman], else "how do you say it?". */
-    data class Question(val phrase: Phrase, val options: List<Phrase>, val toGerman: Boolean)
+    /** What does it mean, read or only heard, as a word or in a sentence; or how do you say it. */
+    enum class Ask { Read, Hear, Sentence, Say }
+
+    /** Asks for [phrase], with the [right] one of the [options]: itself, or a sentence with it. */
+    data class Question(val phrase: Phrase, val options: List<Phrase>, val ask: Ask, val right: Phrase = phrase) {
+        val byEar: Boolean get() = ask == Ask.Hear || ask == Ask.Sentence
+    }
 
     /** A round of learning: the words to look at first, then what to ask. */
     data class Round(val new: List<Phrase>, val questions: List<Question>)
@@ -58,12 +76,18 @@ object Mandarin {
         Move.entries.firstOrNull { it.key == key }?.let { Phrase(it, hanzi, pinyin, german = parts.last()) }
     }
 
-    /** The words of res/raw/hsk1.txt, HSK level 1 in learning order: characters, pinyin and meaning, some with an example's. */
+    /**
+     * The words of res/raw/talk.txt or hsk1.txt in learning order: characters, pinyin and meaning, some with an example's,
+     * and in the talk list the share.
+     */
     fun words(text: String): List<Phrase> = text.lines().mapNotNull { line ->
-        val parts = line.split('|').chunked(WORD_PARTS)
-        if (parts.size > 2 || parts.any { it.size != WORD_PARTS }) return@mapNotNull null
+        val all = line.split('|')
+        val parts = all.chunked(WORD_PARTS).filter { it.size == WORD_PARTS }
+        val rest = all.drop(parts.size * WORD_PARTS)
+        val share = if (rest.isEmpty()) 0.0 else rest.singleOrNull()?.toDoubleOrNull()
+        if (parts.size !in 1..2 || share == null) return@mapNotNull null
         val (word, example) = parts.map { (hanzi, pinyin, german) -> Phrase(null, hanzi, pinyin, german) }.let { it[0] to it.getOrNull(1) }
-        word.copy(example = example)
+        word.copy(example = example, share = share)
     }
 
     /** The phrase to say for [move]: one three times before the next is new, and a mistaken one sooner again. */
@@ -92,31 +116,48 @@ object Mandarin {
         return words.filter { known[it.hanzi]?.memory == null }.take((perDay - begun).coerceAtLeast(0))
     }
 
-    /** A round for [today]: [MAX_DUE] of what is due at most, and new words unless more than that is waiting. */
+    /**
+     * A round for [today]: [MAX_DUE] of what is due at most, from any of the [lists], and new words of the first unless
+     * more than that is waiting. With [hears] the meaning is asked for by ear.
+     */
     fun round(
-        phrases: List<Phrase>,
-        words: List<Phrase>,
+        lists: List<List<Phrase>>,
         known: Map<String, Known>,
         today: LocalDate,
         perDay: Int,
+        hears: Boolean,
         random: Random = Random,
     ): Round {
-        val due = due(phrases + words, known, today)
-        val new = if (due.size > MAX_DUE) emptyList() else fresh(words, known, today, perDay)
+        val due = due(lists.flatten().distinctBy { it.hanzi }, known, today)
+        val new = if (due.size > MAX_DUE) emptyList() else fresh(lists.first(), known, today, perDay)
         val asked = due.take(MAX_DUE).shuffled(random) + new.shuffled(random)
         return Round(
             new,
             asked.mapIndexed { i, p ->
-                val others = near(if (p.move == null) words else phrases, p).shuffled(random).take(OPTIONS - 1)
-                Question(p, (others + p).shuffled(random), toGerman = i % 2 == 0)
+                val list = lists.first { p in it }
+                val sentence = if (hears && i % 2 == 0) sentences(list, p, known).randomOrNull(random) else null
+                val right = sentence ?: p
+                val others = near(list, p).mapNotNull { if (sentence == null) it else it.example }.filter { it != right }.take(NEAR)
+                val ask = when {
+                    i % 2 == 1 -> Ask.Say
+                    !hears -> Ask.Read
+                    else -> if (sentence == null) Ask.Hear else Ask.Sentence
+                }
+                Question(p, (others.shuffled(random).take(OPTIONS - 1) + right).shuffled(random), ask, right)
             },
         )
     }
 
-    /** The ones around [p] in [all], learned about when it was, so a wrong answer isn't the only stranger. */
+    /** The sentences to hear [p] in once it's begun: its own and those of other words begun, as a changing one teaches more. */
+    private fun sentences(list: List<Phrase>, p: Phrase, known: Map<String, Known>): List<Phrase> =
+        if (known[p.hanzi]?.memory == null) emptyList()
+        else list.filter { known[it.hanzi]?.memory != null }.mapNotNull { it.example }
+            .filter { e -> e == p.example || p.hanzi in e.hanzi && Drills.parts(e).any { it.hanzi == p.hanzi } }
+
+    /** The others of [all], those learned about when [p] was first, so a wrong answer isn't the only stranger. */
     private fun near(all: List<Phrase>, p: Phrase): List<Phrase> {
         val at = all.indexOf(p)
-        return all.withIndex().filter { it.index != at }.sortedBy { abs(it.index - at) }.take(NEAR).map { it.value }
+        return all.withIndex().filter { it.index != at }.sortedBy { abs(it.index - at) }.map { it.value }
     }
 
     /** Whether the evening of [day] tells of the quiz: after phrases heard, or if something is due and learning still goes on. */
